@@ -1,0 +1,89 @@
+.scene {
+  --desk-wall: var(--background);
+  --desk-top: color-mix(in srgb, var(--background) 30%, #b99872);
+  --desk-front: color-mix(in srgb, var(--background) 22%, #806344);
+  --desk-metal: color-mix(in oklch, var(--background) 20%, #aeb6bd);
+  --desk-plant: color-mix(in oklch, var(--accent) 35%, #52845b);
+  --desk-bottle: color-mix(in oklch, var(--accent) 45%, #8eaaa7);
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: clamp(390px, 31.25vw, 600px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 48px 0 0;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    color-mix(in srgb, var(--foreground) 3%, transparent),
+    transparent 66%
+  );
+}
+.wallName {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: min(92%, 1280px);
+  min-width: 700px;
+  transform: translateX(-50%);
+  opacity: 0.6;
+}
+.art {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  min-width: 1120px;
+  height: auto;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.game {
+  position: absolute;
+  z-index: 3;
+  top: 25%;
+  left: calc(50% + 270px);
+  width: clamp(260px, 22vw, 430px);
+}
+@media (max-width: 1100px) and (min-width: 640px) {
+  .game {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+  }
+}
+@media (max-width: 639px) {
+  .scene {
+    margin-top: 32px;
+  }
+  .wallName {
+    top: 6%;
+    min-width: 590px;
+  }
+  .game {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 400px;
+  }
+  .bottle {
+    transform: translateX(120px);
+  }
+  .plant {
+    transform: translate(-170px, -12px);
+  }
+  .lamp,
+  .notebook,
+  .cup {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .scene {
+    border-bottom: 1px solid CanvasText;
+  }
+}

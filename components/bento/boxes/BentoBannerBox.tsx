@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { HomeBox } from "@/components/bento/HomeBox"
 import { useThemeColorContext } from "@/components/theme-provider"
-import { pixelText } from "@/lib/pixel-display"
+import { pixelText, pixelFlapText } from "@/lib/pixel-display"
 
 const FLIGHTS = [
   ["09:10", "SM101", "TOKYO", "BOARDING"],
@@ -23,11 +23,12 @@ const WIDTH = 168,
 export function BentoBannerBox() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const elapsedRef = useRef(0)
+  const lastRowsRef = useRef<string[][]>([])
   const [paused, setPaused] = useState(false)
   const [pageIndex, setPageIndex] = useState(0)
   const { palette, isOverridden } = useThemeColorContext()
-  const background = isOverridden ? palette.effectSurface : "#101512"
-  const ink = isOverridden ? palette.effectText : "#f6ca74"
+  const background = isOverridden ? palette.surface : "#16171c"
+  const ink = isOverridden ? palette.cardText : "#f6ca74"
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -53,16 +54,17 @@ export function BentoBannerBox() {
       }
     dots.fill()
     const motion = matchMedia("(prefers-reduced-motion: reduce)")
-    let frame = 0,
-      timer = 0,
+    let timer = 0,
       last = 0,
       lastDraw = -100,
       inView = true,
       shown = -1,
+      lastVersion = -1,
       lastKey = "",
-      animating = false
+      animating = false,
+      flipStarted = 0
+    let previousRows = lastRowsRef.current
     function draw(now: number) {
-      frame = 0
       if (!inView || document.hidden) {
         last = 0
         return
@@ -76,12 +78,24 @@ export function BentoBannerBox() {
         const cycle = elapsed % 28
         const section = motion.matches ? 0 : cycle < 9 ? 0 : cycle < 18 ? 1 : 2
         const view = (section + pageIndex) % 3
-        if (shown !== view) {
+        const version =
+          view === 0 ? Math.floor(elapsed / 5) % FLIGHTS.length : 0
+        const rows =
+          view === 1
+            ? STUDIO
+            : FLIGHTS.map(
+                (_, index) => FLIGHTS[(index + version) % FLIGHTS.length]
+              )
+        if (shown !== view || lastVersion !== version) {
           shown = view
+          lastVersion = version
+          previousRows = lastRowsRef.current
+          if (view !== 2) lastRowsRef.current = rows
+          flipStarted = elapsed
           canvas!.dataset.mode = ["flights", "studio", "marquee"][view]
         }
-        const age = cycle < 9 ? cycle : cycle < 18 ? cycle - 9 : cycle - 18
-        animating = (view === 2 && !motion.matches) || age < 0.55
+        const age = elapsed - flipStarted
+        animating = (view === 2 && !motion.matches) || age < 1.2
         const key = `${view}|${paused}|${animating ? Math.floor(elapsed * 12) : "still"}`
         if (key !== lastKey) {
           lastKey = key
@@ -105,18 +119,22 @@ export function BentoBannerBox() {
             pixelText(text, MESSAGE, x, 29, "#fff", 2)
             pixelText(text, "DESIGN / BUILD / SHIP", 6, 53, "#fff")
           } else {
-            const data = view === 1 ? STUDIO : FLIGHTS
-            ;["TIME", "FLIGHT", "TO", "STATUS"].forEach((label, i) =>
+            const data = rows
+            ;["TIME", "FLT", "TO", "STATUS"].forEach((label, i) =>
               pixelText(text, label, [4, 38, 75, 118][i], 17, "#fff")
             )
             data.forEach((row, rowIndex) =>
               row.forEach((value, col) =>
-                pixelText(
+                pixelFlapText(
                   text,
                   value,
+                  previousRows[rowIndex]?.[col] ?? "",
                   [4, 38, 75, 118][col],
                   29 + rowIndex * 12,
-                  "#fff"
+                  "#fff",
+                  motion.matches || paused
+                    ? 2
+                    : age - rowIndex * 0.12 - col * 0.03
                 )
               )
             )
@@ -125,15 +143,9 @@ export function BentoBannerBox() {
           ctx!.drawImage(grid, 0, 0)
           ctx!.fillStyle = ink
           ctx!.beginPath()
-          // A single column sweep replaces full-panel flashing when rows change.
-          const sweep =
-            !motion.matches && !paused && age < 0.55
-              ? Math.floor((age / 0.55) * WIDTH)
-              : WIDTH
           for (let y = 0; y < HEIGHT; y++)
             for (let x = 0; x < WIDTH; x++) {
-              if (!image[(y * WIDTH + x) * 4 + 3] || (y > 25 && x > sweep))
-                continue
+              if (!image[(y * WIDTH + x) * 4 + 3]) continue
               ctx!.moveTo(x * PITCH + 3.55, y * PITCH + 2)
               ctx!.arc(x * PITCH + 2, y * PITCH + 2, 1.55, 0, Math.PI * 2)
             }
@@ -141,12 +153,12 @@ export function BentoBannerBox() {
         }
       }
       if (!paused && !motion.matches) {
-        if (animating) frame = requestAnimationFrame(draw)
+        if (animating)
+          timer = window.setTimeout(() => draw(performance.now()), 80)
         else timer = window.setTimeout(() => draw(performance.now()), 250)
       }
     }
     const wake = () => {
-      cancelAnimationFrame(frame)
       clearTimeout(timer)
       last = 0
       lastDraw = -100
@@ -161,7 +173,6 @@ export function BentoBannerBox() {
     motion.addEventListener("change", wake)
     wake()
     return () => {
-      cancelAnimationFrame(frame)
       clearTimeout(timer)
       observer.disconnect()
       document.removeEventListener("visibilitychange", wake)
@@ -183,10 +194,10 @@ export function BentoBannerBox() {
           className="h-full w-full rounded-xl"
           aria-hidden="true"
         />
-        <div className="absolute top-2 right-2 flex">
+        <div className="absolute top-3 right-3 flex w-[18%]">
           <button
             type="button"
-            className="h-11 w-11 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="h-11 flex-1 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: ink }}
             onClick={() => setPaused((value) => !value)}
             aria-label={
@@ -196,7 +207,7 @@ export function BentoBannerBox() {
           />
           <button
             type="button"
-            className="h-11 w-11 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="h-11 flex-1 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: ink }}
             onClick={() => setPageIndex((value) => (value + 1) % 3)}
             aria-label="Next departures display"

@@ -1,5 +1,7 @@
 "use client"
 
+import dynamic from "next/dynamic"
+
 import { RepeatIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 import React, { useMemo, useState } from "react"
@@ -18,41 +20,105 @@ import { CodeCollapsibleWrapper } from "./code-collapsible-wrapper"
 import { Button } from "./ui/button"
 import { Code as CodeInline } from "./ui/typography"
 import { OpenInV0Button } from "./v0-open-button"
-import AppleHelloEffectEnglishDemo from "@/registry/examples/apple-hello-effect-english-demo"
-import AppleHelloEffectHindiDemo from "@/registry/examples/apple-hello-effect-hindi-demo"
-import AppleHelloEffectSpanishDemo from "@/registry/examples/apple-hello-effect-spanish-demo"
-import AppleHelloEffectVietnameseDemo from "@/registry/examples/apple-hello-effect-vietnamese-demo"
-import CodeBlockCommandConvertDemo from "@/registry/examples/code-block-command-convert-demo"
-import CodeBlockCommandDemo from "@/registry/examples/code-block-command-demo"
-import CopyButtonDemo from "@/registry/examples/copy-button-demo"
-import ElasticSliderDemo from "@/registry/examples/elastic-slider-demo"
-import GitHubContributionsDemo from "@/registry/examples/github-contributions-demo"
-import GitHubStarsDemo from "@/registry/examples/github-stars-demo"
-import GlowCardGridDemo01 from "@/registry/examples/glow-card-grid-demo-01"
-import HapticDemo from "@/registry/examples/haptic-demo"
-import MiddleTruncationDemo from "@/registry/examples/middle-truncation-demo"
-import ScrollFadeEffectDemo from "@/registry/examples/scroll-fade-effect-demo-01"
-import ScrollFadeEffectHorizontalDemo from "@/registry/examples/scroll-fade-effect-demo-02"
-import ScrollAreaDemo from "@/registry/examples/scroll-fade-effect-demo-03"
-import ScrollAreaHorizontalDemo from "@/registry/examples/scroll-fade-effect-demo-04"
-import ShimmeringTextDemo1 from "@/registry/examples/shimmering-text-demo-01"
-import ShimmeringTextDemo2 from "@/registry/examples/shimmering-text-demo-02"
-import SlideToUnlockDemo1 from "@/registry/examples/slide-to-unlock-demo-01"
-import SlideToUnlockDemo2 from "@/registry/examples/slide-to-unlock-demo-02"
-import SlideToUnlockDemo3 from "@/registry/examples/slide-to-unlock-demo-03"
-import TestimonialDemo from "@/registry/examples/testimonial-demo"
-import TestimonialSpotlightDemo from "@/registry/examples/testimonial-spotlight-demo-01"
-import TestimonialSpotlightDemo02 from "@/registry/examples/testimonial-spotlight-demo-02"
-import TestimonialsMarqueeDemo1 from "@/registry/examples/testimonials-marquee-demo-01"
-import TestimonialsMarqueeDemo2 from "@/registry/examples/testimonials-marquee-demo-02"
-import TextFlipDemo from "@/registry/examples/text-flip-demo"
-import ThemeSwitcherDemo from "@/registry/examples/theme-switcher-demo"
-import ThemeToggleEffectDemo from "@/registry/examples/theme-toggle-effect-demo"
-import TOCMinimapDemo from "@/registry/examples/toc-minimap-demo"
-import TwemojiDemo from "@/registry/examples/twemoji-demo"
-import WheelPickerDemo from "@/registry/examples/wheel-picker-demo"
-import WheelPickerFormDemo from "@/registry/examples/wheel-picker-form-demo"
-import WorkExperienceDemo from "@/registry/examples/work-experience-demo"
+const AppleHelloEffectEnglishDemo = dynamic(
+  () => import("@/registry/examples/apple-hello-effect-english-demo")
+)
+const AppleHelloEffectHindiDemo = dynamic(
+  () => import("@/registry/examples/apple-hello-effect-hindi-demo")
+)
+const AppleHelloEffectSpanishDemo = dynamic(
+  () => import("@/registry/examples/apple-hello-effect-spanish-demo")
+)
+const AppleHelloEffectVietnameseDemo = dynamic(
+  () => import("@/registry/examples/apple-hello-effect-vietnamese-demo")
+)
+const CodeBlockCommandConvertDemo = dynamic(
+  () => import("@/registry/examples/code-block-command-convert-demo")
+)
+const CodeBlockCommandDemo = dynamic(
+  () => import("@/registry/examples/code-block-command-demo")
+)
+const CopyButtonDemo = dynamic(
+  () => import("@/registry/examples/copy-button-demo")
+)
+const ElasticSliderDemo = dynamic(
+  () => import("@/registry/examples/elastic-slider-demo")
+)
+const GitHubContributionsDemo = dynamic(
+  () => import("@/registry/examples/github-contributions-demo")
+)
+const GitHubStarsDemo = dynamic(
+  () => import("@/registry/examples/github-stars-demo")
+)
+const GlowCardGridDemo01 = dynamic(
+  () => import("@/registry/examples/glow-card-grid-demo-01")
+)
+const HapticDemo = dynamic(() => import("@/registry/examples/haptic-demo"))
+const MiddleTruncationDemo = dynamic(
+  () => import("@/registry/examples/middle-truncation-demo")
+)
+const ScrollFadeEffectDemo = dynamic(
+  () => import("@/registry/examples/scroll-fade-effect-demo-01")
+)
+const ScrollFadeEffectHorizontalDemo = dynamic(
+  () => import("@/registry/examples/scroll-fade-effect-demo-02")
+)
+const ScrollAreaDemo = dynamic(
+  () => import("@/registry/examples/scroll-fade-effect-demo-03")
+)
+const ScrollAreaHorizontalDemo = dynamic(
+  () => import("@/registry/examples/scroll-fade-effect-demo-04")
+)
+const ShimmeringTextDemo1 = dynamic(
+  () => import("@/registry/examples/shimmering-text-demo-01")
+)
+const ShimmeringTextDemo2 = dynamic(
+  () => import("@/registry/examples/shimmering-text-demo-02")
+)
+const SlideToUnlockDemo1 = dynamic(
+  () => import("@/registry/examples/slide-to-unlock-demo-01")
+)
+const SlideToUnlockDemo2 = dynamic(
+  () => import("@/registry/examples/slide-to-unlock-demo-02")
+)
+const SlideToUnlockDemo3 = dynamic(
+  () => import("@/registry/examples/slide-to-unlock-demo-03")
+)
+const TestimonialDemo = dynamic(
+  () => import("@/registry/examples/testimonial-demo")
+)
+const TestimonialSpotlightDemo = dynamic(
+  () => import("@/registry/examples/testimonial-spotlight-demo-01")
+)
+const TestimonialSpotlightDemo02 = dynamic(
+  () => import("@/registry/examples/testimonial-spotlight-demo-02")
+)
+const TestimonialsMarqueeDemo1 = dynamic(
+  () => import("@/registry/examples/testimonials-marquee-demo-01")
+)
+const TestimonialsMarqueeDemo2 = dynamic(
+  () => import("@/registry/examples/testimonials-marquee-demo-02")
+)
+const TextFlipDemo = dynamic(() => import("@/registry/examples/text-flip-demo"))
+const ThemeSwitcherDemo = dynamic(
+  () => import("@/registry/examples/theme-switcher-demo")
+)
+const ThemeToggleEffectDemo = dynamic(
+  () => import("@/registry/examples/theme-toggle-effect-demo")
+)
+const TOCMinimapDemo = dynamic(
+  () => import("@/registry/examples/toc-minimap-demo")
+)
+const TwemojiDemo = dynamic(() => import("@/registry/examples/twemoji-demo"))
+const WheelPickerDemo = dynamic(
+  () => import("@/registry/examples/wheel-picker-demo")
+)
+const WheelPickerFormDemo = dynamic(
+  () => import("@/registry/examples/wheel-picker-form-demo")
+)
+const WorkExperienceDemo = dynamic(
+  () => import("@/registry/examples/work-experience-demo")
+)
 
 // Local demo registry: name → live demo component. p4 resolves these
 // through its generated registry index; the mapping is identical, only

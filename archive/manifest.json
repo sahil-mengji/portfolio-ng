@@ -1,0 +1,37 @@
+{
+  "method": "Imports, exports, literal dynamic imports, all App Router entry points, scripts, root configuration, and MDX preview/source references. File-level reachability; not individual exports.",
+  "legacyDirectories": [
+    "p2",
+    "p4",
+    "components/bento/p2",
+    "components/bento/p2 copy"
+  ],
+  "files": [
+    "components/bento/boxes/BentoExperimentsBox.tsx",
+    "components/bento/boxes/BentoIdBox.tsx",
+    "components/bento/boxes/BentoLibraryBox.tsx",
+    "components/bento/boxes/BentoLightboardBox.tsx",
+    "components/bento/boxes/BentoLikeBox.tsx",
+    "components/bento/boxes/BentoQuotesBox.tsx",
+    "components/bento/boxes/BentoSkillsBox.tsx",
+    "components/bento/boxes/BentoStatsBox.tsx",
+    "components/bento/boxes/BentoThemePickerBox.tsx",
+    "components/bento/boxes/book-spines.tsx",
+    "components/jack-art.ts",
+    "components/laptop-back.tsx",
+    "components/lenis-provider.tsx",
+    "components/magicui/pointer.jsx",
+    "components/orbit-card.tsx",
+    "components/orbit-circles.tsx",
+    "components/orbit-spread.tsx",
+    "components/showcase/use-shuffled.ts",
+    "components/ui/kbd.tsx",
+    "components/ui/lightboard.tsx",
+    "components/ui/use-split-flap-text.ts",
+    "lib/lenis.ts",
+    "lib/scroll.ts",
+    "lib/soundcn/laser-small-001.ts",
+    "lib/soundcn/u-mini-map-open.ts",
+    "components/bento/boxes/BentoShowcaseBox.tsx"
+  ]
+}

@@ -101,8 +101,10 @@ const SocialMediaLink = ({
     target="_blank"
     rel="noopener noreferrer"
     aria-label={label}
-    className={`group/cell relative h-full flex-1 cursor-pointer overflow-hidden rounded-full border text-xl font-medium transition-[flex-grow,gap,max-width,opacity,transform] duration-[400ms] hover:flex-[1.5] ${
-      themed ? "border-card-foreground/15 bg-card" : "border-black/10 bg-white"
+    className={`group/cell relative h-full flex-1 cursor-pointer overflow-hidden rounded-full border text-xl font-medium transition-[flex-grow] duration-[400ms] ease-out hover:flex-[1.5] motion-reduce:transition-none ${
+      themed
+        ? "border-card-foreground/15 bg-card"
+        : "border-black/10 bg-[#e3ff99]"
     }`}
     style={{ "--brand-icon": brandIcon } as React.CSSProperties}
   >
@@ -110,13 +112,13 @@ const SocialMediaLink = ({
         unlike background-color/image swaps which pop on gradients */}
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 opacity-0 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.2)] transition-opacity duration-700 ease-out group-hover/cell:opacity-100"
+      className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 ease-out group-hover/cell:opacity-10"
       style={{ background: brandBg }}
     />
-    <div className="relative z-10 flex h-full w-full items-center justify-center gap-0 transition-[gap,opacity] duration-[400ms] group-hover/cell:gap-3">
+    <div className="relative z-10 flex h-full w-full items-center justify-center gap-0 transition-[gap,opacity] duration-[400ms]">
       <Icon
         size={38}
-        className={`shrink-0 opacity-100 group-hover/cell:scale-130 group-hover/cell:text-(--brand-icon) group-hover/cell:opacity-100 ${
+        className={`shrink-0 opacity-100 group-hover/cell:scale-110 group-hover/cell:text-(--brand-icon) group-hover/cell:opacity-100 ${
           themed ? "" : "text-[#1f2328]"
         } [transition:transform_300ms,color_700ms,opacity_300ms]`}
       />
@@ -150,10 +152,8 @@ export function BentoSocialBox() {
             icon={isOverridden ? link.remix : link.lucide}
             label={link.label}
             themed={isOverridden}
-            brandBg={isOverridden ? "var(--accent)" : link.brandBg}
-            brandIcon={
-              isOverridden ? "var(--accent-foreground)" : link.brandIcon
-            }
+            brandBg="var(--card-foreground)"
+            brandIcon={"var(--card-foreground)"}
           />
         ))}
       </div>

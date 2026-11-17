@@ -63,3 +63,52 @@ export function pixelText(
     })
   }
 }
+
+/** Split each bitmap character into two hinged halves; no per-frame React state. */
+export function pixelFlapText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  previous: string,
+  x: number,
+  y: number,
+  color: string,
+  age: number
+) {
+  for (let i = 0; i < text.length; i++) {
+    const next = text[i],
+      old = previous[i] ?? " "
+    const progress = Math.max(0, Math.min(1, (age - i * 0.018) / 0.38))
+    const left = x + i * 6
+    if (next === old || progress >= 1) {
+      pixelText(ctx, next, left, y, color)
+      continue
+    }
+    if (progress <= 0) {
+      pixelText(ctx, old, left, y, color)
+      continue
+    }
+    const half = (character: string, top: boolean) => {
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(left, y + (top ? 0 : 3.5), 5, 3.5)
+      ctx.clip()
+      pixelText(ctx, character, left, y, color)
+      ctx.restore()
+    }
+    half(next, true)
+    half(old, false)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(left, y, 5, 7)
+    ctx.clip()
+    ctx.translate(left, y + 3.5)
+    const scale = Math.cos(progress * Math.PI)
+    ctx.scale(1, scale)
+    ctx.globalAlpha = 0.55 + Math.abs(scale) * 0.45
+    ctx.beginPath()
+    ctx.rect(0, scale >= 0 ? -3.5 : 0, 5, 3.5)
+    ctx.clip()
+    pixelText(ctx, scale >= 0 ? old : next, 0, -3.5, color)
+    ctx.restore()
+  }
+}

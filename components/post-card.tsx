@@ -4,7 +4,7 @@ import type { ImageProps } from "next/image"
 import Image from "next/image"
 import { Link } from "next-view-transitions"
 
-import type { BlogPost } from "@/lib/dummy-data"
+import type { BlogPostPreview } from "@/lib/dummy-data"
 import { rememberBlogReturn } from "@/lib/blog-return"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +19,7 @@ export function PostCard({
   post,
   imageLoading = "lazy",
 }: {
-  post: BlogPost
+  post: BlogPostPreview
   imageLoading?: ImageProps["loading"]
 }) {
   return (
@@ -38,9 +38,8 @@ export function PostCard({
           alt={post.title}
           width={1200}
           height={630}
-          quality={100}
           loading={imageLoading}
-          unoptimized
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 640px"
         />
 
         <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-black/10 ring-inset dark:ring-white/10" />

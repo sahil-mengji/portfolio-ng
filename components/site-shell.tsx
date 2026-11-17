@@ -94,6 +94,7 @@ export function SiteShell({
           sections), defining the measure wall to wall. Skipped with the
           hatch strips on clean pages (blogs). */}
       {showHatch &&
+        pathname !== "/" &&
         ["left", "right"].map((side) => (
           <div
             key={side}

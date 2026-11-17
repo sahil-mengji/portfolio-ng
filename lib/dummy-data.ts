@@ -521,3 +521,5 @@ export const bentoItems = [
   },
   { title: "Motion", desc: "Drafting anim, blur, spring", span: "col-span-1" },
 ]
+
+export type BlogPostPreview = Omit<BlogPost, "body">

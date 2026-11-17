@@ -18,8 +18,8 @@ import { PostKeyboardShortcuts } from "@/components/post-keyboard-shortcuts"
 import { PostShareMenu } from "@/components/post-share-menu"
 import { LLMCopyButtonWithViewOptions } from "@/components/post-page-actions"
 import { SITE_INFO } from "@/config/site"
-import type { BlogPost } from "@/lib/dummy-data"
-import { getBlogPost, getBlogPosts } from "@/lib/blog"
+import type { BlogPostPreview } from "@/lib/dummy-data"
+import { getBlogPost, getBlogPosts, getBlogSummaries } from "@/lib/blog"
 
 // Static bodies — prerender every post (also sidesteps next-themes'
 // inline bootstrap script, which Next 16 rejects during dynamic renders).
@@ -64,13 +64,13 @@ export default async function BlogPostPage({
     )
   }
 
-  const blogPosts = getBlogPosts()
+  const blogPosts = getBlogSummaries()
   const idx = blogPosts.findIndex((p) => p.slug === slug)
   const prevPost = idx > 0 ? blogPosts[idx - 1] : undefined
   const nextPost =
     idx >= 0 && idx < blogPosts.length - 1 ? blogPosts[idx + 1] : undefined
   const taken = new Set([slug, prevPost?.slug, nextPost?.slug].filter(Boolean))
-  const sharedTags = (p: BlogPost) =>
+  const sharedTags = (p: BlogPostPreview) =>
     p.tags.filter((t) => post.tags.includes(t)).length
   const recommended = [...blogPosts]
     .filter((p) => !taken.has(p.slug))

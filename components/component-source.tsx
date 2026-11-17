@@ -7,7 +7,19 @@ import { CopyButton } from "@/components/copy-button"
 // tree and renders the file with a copy button. p4 serves these through
 // its generated registry JSONs; reading the mirrored files directly is
 // equivalent here since the tree is copied 1:1.
-const ROOTS = ["registry", "", "app", "components", "lib", "hooks"]
+// Keep each filesystem read under a literal root for Next's file tracer.
+const SOURCE_READERS = {
+  registry: (file: string) =>
+    fs.readFileSync(path.join(process.cwd(), "registry", file), "utf-8"),
+  app: (file: string) =>
+    fs.readFileSync(path.join(process.cwd(), "app", file), "utf-8"),
+  components: (file: string) =>
+    fs.readFileSync(path.join(process.cwd(), "components", file), "utf-8"),
+  lib: (file: string) =>
+    fs.readFileSync(path.join(process.cwd(), "lib", file), "utf-8"),
+  hooks: (file: string) =>
+    fs.readFileSync(path.join(process.cwd(), "hooks", file), "utf-8"),
+}
 
 const ALIASES: Record<string, string> = {
   "components/tabs.tsx": "components/base/ui/tabs.tsx",
@@ -31,14 +43,26 @@ async function resolveSource(title?: string, src?: string, name?: string) {
         ]
       : []),
   ]
-  for (const root of ROOTS) {
-    for (const c of candidates) {
-      if (!c) continue
-      const full = path.join(process.cwd(), root, c)
+  for (const candidate of candidates) {
+    if (!candidate || candidate.split(/[\\/]/).includes("..")) continue
+    const [prefix, ...rest] = candidate.split("/")
+    const explicit = SOURCE_READERS[prefix as keyof typeof SOURCE_READERS]
+    const readers = [
+      () => SOURCE_READERS.registry(candidate),
+      ...(explicit ? [() => explicit(rest.join("/"))] : []),
+      ...Object.entries(SOURCE_READERS)
+        .filter(([root]) => root !== "registry")
+        .map(
+          ([, read]) =>
+            () =>
+              read(candidate)
+        ),
+    ]
+    for (const read of readers) {
       try {
-        if (fs.statSync(full).isFile()) return full
+        return read()
       } catch {
-        // missing — try the next candidate
+        // Missing candidates are expected when the documentation uses a display title.
       }
     }
   }
@@ -58,9 +82,9 @@ export async function ComponentSource({
   showLineNumbers?: boolean
   collapsible?: boolean | string
 }) {
-  const file = await resolveSource(title, src, _name)
+  const source = await resolveSource(title, src, _name)
 
-  if (!file) {
+  if (source === null) {
     return (
       <div className="my-[1.25em] rounded-xl border border-line p-4">
         <p className="font-mono text-sm text-muted-foreground">
@@ -69,8 +93,6 @@ export async function ComponentSource({
       </div>
     )
   }
-
-  const source = fs.readFileSync(file, "utf-8")
 
   return (
     <div className="my-[1.25em] rounded-xl bg-code text-code-foreground">

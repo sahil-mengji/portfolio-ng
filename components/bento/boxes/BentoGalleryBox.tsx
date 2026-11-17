@@ -16,12 +16,11 @@ import {
   usePresence,
   useReducedMotion,
   useTransform,
-} from "framer-motion"
-import type { Transition, Variants } from "framer-motion"
+} from "motion/react"
+import type { Transition, Variants } from "motion/react"
 import { X } from "lucide-react"
 import { HomeBox } from "@/components/bento/HomeBox"
 import GlassSurface from "@/components/glass-surface"
-import { getLenis } from "@/lib/lenis"
 
 /* -------------------------------------------------------------------------- */
 /*  Data                                                                      */
@@ -424,7 +423,7 @@ function GlassLayer({
             width="100%"
             height="100%"
             borderRadius={PANEL_RADIUS}
-            backgroundOpacity={0.12}
+            backgroundOpacity={0.04}
             className="h-full w-full"
           />
         </motion.div>
@@ -577,7 +576,6 @@ export function BentoGalleryBox() {
     const prevPad = document.body.style.paddingRight
     document.body.style.overflow = "hidden"
     if (sbw > 0) document.body.style.paddingRight = `${sbw}px`
-    getLenis()?.stop()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false)
     }
@@ -586,7 +584,6 @@ export function BentoGalleryBox() {
     return () => {
       document.body.style.overflow = prevOverflow
       document.body.style.paddingRight = prevPad
-      getLenis()?.start()
       window.removeEventListener("keydown", onKey)
       btn?.focus({ preventScroll: true })
     }
@@ -647,7 +644,8 @@ export function BentoGalleryBox() {
           width="100%"
           height="100%"
           borderRadius={CELL_RADIUS}
-          backgroundOpacity={0.24}
+          backgroundOpacity={0.055}
+          saturation={1}
           blur={8}
           distortionScale={-70}
           redOffset={0}

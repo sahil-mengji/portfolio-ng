@@ -1,8 +1,8 @@
-import type { BlogPost } from "@/lib/dummy-data"
+import type { BlogPostPreview } from "@/lib/dummy-data"
 
 import { PostCard } from "./post-card"
 
-export function PostList({ posts }: { posts: BlogPost[] }) {
+export function PostList({ posts }: { posts: BlogPostPreview[] }) {
   return (
     <div className="relative pt-4">
       <div className="absolute inset-0 -z-1 grid grid-cols-1 gap-4 max-sm:hidden sm:grid-cols-2">

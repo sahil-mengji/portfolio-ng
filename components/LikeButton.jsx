@@ -78,7 +78,7 @@ const LikeButton = ({ className }) => {
         aria-pressed={isLiked}
         aria-label={isLiked ? "Unlike" : "Like"}
         className={cn(
-          "relative aspect-square rounded-full border-2 p-8 shadow-lg",
+          "like-orbit-button relative isolate aspect-square rounded-full border-2 p-8 shadow-lg",
           "transition-[background-color,border-color,transform] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]",
           "hover:scale-105 active:scale-95 motion-reduce:transform-none motion-reduce:transition-none",
           "focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -89,6 +89,14 @@ const LikeButton = ({ className }) => {
           outlineColor: p.cardHeading,
         }}
       >
+        {[0, 1, 2, 3].map((ring) => (
+          <span
+            key={ring}
+            aria-hidden="true"
+            className="like-orbit"
+            style={{ "--orbit": ring, background: fill }}
+          />
+        ))}
         {/* Ripples expand from behind the circle on every press */}
         {ripples.map((id) => (
           <span

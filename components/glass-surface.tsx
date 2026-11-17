@@ -11,6 +11,12 @@ import {
   type RefObject,
 } from "react"
 
+import { useElementActivity } from "@/hooks/use-element-activity"
+import {
+  useMediaQuery,
+  useLowPowerDevice,
+} from "@/hooks/use-browser-preferences"
+
 export type GlassSurfaceChannel = "R" | "G" | "B"
 
 export type GlassSurfaceRenderer = "auto" | "svg" | "webgl"
@@ -524,44 +530,14 @@ const GlassSurface = ({
   }>({ src: "", image: null })
   const [art, setArt] = useState<ShapeArt | null>(null)
 
-  const [active, setActive] = useState(false)
-  const [lightweight, setLightweight] = useState(false)
   const invalidateRef = useRef<() => void>(() => {})
   const containerRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const node = containerRef.current
-    if (!node) return
-    const motion = matchMedia("(prefers-reduced-motion: reduce)")
-    const coarse = matchMedia("(pointer: coarse)")
-    let inView = false
-    const update = () => {
-      setActive(inView && !document.hidden)
-      setLightweight(
-        motion.matches ||
-          coarse.matches ||
-          (navigator.hardwareConcurrency > 0 &&
-            navigator.hardwareConcurrency <= 4)
-      )
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting
-        update()
-      },
-      { rootMargin: "80px" }
-    )
-    observer.observe(node)
-    motion.addEventListener("change", update)
-    coarse.addEventListener("change", update)
-    document.addEventListener("visibilitychange", update)
-    update()
-    return () => {
-      observer.disconnect()
-      motion.removeEventListener("change", update)
-      coarse.removeEventListener("change", update)
-      document.removeEventListener("visibilitychange", update)
-    }
-  }, [])
+  const { active, reducedMotion } = useElementActivity(containerRef, {
+    rootMargin: "80px",
+  })
+  const coarse = useMediaQuery("(pointer: coarse)")
+  const lowPower = useLowPowerDevice()
+  const lightweight = reducedMotion || coarse || lowPower
   const feImageRef = useRef<SVGFEImageElement>(null)
   const redChannelRef = useRef<SVGFEDisplacementMapElement>(null)
   const greenChannelRef = useRef<SVGFEDisplacementMapElement>(null)
@@ -572,7 +548,19 @@ const GlassSurface = ({
   const mapUrlRef = useRef("")
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const settingsRef = useRef<GlassSettings | null>(null)
-  settingsRef.current = {
+  useEffect(() => {
+    settingsRef.current = {
+      backdrop,
+      displace,
+      saturation,
+      distortionScale,
+      redOffset,
+      greenOffset,
+      blueOffset,
+      xChannel,
+      yChannel,
+    }
+  }, [
     backdrop,
     displace,
     saturation,
@@ -582,7 +570,7 @@ const GlassSurface = ({
     blueOffset,
     xChannel,
     yChannel,
-  }
+  ])
 
   const generateDisplacementMap = () => {
     const element = containerRef.current
@@ -701,7 +689,7 @@ const GlassSurface = ({
       const ratio = Math.min(
         2,
         window.devicePixelRatio || 1,
-        Math.sqrt(400000 / (w * h))
+        Math.sqrt((lightweight ? 64000 : 400000) / (w * h))
       )
       trace = traceRef.current
       try {
@@ -720,13 +708,14 @@ const GlassSurface = ({
           }
           traceRef.current = trace
         }
-        map = bendShape(
-          trace,
-          Math.min(w, h) * borderWidth * 0.5,
-          Math.max(blur, 0.5),
-          opacity,
-          brightness / 100
-        )
+        if (!lightweight && refraction)
+          map = bendShape(
+            trace,
+            Math.min(w, h) * borderWidth * 0.5,
+            Math.max(blur, 0.5),
+            opacity,
+            brightness / 100
+          )
       } catch {
         trace = null
         traceRef.current = null
@@ -740,6 +729,7 @@ const GlassSurface = ({
   }, [
     active,
     lightweight,
+    refraction,
     shape,
     loaded,
     boxSize,

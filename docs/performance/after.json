@@ -1,0 +1,834 @@
+{
+  "url": "http://localhost:3101",
+  "loadMs": 380.29999999981374,
+  "lcpMs": 268,
+  "initialScriptBytes": 808741,
+  "cls": 0.004149243827160494,
+  "domNodes": 3150,
+  "htmlBytes": 392804,
+  "scriptCount": 42,
+  "scriptBytes": 898060,
+  "jsUncompressedBytes": 3119287,
+  "idle": {
+    "rafs": 65,
+    "taskMs": 111.30600000000035,
+    "scriptMs": 8.444000000000006
+  },
+  "scroll": {
+    "frames": 97,
+    "p95FrameMs": 66.69999999999891,
+    "longFrames": 7,
+    "longTasks": 2,
+    "longTaskMs": 136,
+    "taskMs": 597.9900000000002
+  },
+  "initialLongTasks": 10,
+  "resources": [
+    {
+      "name": "797e433ab948586e-s.p.08e28id.o-okb.woff2",
+      "type": "link",
+      "encoded": 23108,
+      "decoded": 23108
+    },
+    {
+      "name": "7ebf22b5a21034f8-s.p.10_7676vm7pyy.woff2",
+      "type": "link",
+      "encoded": 15684,
+      "decoded": 15684
+    },
+    {
+      "name": "caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+      "type": "link",
+      "encoded": 29288,
+      "decoded": 29288
+    },
+    {
+      "name": "e41d5df559864f9e-s.p.0gq7fw9.sy_5..woff2",
+      "type": "link",
+      "encoded": 15040,
+      "decoded": 15040
+    },
+    {
+      "name": "image?url=%2Fprofile.jpg&w=640&q=75",
+      "type": "link",
+      "encoded": 14664,
+      "decoded": 14664
+    },
+    {
+      "name": "070xe.2tpk99c.css",
+      "type": "link",
+      "encoded": 40723,
+      "decoded": 276153
+    },
+    {
+      "name": "0~ldlh7.dr6bg.css",
+      "type": "link",
+      "encoded": 1193,
+      "decoded": 5444
+    },
+    {
+      "name": "11wwbo9t37.ga.js",
+      "type": "link",
+      "encoded": 8906,
+      "decoded": 28865
+    },
+    {
+      "name": "0sfj4arcjse0n.js",
+      "type": "script",
+      "encoded": 47702,
+      "decoded": 189852
+    },
+    {
+      "name": "0jztpc3wxs6i2.js",
+      "type": "script",
+      "encoded": 70961,
+      "decoded": 227303
+    },
+    {
+      "name": "turbopack-05k59vi3lutmj.js",
+      "type": "script",
+      "encoded": 4132,
+      "decoded": 10547
+    },
+    {
+      "name": "0s.t8zo_8g04n.js",
+      "type": "script",
+      "encoded": 7998,
+      "decoded": 23100
+    },
+    {
+      "name": "00at911m-cvii.js",
+      "type": "script",
+      "encoded": 7676,
+      "decoded": 20534
+    },
+    {
+      "name": "08y.-m3b.2~5d.js",
+      "type": "script",
+      "encoded": 8275,
+      "decoded": 23468
+    },
+    {
+      "name": "0n80j8~fm82xp.js",
+      "type": "script",
+      "encoded": 8555,
+      "decoded": 27399
+    },
+    {
+      "name": "1807jyssumwen.js",
+      "type": "script",
+      "encoded": 18769,
+      "decoded": 58096
+    },
+    {
+      "name": "053qujs2uunyt.js",
+      "type": "script",
+      "encoded": 107968,
+      "decoded": 468680
+    },
+    {
+      "name": "0ux6dggw6cy8n.js",
+      "type": "script",
+      "encoded": 22568,
+      "decoded": 94400
+    },
+    {
+      "name": "09eecls.j7a3v.js",
+      "type": "script",
+      "encoded": 28195,
+      "decoded": 91061
+    },
+    {
+      "name": "0q44~92u_gryy.js",
+      "type": "script",
+      "encoded": 12883,
+      "decoded": 54645
+    },
+    {
+      "name": "00zttcxamggkh.js",
+      "type": "script",
+      "encoded": 12066,
+      "decoded": 42239
+    },
+    {
+      "name": "17-llz5.59t73.js",
+      "type": "script",
+      "encoded": 16776,
+      "decoded": 46924
+    },
+    {
+      "name": "0drl9~9il31m2.js",
+      "type": "script",
+      "encoded": 46421,
+      "decoded": 144184
+    },
+    {
+      "name": "0zj0ac8lpv4az.js",
+      "type": "script",
+      "encoded": 26473,
+      "decoded": 72776
+    },
+    {
+      "name": "icon.png?icon.0kfqr4zwf6ss6.png",
+      "type": "other",
+      "encoded": 173070,
+      "decoded": 173070
+    },
+    {
+      "name": "thanos_idle.png",
+      "type": "img",
+      "encoded": 1843,
+      "decoded": 1843
+    },
+    {
+      "name": "thanos_snap.png",
+      "type": "img",
+      "encoded": 28148,
+      "decoded": 28148
+    },
+    {
+      "name": "thanos_time.png",
+      "type": "img",
+      "encoded": 71580,
+      "decoded": 71580
+    },
+    {
+      "name": "design-system?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 371,
+      "decoded": 831
+    },
+    {
+      "name": "showcase?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 364,
+      "decoded": 826
+    },
+    {
+      "name": "projects?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 367,
+      "decoded": 826
+    },
+    {
+      "name": "blogs?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 363,
+      "decoded": 823
+    },
+    {
+      "name": "thanos_snap_sound.mp3",
+      "type": "audio",
+      "encoded": 39936,
+      "decoded": 39936
+    },
+    {
+      "name": "thanos_reverse_sound.mp3",
+      "type": "audio",
+      "encoded": 35904,
+      "decoded": 35904
+    },
+    {
+      "name": "thanos_dust_1.mp3",
+      "type": "audio",
+      "encoded": 35712,
+      "decoded": 35712
+    },
+    {
+      "name": "thanos_dust_2.mp3",
+      "type": "audio",
+      "encoded": 36864,
+      "decoded": 36864
+    },
+    {
+      "name": "thanos_dust_3.mp3",
+      "type": "audio",
+      "encoded": 35712,
+      "decoded": 35712
+    },
+    {
+      "name": "thanos_dust_4.mp3",
+      "type": "audio",
+      "encoded": 35136,
+      "decoded": 35136
+    },
+    {
+      "name": "0f1to-dbaf0bw.js",
+      "type": "script",
+      "encoded": 1869,
+      "decoded": 4127
+    },
+    {
+      "name": "design-system?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 709,
+      "decoded": 2139
+    },
+    {
+      "name": "design-system?_rsc=yIp22O3xgPPxC28X",
+      "type": "fetch",
+      "encoded": 1353,
+      "decoded": 6485
+    },
+    {
+      "name": "design-system?_rsc=okd_5XoLx7FBvJbe",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "design-system?_rsc=Qo58PmPGqrYVvl_x",
+      "type": "fetch",
+      "encoded": 580,
+      "decoded": 1995
+    },
+    {
+      "name": "0nr2wogj-e4_n.js",
+      "type": "script",
+      "encoded": 2093,
+      "decoded": 4753
+    },
+    {
+      "name": "159vjg6poq~86.js",
+      "type": "script",
+      "encoded": 1285,
+      "decoded": 2610
+    },
+    {
+      "name": "0b.lz0iec~e-i.js",
+      "type": "script",
+      "encoded": 278352,
+      "decoded": 1025811
+    },
+    {
+      "name": "0_v..s71mx2f0.css",
+      "type": "link",
+      "encoded": 10456,
+      "decoded": 82869
+    },
+    {
+      "name": "showcase?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 716,
+      "decoded": 2172
+    },
+    {
+      "name": "showcase?_rsc=vHIvlKLkAr_tSjEJ",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "showcase?_rsc=Tm99tgiXKOotU9tw",
+      "type": "fetch",
+      "encoded": 2073,
+      "decoded": 26502
+    },
+    {
+      "name": "0huueffoyevcb.js",
+      "type": "script",
+      "encoded": 10061,
+      "decoded": 29455
+    },
+    {
+      "name": "projects?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 709,
+      "decoded": 2139
+    },
+    {
+      "name": "projects?_rsc=TtQK9-L6lsY5v3gI",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "projects?_rsc=BZPL-4BkS0RUjLBR",
+      "type": "fetch",
+      "encoded": 581,
+      "decoded": 1996
+    },
+    {
+      "name": "0h2gquhngile8.js",
+      "type": "script",
+      "encoded": 6513,
+      "decoded": 16722
+    },
+    {
+      "name": "0916y9tmk8.rg.js",
+      "type": "script",
+      "encoded": 2881,
+      "decoded": 8071
+    },
+    {
+      "name": "04pppncf7sl3f.js",
+      "type": "script",
+      "encoded": 15755,
+      "decoded": 56045
+    },
+    {
+      "name": "blogs?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 709,
+      "decoded": 2158
+    },
+    {
+      "name": "blogs?_rsc=th2HrBJqHnYj4crt",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "blogs?_rsc=IKRbsxMT_m2zaMai",
+      "type": "fetch",
+      "encoded": 4570,
+      "decoded": 19680
+    },
+    {
+      "name": "0.tguy.crn2vm.js",
+      "type": "script",
+      "encoded": 8734,
+      "decoded": 23400
+    },
+    {
+      "name": "06o6edp_v.xn..js",
+      "type": "script",
+      "encoded": 7583,
+      "decoded": 20117
+    },
+    {
+      "name": "?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 709,
+      "decoded": 2139
+    },
+    {
+      "name": "01cz3osjsy1c2.js",
+      "type": "script",
+      "encoded": 1099,
+      "decoded": 2120
+    },
+    {
+      "name": "?_rsc=8nTjltbQWvg6NcbE",
+      "type": "fetch",
+      "encoded": 3641,
+      "decoded": 22070
+    },
+    {
+      "name": "0lbzwc.q5k_si.js",
+      "type": "script",
+      "encoded": 16192,
+      "decoded": 45302
+    },
+    {
+      "name": "cloud-2.png",
+      "type": "img",
+      "encoded": 15262,
+      "decoded": 15262
+    },
+    {
+      "name": "cloud-3.png",
+      "type": "img",
+      "encoded": 16757,
+      "decoded": 16757
+    },
+    {
+      "name": "cloud-1.png",
+      "type": "img",
+      "encoded": 80823,
+      "decoded": 80823
+    },
+    {
+      "name": "style.json",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "github-contributions?username=sahil-mengji",
+      "type": "fetch",
+      "encoded": 49,
+      "decoded": 49
+    },
+    {
+      "name": "public?per_page=100",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "sprite.json",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "sprite.png",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "maplibre-gl-worker.mjs",
+      "type": "script",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "maplibre-gl-shared.mjs",
+      "type": "script",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0-255.pbf",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0-255.pbf",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0-255.pbf",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0np45u.43b8qe.js",
+      "type": "script",
+      "encoded": 2308,
+      "decoded": 5300
+    },
+    {
+      "name": "12jkne_n8muwo.js",
+      "type": "script",
+      "encoded": 5375,
+      "decoded": 15657
+    },
+    {
+      "name": "0pk5g-bz~fx0m.css",
+      "type": "link",
+      "encoded": 3370,
+      "decoded": 12538
+    },
+    {
+      "name": "17.e3954zp1b6.js",
+      "type": "script",
+      "encoded": 8932,
+      "decoded": 23012
+    },
+    {
+      "name": "03xsmw~dk9007.js",
+      "type": "script",
+      "encoded": 1105,
+      "decoded": 2148
+    },
+    {
+      "name": "resume.png",
+      "type": "img",
+      "encoded": 390103,
+      "decoded": 390103
+    },
+    {
+      "name": "10qai-_wpbh9-.js",
+      "type": "script",
+      "encoded": 14446,
+      "decoded": 40627
+    },
+    {
+      "name": "0r2plsxit.zeg.js",
+      "type": "script",
+      "encoded": 1278,
+      "decoded": 2584
+    },
+    {
+      "name": "",
+      "type": "other",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "algorhythm.png",
+      "type": "img",
+      "encoded": 253880,
+      "decoded": 253880
+    },
+    {
+      "name": "studentims.png",
+      "type": "img",
+      "encoded": 38206,
+      "decoded": 38206
+    },
+    {
+      "name": "devdao.png",
+      "type": "img",
+      "encoded": 65430,
+      "decoded": 65430
+    },
+    {
+      "name": "gep_worldwide_logo?e=2147483647&v=beta&t=_Y87nPG6sWkhFmwU18-fYwuQzlzI3JxZFosp5UOMXyI",
+      "type": "img",
+      "encoded": 4916,
+      "decoded": 4916
+    },
+    {
+      "name": "ecellnitksurathkal_logo?e=2147483647&v=beta&t=Xd9XBkvnPtcdmfTFBgpcMsiSu_lj3U7w2XAFVrjKpzs",
+      "type": "img",
+      "encoded": 7736,
+      "decoded": 7736
+    },
+    {
+      "name": "images?q=tbn:ANd9GcSXuBoY0DkW3-hupNLTwCIA44q6pqDCuYfWnQ7eKTyZww&s=10",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0yqfkeqlo5olz.js",
+      "type": "script",
+      "encoded": 3466,
+      "decoded": 8472
+    },
+    {
+      "name": "images?q=tbn:ANd9GcSrVGg_6xrZ5KUsDvosT928dIQOWJXh76ifpN7lEHbDPw&s",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "urban_parents_club_logo?e=2147483647&v=beta&t=veImUkw5oEbE1P0Ku4-pFfHZYFkVAvgXnhlvSlGoekc",
+      "type": "img",
+      "encoded": 7621,
+      "decoded": 7621
+    },
+    {
+      "name": "image?url=https%3A%2F%2Fassets.chanhdai.com%2Fimages%2Fblog%2Freact-wheel-picker-joins-vercel-open-source-program.webp&w=640&q=75",
+      "type": "img",
+      "encoded": 3530,
+      "decoded": 3530
+    },
+    {
+      "name": "image?url=https%3A%2F%2Fassets.chanhdai.com%2Fimages%2Fblog%2Ffollowed-by-shadcn-on-x.webp&w=640&q=75",
+      "type": "img",
+      "encoded": 5896,
+      "decoded": 5896
+    },
+    {
+      "name": "image?url=https%3A%2F%2Fassets.chanhdai.com%2Fimages%2Fblog%2Ftoc-minimap.webp&w=640&q=75",
+      "type": "img",
+      "encoded": 1984,
+      "decoded": 1984
+    },
+    {
+      "name": "image?url=https%3A%2F%2Fassets.chanhdai.com%2Fimages%2Fblog%2Felastic-slider.webp&w=640&q=75",
+      "type": "img",
+      "encoded": 1604,
+      "decoded": 1604
+    },
+    {
+      "name": "image?url=https%3A%2F%2Fassets.chanhdai.com%2Fimages%2Fblog%2Fgithub-contributions.webp&w=640&q=75",
+      "type": "img",
+      "encoded": 7346,
+      "decoded": 7346
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 494,
+      "decoded": 1182
+    },
+    {
+      "name": "vercel-oss-program-summer-2025-cohort-dark.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "vercel-oss-program-summer-2025-cohort-light.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 787,
+      "decoded": 2286
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 3037,
+      "decoded": 16437
+    },
+    {
+      "name": "05zc4fc63ap.5.js",
+      "type": "script",
+      "encoded": 8644,
+      "decoded": 24326
+    },
+    {
+      "name": "0ckm19t_1nmih.js",
+      "type": "script",
+      "encoded": 11072,
+      "decoded": 29573
+    },
+    {
+      "name": "0qdxj903053l..js",
+      "type": "script",
+      "encoded": 13376,
+      "decoded": 39012
+    },
+    {
+      "name": "0lv0z313zv3cf.js",
+      "type": "script",
+      "encoded": 19317,
+      "decoded": 65970
+    },
+    {
+      "name": "image?url=https%3A%2F%2Fassets.chanhdai.com%2Fimages%2Fblog%2Ftheme-toggle-effect.webp&w=640&q=75",
+      "type": "img",
+      "encoded": 1328,
+      "decoded": 1328
+    },
+    {
+      "name": "toc-minimap?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 401,
+      "decoded": 935
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 449,
+      "decoded": 1031
+    },
+    {
+      "name": "toc-minimap?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 725,
+      "decoded": 2184
+    },
+    {
+      "name": "toc-minimap?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "toc-minimap?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 6153,
+      "decoded": 47342
+    },
+    {
+      "name": "followed-by-shadcn-on-x.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 731,
+      "decoded": 2191
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 2678,
+      "decoded": 15036
+    },
+    {
+      "name": "github-contributions?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 406,
+      "decoded": 944
+    },
+    {
+      "name": "elastic-slider?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 402,
+      "decoded": 938
+    },
+    {
+      "name": "github-contributions?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 751,
+      "decoded": 2238
+    },
+    {
+      "name": "github-contributions?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "github-contributions?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 9359,
+      "decoded": 67405
+    },
+    {
+      "name": "elastic-slider?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 725,
+      "decoded": 2193
+    },
+    {
+      "name": "elastic-slider?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "elastic-slider?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 12540,
+      "decoded": 100206
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 405,
+      "decoded": 943
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 738,
+      "decoded": 2205
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 365,
+      "decoded": 1004
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 9949,
+      "decoded": 146625
+    }
+  ],
+  "errors": [],
+  "mapScriptsTotal": 2
+}

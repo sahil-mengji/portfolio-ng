@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+  
+
+@font-face {
+    font-family: 'array';
+    src: url('./assets/fonts/array.otf') format('opentype');
+  }
+  
+  @font-face {
+    font-family: 'kellisb';
+    src: url('./assets/fonts/kellisb.otf') format('opentype');
+  }
+  
+  @font-face {
+    font-family: 'kellisf';
+    src: url('./assets/fonts/kellisf.otf') format('opentype');
+  }
+  
+  @font-face {
+    font-family: 'thunder';
+    src: url('./assets/fonts/thunder.ttf') format('truetype');
+  }
+  
+  .playfair {
+    font-family: 'Playfair Display', serif;
+    font-optical-sizing: auto;
+  }
+  
+  .array {
+    font-family: 'array', sans-serif;
+  }
+  
+  .kellisb {
+    font-family: 'kellisb', sans-serif;
+  }
+  
+  .kellisf {
+    font-family: 'kellisf', sans-serif;
+  }
+  
+  .thunder {
+    font-family: 'thunder', sans-serif;
+  }
+  
+  

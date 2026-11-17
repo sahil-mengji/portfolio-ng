@@ -34,3 +34,18 @@ export const getBlogPosts = cache((): BlogPost[] => {
 export function getBlogPost(slug: string) {
   return getBlogPosts().find((p) => p.slug === slug)
 }
+
+// Client lists only need metadata; article bodies stay on the server.
+export const getBlogSummaries = cache(() =>
+  getBlogPosts().map(
+    ({ slug, title, excerpt, date, readingTime, tags, image }) => ({
+      slug,
+      title,
+      excerpt,
+      date,
+      readingTime,
+      tags,
+      image,
+    })
+  )
+)

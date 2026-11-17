@@ -633,3 +633,43 @@
     border-color: ButtonText;
   }
 }
+
+/* Large two-line identity with controls kept beneath the lettering. */
+.wordmark {
+  top: 24%;
+  font-family: "Pilowlava", sans-serif;
+  font-size: clamp(28px, min(20cqw, 30cqh), 96px);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.wordmark span {
+  display: block;
+}
+.subtitle {
+  top: auto;
+  bottom: 12%;
+  left: 6%;
+  right: auto;
+  font-family: "Pilowlava", sans-serif;
+  font-size: 6px;
+  letter-spacing: 0.6px;
+}
+.brandSymbol {
+  top: 10%;
+  width: min(12cqw, 13cqh);
+}
+.serviceControls {
+  bottom: 4%;
+  right: 4%;
+  display: flex;
+  gap: 6px;
+}
+.serviceControls button {
+  gap: 4px;
+  font-size: 7px;
+}
+.edition {
+  bottom: 3%;
+  left: 6%;
+}

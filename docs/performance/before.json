@@ -1,0 +1,840 @@
+{
+  "url": "http://localhost:3100",
+  "loadMs": 624.5999999996275,
+  "lcpMs": 468,
+  "initialScriptBytes": 821427,
+  "cls": 0.004148966049382716,
+  "domNodes": 3494,
+  "htmlBytes": 579248,
+  "scriptCount": 23,
+  "scriptBytes": 1101056,
+  "jsUncompressedBytes": 3907426,
+  "idle": {
+    "rafs": 188,
+    "taskMs": 179.6409999999997,
+    "scriptMs": 8.256999999999959
+  },
+  "scroll": {
+    "frames": 78,
+    "p95FrameMs": 66.60000000000036,
+    "longFrames": 6,
+    "longTasks": 1,
+    "longTaskMs": 67,
+    "taskMs": 576.285
+  },
+  "initialLongTasks": 12,
+  "resources": [
+    {
+      "name": "797e433ab948586e-s.p.08e28id.o-okb.woff2",
+      "type": "link",
+      "encoded": 23108,
+      "decoded": 23108
+    },
+    {
+      "name": "7ebf22b5a21034f8-s.p.10_7676vm7pyy.woff2",
+      "type": "link",
+      "encoded": 15684,
+      "decoded": 15684
+    },
+    {
+      "name": "caa3a2e1cccd8315-s.p.09~u27dqhyhd6.woff2",
+      "type": "link",
+      "encoded": 29288,
+      "decoded": 29288
+    },
+    {
+      "name": "e41d5df559864f9e-s.p.0gq7fw9.sy_5..woff2",
+      "type": "link",
+      "encoded": 15040,
+      "decoded": 15040
+    },
+    {
+      "name": "profile.jpg",
+      "type": "link",
+      "encoded": 32796,
+      "decoded": 32796
+    },
+    {
+      "name": "cloud-2.png",
+      "type": "link",
+      "encoded": 15262,
+      "decoded": 15262
+    },
+    {
+      "name": "cloud-3.png",
+      "type": "link",
+      "encoded": 16757,
+      "decoded": 16757
+    },
+    {
+      "name": "cloud-1.png",
+      "type": "link",
+      "encoded": 80823,
+      "decoded": 80823
+    },
+    {
+      "name": "algorhythm.png",
+      "type": "link",
+      "encoded": 253880,
+      "decoded": 253880
+    },
+    {
+      "name": "studentims.png",
+      "type": "link",
+      "encoded": 38206,
+      "decoded": 38206
+    },
+    {
+      "name": "devdao.png",
+      "type": "link",
+      "encoded": 65430,
+      "decoded": 65430
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "followed-by-shadcn-on-x.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "toc-minimap.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0n1bch2jyb1yb.css",
+      "type": "link",
+      "encoded": 58178,
+      "decoded": 414847
+    },
+    {
+      "name": "0p3kizf0esepf.css",
+      "type": "link",
+      "encoded": 1391,
+      "decoded": 5901
+    },
+    {
+      "name": "0r~5e3mr3d_cj.css",
+      "type": "link",
+      "encoded": 13597,
+      "decoded": 95407
+    },
+    {
+      "name": "0oo32a9eind5m.js",
+      "type": "link",
+      "encoded": 7586,
+      "decoded": 24160
+    },
+    {
+      "name": "0s1-1nkkesyyl.js",
+      "type": "script",
+      "encoded": 49307,
+      "decoded": 194984
+    },
+    {
+      "name": "0vlot-4pltvg-.js",
+      "type": "script",
+      "encoded": 71048,
+      "decoded": 227431
+    },
+    {
+      "name": "turbopack-0.s3t7~_hl_cp.js",
+      "type": "script",
+      "encoded": 4130,
+      "decoded": 10548
+    },
+    {
+      "name": "05sbiiuk616sj.js",
+      "type": "script",
+      "encoded": 3626,
+      "decoded": 9329
+    },
+    {
+      "name": "0w-.m9.v.mmu8.js",
+      "type": "script",
+      "encoded": 12948,
+      "decoded": 54774
+    },
+    {
+      "name": "07sqbn6owa5zz.js",
+      "type": "script",
+      "encoded": 14372,
+      "decoded": 43565
+    },
+    {
+      "name": "0l9lgh5-d-2i8.js",
+      "type": "script",
+      "encoded": 107799,
+      "decoded": 468258
+    },
+    {
+      "name": "0alb86kahofc~.js",
+      "type": "script",
+      "encoded": 33526,
+      "decoded": 127460
+    },
+    {
+      "name": "0v0cc13u6e-rp.js",
+      "type": "script",
+      "encoded": 52462,
+      "decoded": 170552
+    },
+    {
+      "name": "16~hcy.3ippuy.js",
+      "type": "script",
+      "encoded": 17329,
+      "decoded": 46127
+    },
+    {
+      "name": "0alr1k-0uv0ep.js",
+      "type": "script",
+      "encoded": 27669,
+      "decoded": 75487
+    },
+    {
+      "name": "0c0j4-k04te15.js",
+      "type": "script",
+      "encoded": 45261,
+      "decoded": 136754
+    },
+    {
+      "name": "0a1lyrh32q_i9.js",
+      "type": "script",
+      "encoded": 331455,
+      "decoded": 1191503
+    },
+    {
+      "name": "elastic-slider.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "",
+      "type": "other",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "icon.png?icon.0kfqr4zwf6ss6.png",
+      "type": "other",
+      "encoded": 173070,
+      "decoded": 173070
+    },
+    {
+      "name": "style.json",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "github-contributions?username=sahil-mengji",
+      "type": "fetch",
+      "encoded": 49,
+      "decoded": 49
+    },
+    {
+      "name": "public?per_page=100",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "thanos_idle.png",
+      "type": "img",
+      "encoded": 1843,
+      "decoded": 1843
+    },
+    {
+      "name": "thanos_snap.png",
+      "type": "img",
+      "encoded": 28148,
+      "decoded": 28148
+    },
+    {
+      "name": "thanos_time.png",
+      "type": "img",
+      "encoded": 71580,
+      "decoded": 71580
+    },
+    {
+      "name": "thanos_snap_sound.mp3",
+      "type": "audio",
+      "encoded": 39936,
+      "decoded": 39936
+    },
+    {
+      "name": "thanos_reverse_sound.mp3",
+      "type": "audio",
+      "encoded": 35904,
+      "decoded": 35904
+    },
+    {
+      "name": "thanos_dust_1.mp3",
+      "type": "audio",
+      "encoded": 35712,
+      "decoded": 35712
+    },
+    {
+      "name": "thanos_dust_2.mp3",
+      "type": "audio",
+      "encoded": 36864,
+      "decoded": 36864
+    },
+    {
+      "name": "thanos_dust_3.mp3",
+      "type": "audio",
+      "encoded": 35712,
+      "decoded": 35712
+    },
+    {
+      "name": "thanos_dust_4.mp3",
+      "type": "audio",
+      "encoded": 35136,
+      "decoded": 35136
+    },
+    {
+      "name": "design-system?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 367,
+      "decoded": 831
+    },
+    {
+      "name": "showcase?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 364,
+      "decoded": 826
+    },
+    {
+      "name": "projects?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 364,
+      "decoded": 826
+    },
+    {
+      "name": "blogs?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 361,
+      "decoded": 823
+    },
+    {
+      "name": "design-system?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 669,
+      "decoded": 1786
+    },
+    {
+      "name": "design-system?_rsc=yIp22O3xgPPxC28X",
+      "type": "fetch",
+      "encoded": 1276,
+      "decoded": 5152
+    },
+    {
+      "name": "design-system?_rsc=okd_5XoLx7FBvJbe",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "design-system?_rsc=Qo58PmPGqrYVvl_x",
+      "type": "fetch",
+      "encoded": 542,
+      "decoded": 1640
+    },
+    {
+      "name": "sprite.json",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "sprite.png",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "showcase?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 675,
+      "decoded": 1819
+    },
+    {
+      "name": "showcase?_rsc=vHIvlKLkAr_tSjEJ",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "showcase?_rsc=Tm99tgiXKOotU9tw",
+      "type": "fetch",
+      "encoded": 2026,
+      "decoded": 25551
+    },
+    {
+      "name": "0dnqpj82x4t8..js",
+      "type": "script",
+      "encoded": 8490,
+      "decoded": 25412
+    },
+    {
+      "name": "projects?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 669,
+      "decoded": 1786
+    },
+    {
+      "name": "maplibre-gl-worker.mjs",
+      "type": "script",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "maplibre-gl-shared.mjs",
+      "type": "script",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "projects?_rsc=TtQK9-L6lsY5v3gI",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "projects?_rsc=BZPL-4BkS0RUjLBR",
+      "type": "fetch",
+      "encoded": 541,
+      "decoded": 1640
+    },
+    {
+      "name": "02x.72w-46xy8.js",
+      "type": "script",
+      "encoded": 14177,
+      "decoded": 51966
+    },
+    {
+      "name": "blogs?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 668,
+      "decoded": 1805
+    },
+    {
+      "name": "blogs?_rsc=th2HrBJqHnYj4crt",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "blogs?_rsc=IKRbsxMT_m2zaMai",
+      "type": "fetch",
+      "encoded": 33381,
+      "decoded": 152082
+    },
+    {
+      "name": "0le0o8mq-.jfi.js",
+      "type": "script",
+      "encoded": 5780,
+      "decoded": 15959
+    },
+    {
+      "name": "?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 669,
+      "decoded": 1786
+    },
+    {
+      "name": "?_rsc=8nTjltbQWvg6NcbE",
+      "type": "fetch",
+      "encoded": 35354,
+      "decoded": 166320
+    },
+    {
+      "name": "0ngbbtbzkw_t6.js",
+      "type": "script",
+      "encoded": 14462,
+      "decoded": 41247
+    },
+    {
+      "name": "0-255.pbf",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0-255.pbf",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "0-255.pbf",
+      "type": "fetch",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "resume.png",
+      "type": "img",
+      "encoded": 390103,
+      "decoded": 390103
+    },
+    {
+      "name": "gep_worldwide_logo?e=2147483647&v=beta&t=_Y87nPG6sWkhFmwU18-fYwuQzlzI3JxZFosp5UOMXyI",
+      "type": "img",
+      "encoded": 4916,
+      "decoded": 4916
+    },
+    {
+      "name": "ecellnitksurathkal_logo?e=2147483647&v=beta&t=Xd9XBkvnPtcdmfTFBgpcMsiSu_lj3U7w2XAFVrjKpzs",
+      "type": "img",
+      "encoded": 7736,
+      "decoded": 7736
+    },
+    {
+      "name": "images?q=tbn:ANd9GcSXuBoY0DkW3-hupNLTwCIA44q6pqDCuYfWnQ7eKTyZww&s=10",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "images?q=tbn:ANd9GcSrVGg_6xrZ5KUsDvosT928dIQOWJXh76ifpN7lEHbDPw&s",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "urban_parents_club_logo?e=2147483647&v=beta&t=veImUkw5oEbE1P0Ku4-pFfHZYFkVAvgXnhlvSlGoekc",
+      "type": "img",
+      "encoded": 7621,
+      "decoded": 7621
+    },
+    {
+      "name": "github-contributions.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 505,
+      "decoded": 1236
+    },
+    {
+      "name": "05ye4z9bs612e.css",
+      "type": "link",
+      "encoded": 508,
+      "decoded": 1276
+    },
+    {
+      "name": "vercel-oss-program-summer-2025-cohort-dark.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "vercel-oss-program-summer-2025-cohort-light.webp",
+      "type": "link",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 745,
+      "decoded": 1933
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "react-wheel-picker-joins-vercel-open-source-program?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 3013,
+      "decoded": 14482
+    },
+    {
+      "name": "0pd4gn7x8-ofv.js",
+      "type": "script",
+      "encoded": 10094,
+      "decoded": 27828
+    },
+    {
+      "name": "0801~yr6g1_~5.js",
+      "type": "script",
+      "encoded": 7061,
+      "decoded": 18033
+    },
+    {
+      "name": "0y6xz2ml.sdi2.js",
+      "type": "script",
+      "encoded": 262474,
+      "decoded": 946049
+    },
+    {
+      "name": "theme-toggle-effect.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "twemoji.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "toc-minimap?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 410,
+      "decoded": 989
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 458,
+      "decoded": 1085
+    },
+    {
+      "name": "toc-minimap?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 681,
+      "decoded": 1831
+    },
+    {
+      "name": "toc-minimap?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "toc-minimap?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 6119,
+      "decoded": 44435
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 691,
+      "decoded": 1838
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "followed-by-shadcn-on-x?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 2658,
+      "decoded": 13081
+    },
+    {
+      "name": "middle-truncation.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "glow-card-grid.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "github-contributions?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 415,
+      "decoded": 998
+    },
+    {
+      "name": "elastic-slider?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 411,
+      "decoded": 992
+    },
+    {
+      "name": "elastic-slider?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 680,
+      "decoded": 1840
+    },
+    {
+      "name": "elastic-slider?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "elastic-slider?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 13910,
+      "decoded": 105294
+    },
+    {
+      "name": "github-contributions?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 709,
+      "decoded": 1885
+    },
+    {
+      "name": "github-contributions?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "github-contributions?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 9333,
+      "decoded": 64498
+    },
+    {
+      "name": "orcdev-discovered-the-wildest-shadcn-component-libraries-ever.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "testimonial-spotlight.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "twemoji?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 408,
+      "decoded": 985
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 414,
+      "decoded": 997
+    },
+    {
+      "name": "twemoji?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 672,
+      "decoded": 1822
+    },
+    {
+      "name": "twemoji?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "twemoji?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 6144,
+      "decoded": 46968
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 694,
+      "decoded": 1852
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "theme-toggle-effect?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 9929,
+      "decoded": 143718
+    },
+    {
+      "name": "haptic.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "text-flip.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "glow-card-grid?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 412,
+      "decoded": 992
+    },
+    {
+      "name": "middle-truncation?_rsc=5CB68i4pnAekjehf",
+      "type": "fetch",
+      "encoded": 414,
+      "decoded": 995
+    },
+    {
+      "name": "glow-card-grid?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 687,
+      "decoded": 1833
+    },
+    {
+      "name": "glow-card-grid?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "glow-card-grid?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 8917,
+      "decoded": 81168
+    },
+    {
+      "name": "middle-truncation?_rsc=7h4NYy5eoyMcNlUN",
+      "type": "fetch",
+      "encoded": 679,
+      "decoded": 1841
+    },
+    {
+      "name": "middle-truncation?_rsc=C9TBiQBm9GpsHg00",
+      "type": "fetch",
+      "encoded": 326,
+      "decoded": 767
+    },
+    {
+      "name": "middle-truncation?_rsc=wMONfAnmrshbu9SZ",
+      "type": "fetch",
+      "encoded": 9353,
+      "decoded": 80553
+    },
+    {
+      "name": "code-block-command.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    },
+    {
+      "name": "copy-button.webp",
+      "type": "img",
+      "encoded": 0,
+      "decoded": 0
+    }
+  ],
+  "errors": [],
+  "mapScriptsTotal": 2
+}

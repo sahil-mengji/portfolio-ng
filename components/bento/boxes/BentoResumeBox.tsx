@@ -143,28 +143,28 @@ function Lcd({
         mode !== "identity" &&
         mode !== "system"
       )
-        animation = requestAnimationFrame(draw)
+        animation = window.setTimeout(() => draw(performance.now()), 65)
     }
     const restart = () => {
-      cancelAnimationFrame(animation)
+      clearTimeout(animation)
       previousFrame = -100
       draw(performance.now())
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) restart()
-      else cancelAnimationFrame(animation)
+      else clearTimeout(animation)
     })
     observer.observe(canvas)
     const visibility = () => {
-      cancelAnimationFrame(animation)
+      clearTimeout(animation)
       if (!document.hidden && visible) restart()
     }
     document.addEventListener("visibilitychange", visibility)
     reducedMotion.addEventListener("change", restart)
     draw(0)
     return () => {
-      cancelAnimationFrame(animation)
+      clearTimeout(animation)
       observer.disconnect()
       document.removeEventListener("visibilitychange", visibility)
       reducedMotion.removeEventListener("change", restart)
@@ -247,7 +247,8 @@ export function BentoResumeBox() {
               </svg>
             </div>
             <div className={styles.wordmark}>
-              sahil<span>.</span>
+              <span>Sahil</span>
+              <span>Mengji</span>
             </div>
             <div className={styles.subtitle}>DESIGNER & DEVELOPER</div>
             <svg

@@ -204,6 +204,7 @@ interface DraftingGridBackgroundProps {
   svgWidth?: number | string
   svgHeight?: number | string
   className?: string
+  preserveAspectRatio?: string
 }
 
 const DraftingGridBackground = forwardRef<
@@ -225,6 +226,7 @@ const DraftingGridBackground = forwardRef<
       svgWidth = "100%",
       svgHeight = "100%",
       className,
+      preserveAspectRatio,
     },
     ref
   ) => {
@@ -250,6 +252,7 @@ const DraftingGridBackground = forwardRef<
     return (
       <svg
         ref={ref}
+        preserveAspectRatio={preserveAspectRatio}
         viewBox={`0 0 ${svgW} ${svgH}`}
         width={svgWidth}
         height={svgHeight}

@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 import { Subheading } from "@/components/ui/text"
 import { SiteShell } from "@/components/site-shell"
-import { getBlogPosts } from "@/lib/blog"
+import { getBlogSummaries } from "@/lib/blog"
 import { PostCard } from "@/components/post-card"
 import { P2BentoGrid } from "@/components/bento/P2BentoGrid"
 import { VerticalBannerTabs } from "@/components/vertical-banner-tabs"
@@ -46,7 +46,7 @@ const BLOG_PILLS = [
 ]
 
 export default function Page() {
-  const blogPosts = getBlogPosts()
+  const blogPosts = getBlogSummaries().slice(0, 3)
   return (
     <SiteShell>
       <div className="mx-auto max-w-7xl space-y-20">
@@ -87,7 +87,7 @@ export default function Page() {
           data-ruler-label="Bento"
           data-ruler-type="decision"
           data-ruler-preview="Grid-driven portfolio cells"
-          className="border-x border-[color-mix(in_srgb,var(--grid-ink,#767165)_16%,transparent)]"
+          className="min-w-0"
         >
           <P2BentoGrid />
         </div>
@@ -305,12 +305,8 @@ export default function Page() {
                     </div>
                   </div>
                 </div>
-                {blogPosts.map((post, index) => (
-                  <PostCard
-                    key={post.slug}
-                    post={post}
-                    imageLoading={index <= 3 ? "eager" : "lazy"}
-                  />
+                {blogPosts.map((post) => (
+                  <PostCard key={post.slug} post={post} />
                 ))}
               </div>
               {/* Blueprint lines: one vertical double in the middle-column
@@ -392,7 +388,7 @@ export default function Page() {
                 href="/blogs"
                 className="text-sm underline underline-offset-4"
               >
-                View all
+                Read more
               </Link>
             </div>
           </section>

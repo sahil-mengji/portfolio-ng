@@ -4,6 +4,8 @@
 @import "../styles/scroll-fade-effect.css";
 @plugin "@tailwindcss/typography";
 
+@source not "../archive";
+
 @custom-variant dark (&:is(.dark *));
 
 /* Hide main page scrollbar (scroll-ruler acts as the indicator) */
@@ -260,7 +262,7 @@ body::-webkit-scrollbar {
   grid-row: span 1;
 }
 .bento-projects {
-  grid-column: span 3;
+  grid-column: span 2;
   grid-row: span 2;
 }
 .bento-experiments {
@@ -695,11 +697,18 @@ body::-webkit-scrollbar {
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .animate-bento-cloud, .animate-bento-cloud-b { animation-play-state: paused !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-bento-cloud,
+  .animate-bento-cloud-b {
+    animation-play-state: paused !important;
+  }
 }
 @media (forced-colors: active) {
-  :where(a, button, input, select, textarea):focus-visible { outline: 2px solid Highlight; }
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
 
 /* Theme changes reveal the new page through a single circular clip. */
@@ -712,8 +721,176 @@ html[data-theme-transition="circle"]::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
-html[data-theme-transition="circle"]::view-transition-old(root) { z-index: 1; }
+html[data-theme-transition="circle"]::view-transition-old(root) {
+  z-index: 1;
+}
 html[data-theme-transition="circle"]::view-transition-new(root) {
   z-index: 2;
   transform-origin: var(--reveal-x) var(--reveal-y);
+}
+
+@keyframes vbt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@font-face {
+  font-family: "Estrella";
+  src: url("/estrella-early.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pilowlava";
+  src: url("/Pilowlava-Regular.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thunder";
+  src: url("/thunder.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Array";
+  src: url("/array.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Outward";
+  src: url("/outward-round.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Seeker";
+  src: url("/seeker-extrabold.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kelli";
+  src: url("/kellisf.otf") format("opentype");
+  font-display: swap;
+}
+.like-orbit {
+  position: absolute;
+  inset: calc(-12px - var(--orbit) * 15px);
+  border-radius: 50%;
+  z-index: -1;
+  opacity: calc(0.085 - var(--orbit) * 0.015);
+  pointer-events: none;
+}
+.like-orbit-button:hover .like-orbit,
+.like-orbit-button:focus-visible .like-orbit {
+  animation: like-breathe 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--orbit) * -0.32s);
+}
+.like-orbit-button[aria-pressed="true"] .like-orbit {
+  animation: like-breathe 2.4s ease-in-out 2;
+  animation-delay: calc(var(--orbit) * -0.32s);
+}
+@keyframes like-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.035;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .like-orbit {
+    animation: none !important;
+  }
+}
+
+.vault-sticker-clip {
+  /* The upper edge stays open in both states. Side reveal interpolates smoothly. */
+  clip-path: inset(-120px 0 0 0);
+  transition: clip-path 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vault-sticker {
+  position: absolute;
+  filter: drop-shadow(0 3px 1px #0002) drop-shadow(0 5px 5px #0001);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vault-sticker-one {
+  width: 132px;
+  top: 42px;
+  left: -32px;
+  transform: rotate(-7deg);
+}
+.vault-sticker-two {
+  width: 104px;
+  top: -54px;
+  right: 12px;
+  transform: rotate(10deg);
+}
+.vault-sticker-three {
+  width: 136px;
+  top: 42px;
+  left: 34%;
+  transform: rotate(-2deg);
+}
+.vault-sticker-four {
+  width: 148px;
+  top: 65px;
+  right: -12px;
+  transform: rotate(5deg);
+}
+.group:hover > .folder-stickers .vault-sticker-clip {
+  clip-path: inset(-120px -20px 0 -20px);
+}
+.group:hover > .folder-stickers .vault-sticker-one {
+  transform: translate(-3px, -3px) rotate(-9deg);
+}
+.group:hover > .folder-stickers .vault-sticker-two {
+  transform: translate(3px, -4px) rotate(7deg);
+}
+.group:hover > .folder-stickers .vault-sticker-three {
+  transform: translate(-2px, -4px) rotate(-4deg);
+}
+.group:hover > .folder-stickers .vault-sticker-four {
+  transform: translate(3px, -2px) rotate(3deg);
+}
+.vault-folder-art {
+  transform-origin: 50% 100%;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover > .vault-folder-art {
+  transform: translateY(-2px);
+}
+.vault-paper {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .vault-paper:first-child {
+  transform: translateY(-3px);
+}
+.group:hover .vault-paper:nth-child(2) {
+  transform: translateY(-5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-sticker,
+  .vault-sticker-clip,
+  .vault-folder-art,
+  .vault-paper {
+    transition: none !important;
+  }
 }

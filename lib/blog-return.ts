@@ -1,5 +1,3 @@
-import { getLenis } from "@/lib/lenis"
-
 // Remembers which list route + scroll position a blog card was opened
 // from, so the article back button can transition back to the card and
 // land exactly where the reader left off.
@@ -26,11 +24,9 @@ export function readBlogReturn(): { route: string; y: number } | null {
   }
 }
 
-// Jump (no tween) to an absolute Y through Lenis when present.
+// Restore list position without introducing a second scroll animation.
 export function restoreScrollY(y: number) {
   requestAnimationFrame(() => {
-    const l = getLenis()
-    if (l) l.scrollTo(y, { immediate: true })
-    else window.scrollTo(0, y)
+    window.scrollTo({ top: y, behavior: "instant" })
   })
 }

@@ -3,7 +3,7 @@ import "./globals.css"
 import { ViewTransitions } from "next-view-transitions"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
 import { ThemeProvider } from "@/components/theme-provider"
-import { LenisProvider } from "@/components/lenis-provider"
+import { MotionProvider } from "@/components/runtime/motion-provider"
 import { TooltipProvider as BaseTooltipProvider } from "@/components/base/ui/tooltip"
 import { TooltipProvider as RadixTooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
@@ -35,13 +35,13 @@ export default function RootLayout({
         <ViewTransitions>
           <ThemeProvider>
             {process.env.NODE_ENV === "development" && <Agentation />}
-            <LenisProvider>
+            <MotionProvider>
               <NuqsAdapter>
                 <BaseTooltipProvider>
                   <RadixTooltipProvider>{children}</RadixTooltipProvider>
                 </BaseTooltipProvider>
               </NuqsAdapter>
-            </LenisProvider>
+            </MotionProvider>
             <Toaster position="top-center" />
           </ThemeProvider>
         </ViewTransitions>

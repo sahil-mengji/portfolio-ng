@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import { EASE_OUT } from "@/lib/ease"
 
 // Hover tooltip for links: floating card above (or below) the anchor with

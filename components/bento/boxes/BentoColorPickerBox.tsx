@@ -165,12 +165,23 @@ export function BentoColorPickerBox() {
     const from = current.current.tones.map((t) => ({ ...t }))
     const n = current.current.count
     const rule = current.current.harmony
+    // Sample the whole useful dial, excluding a small zone around its current value.
+    const low = 15,
+      high = 100,
+      gap = 18
+    const leftEnd = Math.max(low, from[0].v - gap)
+    const rightStart = Math.min(high, from[0].v + gap)
+    const sample = Math.random() * (leftEnd - low + high - rightStart)
+    const randomBrightness =
+      sample < leftEnd - low
+        ? low + sample
+        : rightStart + sample - (leftEnd - low)
     const target = harmonize(
       {
         ...from[0],
         h: Math.random() * 360,
         s: 55 + Math.random() * 40,
-        v: 65 + Math.random() * 35,
+        v: randomBrightness,
       },
       rule,
       n

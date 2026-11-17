@@ -9,7 +9,7 @@ import { SiteShell } from "@/components/site-shell"
 import { PostList } from "@/components/post-list"
 import { PostListWithSearch } from "@/components/post-list-with-search"
 import { PostSearchInput } from "@/components/post-search-input"
-import { getBlogPosts } from "@/lib/blog"
+import { getBlogSummaries } from "@/lib/blog"
 
 const title = "Blog"
 const description = "Writing about code, design, and everything in between."
@@ -23,7 +23,7 @@ export const metadata = {
 }
 
 export default function BlogsPage() {
-  const allPosts = getBlogPosts()
+  const allPosts = getBlogSummaries()
 
   return (
     <SiteShell showHatch={false}>

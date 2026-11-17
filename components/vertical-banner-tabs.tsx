@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition, useId } from "react"
 import { createPortal } from "react-dom"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion, AnimatePresence } from "motion/react"
 import { ExternalLink, X } from "lucide-react"
+import { usePointerParallax } from "@/hooks/use-pointer-parallax"
 import { useThemeColorContext } from "@/components/theme-provider"
 import { readableInkOn } from "@/lib/color-utils"
-import { getLenis } from "@/lib/lenis"
 import { Text } from "@/components/ui/text"
 import {
   workExperience,
@@ -172,51 +172,6 @@ const BOARD_POOL = [
   "/profile.jpg",
 ]
 
-// Mouse-tracking parallax for the preview pane with smooth lerp physics.
-function useSmoothMousePosition() {
-  const posRef = useRef({ x: 0.5, y: 0.5 })
-  const targetRef = useRef({ x: 0.5, y: 0.5 })
-  const [pos, setPos] = useState({ x: 0.5, y: 0.5 })
-
-  useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      targetRef.current = {
-        x: e.clientX / window.innerWidth,
-        y: e.clientY / window.innerHeight,
-      }
-    }
-    window.addEventListener("mousemove", onMove)
-
-    let animationFrameId: number
-    const lerp = (start: number, end: number, factor: number) =>
-      start + (end - start) * factor
-
-    const update = () => {
-      const nx = lerp(posRef.current.x, targetRef.current.x, 0.1)
-      const ny = lerp(posRef.current.y, targetRef.current.y, 0.1)
-      // Only re-render on meaningful movement — setState every frame
-      // otherwise keeps React rendering forever.
-      if (
-        Math.abs(nx - posRef.current.x) > 0.0004 ||
-        Math.abs(ny - posRef.current.y) > 0.0004
-      ) {
-        posRef.current.x = nx
-        posRef.current.y = ny
-        setPos({ x: nx, y: ny })
-      }
-      animationFrameId = requestAnimationFrame(update)
-    }
-    animationFrameId = requestAnimationFrame(update)
-
-    return () => {
-      window.removeEventListener("mousemove", onMove)
-      cancelAnimationFrame(animationFrameId)
-    }
-  }, [])
-
-  return pos
-}
-
 // Abstract brick board: photos never overlap — uniform gaps, varied
 // x/y placement via column offsets, natural ratios, slight tilts.
 // The layout variant is seeded per entry so boards don't look identical.
@@ -277,14 +232,12 @@ function ResumePreview() {
   useEffect(() => {
     if (!zoom) return
     document.body.style.overflow = "hidden"
-    getLenis()?.stop()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setZoom(false)
     }
     window.addEventListener("keydown", onKey)
     return () => {
       document.body.style.overflow = ""
-      getLenis()?.start()
       window.removeEventListener("keydown", onKey)
     }
   }, [zoom])
@@ -333,7 +286,6 @@ function ResumePreview() {
                 className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center p-4 lg:p-10"
                 style={{
                   background: "color-mix(in srgb, #000000 78%, transparent)",
-                  backdropFilter: "blur(10px)",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -437,53 +389,9 @@ function SkillsPreview({ index }: { index: number }) {
 // Entire pane tracks the smooth mouse Y, clamped so it stops at the
 // section's top/bottom edges instead of overflowing them.
 function PreviewPane({ preview }: { preview: Preview }) {
-  const { y } = useSmoothMousePosition()
   const asideRef = useRef<HTMLElement | null>(null)
   const boxRef = useRef<HTMLDivElement | null>(null)
-  const shiftRef = useRef(0)
-  const [shift, setShift] = useState(0)
-
-  // Clamp the desired shift so the photos stay inside BOTH the image
-  // component boundary (the aside track) and the screen's top/bottom
-  // edges. The component boundary is absolute and never overflows: the
-  // screen range only narrows it further when the two ranges overlap.
-  // No hover (default resume view) = no cursor follow, rest centered.
-  useEffect(() => {
-    const aside = asideRef.current
-    const box = boxRef.current
-    if (!aside || !box) return
-    const TRACK_PAD = 8
-    const TOP_PAD = 24
-    const BOT_PAD = 24
-    const viewH = window.innerHeight
-    const track = aside.getBoundingClientRect()
-    const bRect = box.getBoundingClientRect()
-    const prev = shiftRef.current
-    const unTop = bRect.top - prev
-    const unBottom = bRect.bottom - prev
-    // Component boundary: box must stay inside the aside track.
-    // This is the hard limit — it is never widened, only narrowed.
-    let minT = track.top + TRACK_PAD - unTop
-    let maxT = track.bottom - TRACK_PAD - unBottom
-    // Screen boundary: narrows the range only when it overlaps;
-    // otherwise the component range stands as-is (photos stay inside
-    // the component even if that puts them off-screen while scrolling).
-    const viewMin = TOP_PAD - unTop
-    const viewMax = viewH - BOT_PAD - unBottom
-    if (Math.max(minT, viewMin) <= Math.min(maxT, viewMax)) {
-      minT = Math.max(minT, viewMin)
-      maxT = Math.min(maxT, viewMax)
-    }
-    // Exact alignment: image section center lands on the cursor Y —
-    // but only while an entry is hovered. Default view rests centered.
-    const raw =
-      preview === null ? 0 : y * window.innerHeight - (unTop + unBottom) / 2
-    // Box taller than the allowed range: pin to the midpoint.
-    const next =
-      minT > maxT ? (minT + maxT) / 2 : Math.min(Math.max(raw, minT), maxT)
-    shiftRef.current = next
-    setShift(next)
-  }, [y, preview])
+  usePointerParallax(asideRef, boxRef, preview !== null)
 
   return (
     <aside
@@ -503,7 +411,6 @@ function PreviewPane({ preview }: { preview: Preview }) {
       <div
         ref={boxRef}
         className="flex min-h-[420px] flex-col items-center justify-center p-0 lg:min-h-[520px]"
-        style={{ transform: `translateY(${shift}px)` }}
       >
         <div className="mt-0 flex w-full flex-1 items-center justify-center">
           {preview === null ? (
@@ -605,6 +512,7 @@ function Panel({
 }
 
 export function VerticalBannerTabs() {
+  const tabClipId = `index-tab-${useId().replace(/:/g, "")}`
   const { palette, isOverridden } = useThemeColorContext()
   const tabColor = (id: TabId) =>
     isOverridden ? palette.surface : TAB_COLORS[id]
@@ -627,9 +535,7 @@ export function VerticalBannerTabs() {
     const top = el.getBoundingClientRect().top + window.scrollY
     if (window.scrollY <= top + 4) return
     const target = Math.max(0, top)
-    const l = getLenis()
-    if (l) l.scrollTo(target, { immediate: true })
-    else window.scrollTo({ top: target })
+    window.scrollTo({ top: target, behavior: "instant" })
   }
 
   // Stuck-only divider: a 1px sentinel sits just above the sticky
@@ -679,7 +585,13 @@ export function VerticalBannerTabs() {
       // with an equal top margin, so its rest position never moves).
       className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 pt-0 pb-16 lg:pb-24"
     >
-      <style>{`@keyframes vbt-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } } .vbt-panel { animation: vbt-in 0.35s ease-out; }`}</style>
+      <svg width="0" height="0" aria-hidden="true" className="absolute">
+        <defs>
+          <clipPath id={tabClipId} clipPathUnits="objectBoundingBox">
+            <path d="M.08 .12 L1 0 L1 1 L.08 .88 Q0 .87 0 .83 L0 .17 Q0 .13 .08 .12 Z" />
+          </clipPath>
+        </defs>
+      </svg>
       <div className="flex flex-col gap-10 px-0 lg:flex-row lg:items-start lg:gap-12">
         {/* Dynamic preview space: mirrors the hovered entry, resume by default. */}
         <PreviewPane preview={preview} />
@@ -706,16 +618,16 @@ export function VerticalBannerTabs() {
                   aria-controls={`vbt-panel-${t.id}`}
                   id={`vbt-tab-${t.id}`}
                   onClick={() => go(t.id)}
-                  className={`flex shrink-0 flex-row items-center gap-2 rounded-none px-2 py-2.5 text-sm whitespace-nowrap transition-colors md:w-full md:flex-col md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
+                  className={`flex shrink-0 flex-row items-center gap-2 rounded-l-lg rounded-r-none border-0 px-2 py-2.5 text-sm whitespace-nowrap transition-[background-color,opacity] hover:opacity-100 md:w-full md:flex-col md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
                     active ? "relative z-10 md:-mr-px" : ""
                   }`}
                   style={{
                     background: tabColor(t.id),
                     color: readableInkOn(tabColor(t.id)),
-                    boxShadow: active
-                      ? "inset -3px 0 0 currentColor"
-                      : undefined,
-                    clipPath: WEDGE,
+                    opacity: isOverridden && !active ? 0.58 : 1,
+                    border: "none",
+                    boxShadow: "none",
+                    clipPath: `url(#${tabClipId})`,
                   }}
                 >
                   {/* Uniform serif size; each spine's height stays
@@ -730,7 +642,7 @@ export function VerticalBannerTabs() {
           {/* Content: borderless, sharp-cornered sheet in the exact active
             tab color — bg matches the selected card 1:1. */}
           <div
-            className="min-w-0 flex-1 rounded-none p-8 backdrop-blur transition-colors duration-300 md:p-14"
+            className="min-w-0 flex-1 rounded-none p-8 transition-colors duration-300 md:p-14"
             style={panelVars(tab, tabColor(tab))}
             onMouseLeave={() => setPreview(null)}
           >
@@ -846,9 +758,7 @@ export function VerticalBannerTabs() {
                                 className="flex flex-wrap items-baseline justify-between gap-2"
                               >
                                 <Text.Body size="sm">{p.title}</Text.Body>
-                                <Text.Caption>
-                                  {p.desc}
-                                </Text.Caption>
+                                <Text.Caption>{p.desc}</Text.Caption>
                               </div>
                             ))}
                           </div>

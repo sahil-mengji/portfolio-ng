@@ -3,10 +3,11 @@
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion } from "motion/react"
 import { BadgeCheck, Volume2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { TextureButton } from "@/components/ui/texture-button"
+import { useElementActivity } from "@/hooks/use-element-activity"
 import { Rich } from "@/components/work-timeline"
 
 // Theme-aware drafting-guideline rule (grid ink at low alpha — flips with
@@ -32,22 +33,25 @@ const FLIP_SENTENCES = [
 function TextFlip({
   children,
   className,
-  interval = 1.5,
+  interval = 2.8,
 }: {
   children: string[]
   className?: string
   interval?: number
 }) {
   const [i, setI] = useState(0)
+  const ref = useRef<HTMLSpanElement>(null)
+  const { animated } = useElementActivity(ref)
   useEffect(() => {
+    if (!animated || children.length < 2) return
     const id = window.setInterval(
       () => setI((v) => (v + 1) % children.length),
       interval * 1000
     )
     return () => window.clearInterval(id)
-  }, [children.length, interval])
+  }, [children.length, interval, animated])
   return (
-    <span className={cn("relative block overflow-hidden", className)}>
+    <span ref={ref} className={cn("relative block overflow-hidden", className)}>
       <AnimatePresence mode="wait">
         <motion.span
           key={i}
@@ -374,7 +378,7 @@ export function ProfileHeader() {
             width={600}
             height={600}
             priority
-            unoptimized
+            sizes="(max-width: 768px) 48vw, 520px"
           />
         </div>
       </div>

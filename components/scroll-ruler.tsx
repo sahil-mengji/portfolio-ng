@@ -1,214 +1,250 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef } from "react"
 import { defaultPalette, detailStroke } from "@/lib/color-utils"
 
-type RulerMarker = {
-  percent: number // 0..100 scroll position
-  label: string
-  type: "decision" | "risk" | "action" | "default"
-  preview: string
-}
-
-const TICK_COUNT = 129
-const DURATION = 100 // scroll percent scale (mirrors video duration in source)
-const MARKER_VICINITY = 2.5 // percent window for marker snap (mirrors 15s window)
-
-const formatPercent = (p: number) => `${Math.round(Math.min(100, Math.max(0, p)))}%`
+const TICKS = 129
+const ink = detailStroke("--secondary-soft", defaultPalette.secondary, 55)
+const muted = detailStroke("--secondary-soft", defaultPalette.secondary, 35)
+const percentText = (value: number) => `${Math.round(value)}%`
 
 export function ScrollRuler() {
-  // Scale colors match the orbit-card element tones (secondary hue lightened
-  // past the bg — same family as the rings/ticks there): zero subscription,
-  // so the 129 ticks never re-render on drags — browser repaints instantly.
-  // Non-overridden state falls back to default-palette tones.
-  const FB = defaultPalette
-  const accent = `var(--accent, #000)`
-  const accentFg = `var(--accent-foreground, #fff)`
-  const ink = detailStroke("--secondary-soft", FB.secondary, 55)
-  const muted = detailStroke("--secondary-soft", FB.secondary, 30)
-  const [markers, setMarkers] = useState<RulerMarker[]>([])
-  const [rulerHoverPercent, setRulerHoverPercent] = useState<number | null>(
-    null
-  )
-
-  // ——— section markers (mirrors displayMarkers, positions from DOM) ———
+  const railRef = useRef<HTMLDivElement>(null)
+  const badgeRef = useRef<HTMLDivElement>(null)
+  const valueRef = useRef<HTMLSpanElement>(null)
+  const hoverRef = useRef<HTMLDivElement>(null)
+  const labelRef = useRef<HTMLSpanElement>(null)
+  const previewRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    const compute = () => {
-      const max =
-        document.documentElement.scrollHeight - window.innerHeight
-      if (max <= 0) {
-        setMarkers([])
-        return
+    const rail = railRef.current,
+      badge = badgeRef.current,
+      value = valueRef.current
+    if (!rail || !badge || !value) return
+    const ticks = [...rail.querySelectorAll<HTMLElement>("[data-ruler-tick]")]
+    let frame = 0,
+      hovering = false,
+      hoverPercent = 0,
+      maxScroll = 0,
+      ticksDirty = true,
+      previousTickPosition: number | null = null
+    let markers: { percent: number; label: string; preview: string }[] = []
+    const paint = () => {
+      frame = 0
+      const actual =
+        maxScroll > 0
+          ? Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100))
+          : 0
+      const position = hovering ? hoverPercent : actual
+      badge.style.top = `${position}%`
+      value.textContent = percentText(position)
+      rail.setAttribute("aria-valuenow", String(Math.round(actual)))
+      rail.setAttribute(
+        "aria-valuetext",
+        `${Math.round(actual)} percent of page`
+      )
+      if (hoverRef.current) {
+        hoverRef.current.style.opacity = hovering ? "1" : "0"
+        hoverRef.current.style.transform =
+          position > 85 ? "translateY(-78px)" : "none"
       }
-      const els = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-ruler-section]")
-      )
-      setMarkers(
-        els.map((el) => ({
-          percent: Math.min(
-            100,
-            Math.max(
-              0,
-              ((el.getBoundingClientRect().top + window.scrollY) / max) * 100
-            )
-          ),
-          label: el.dataset.rulerLabel || "Section",
-          type: (el.dataset.rulerType as RulerMarker["type"]) || "default",
-          preview:
-            el.dataset.rulerPreview ||
-            el.dataset.rulerLabel ||
-            "Page section",
-        }))
-      )
+      let nearest = markers[0]
+      for (const marker of markers)
+        if (
+          !nearest ||
+          Math.abs(marker.percent - position) <
+            Math.abs(nearest.percent - position)
+        )
+          nearest = marker
+      if (labelRef.current)
+        labelRef.current.textContent = nearest?.label ?? "Page position"
+      if (previewRef.current)
+        previewRef.current.textContent = nearest?.preview ?? "Click to jump"
+      const tickPosition = hovering ? hoverPercent : null
+      if (ticksDirty || previousTickPosition !== tickPosition) {
+        ticks.forEach((tick, index) => {
+          const p = (index / (TICKS - 1)) * 100
+          const emphasis = markers.some(
+            (marker) => Math.abs(marker.percent - p) < 0.75
+          )
+            ? 0.3
+            : 0
+          const wave = hovering
+            ? 2.2 * Math.exp(-Math.pow((hoverPercent - p) / 6, 2))
+            : 0
+          tick.style.transform = `scaleX(${1 + emphasis + wave})`
+        })
+        ticksDirty = false
+        previousTickPosition = tickPosition
+      }
     }
-    compute()
-    const t = setTimeout(compute, 1000) // re-measure after layout settles
-    window.addEventListener("resize", compute)
-    window.addEventListener("load", compute)
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+    const measure = () => {
+      ticksDirty = true
+      maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - innerHeight
+      )
+      markers = [
+        ...document.querySelectorAll<HTMLElement>("[data-ruler-section]"),
+      ].map((element) => ({
+        percent: maxScroll
+          ? Math.max(
+              0,
+              Math.min(
+                100,
+                ((element.getBoundingClientRect().top + scrollY) / maxScroll) *
+                  100
+              )
+            )
+          : 0,
+        label: element.dataset.rulerLabel ?? "Section",
+        preview: element.dataset.rulerPreview ?? "Jump to section",
+      }))
+      schedule()
+    }
+    const point = (event: PointerEvent) => {
+      const rect = rail.getBoundingClientRect()
+      hoverPercent = Math.max(
+        0,
+        Math.min(100, ((event.clientY - rect.top) / rect.height) * 100)
+      )
+      hovering = true
+      schedule()
+    }
+    const leave = () => {
+      hovering = false
+      schedule()
+    }
+    const seek = (percent: number) =>
+      window.scrollTo({
+        top: (Math.max(0, Math.min(100, percent)) / 100) * maxScroll,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      })
+    const click = (event: MouseEvent) => {
+      const rect = rail.getBoundingClientRect()
+      seek(((event.clientY - rect.top) / rect.height) * 100)
+    }
+    const keyboard = (event: KeyboardEvent) => {
+      const actual = maxScroll ? (scrollY / maxScroll) * 100 : 0
+      const target =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? 100
+            : event.key === "ArrowDown"
+              ? actual + 1
+              : event.key === "ArrowUp"
+                ? actual - 1
+                : event.key === "PageDown"
+                  ? actual + 10
+                  : event.key === "PageUp"
+                    ? actual - 10
+                    : null
+      if (target !== null) {
+        event.preventDefault()
+        seek(target)
+      }
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(document.body)
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", measure)
+    window.addEventListener("load", measure)
+    rail.addEventListener("pointermove", point, { passive: true })
+    rail.addEventListener("pointerleave", leave)
+    rail.addEventListener("click", click)
+    rail.addEventListener("keydown", keyboard)
+    measure()
     return () => {
-      clearTimeout(t)
-      window.removeEventListener("resize", compute)
-      window.removeEventListener("load", compute)
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", measure)
+      window.removeEventListener("load", measure)
+      rail.removeEventListener("pointermove", point)
+      rail.removeEventListener("pointerleave", leave)
+      rail.removeEventListener("click", click)
+      rail.removeEventListener("keydown", keyboard)
     }
   }, [])
-
-  const seekTo = (percent: number) => {
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    if (max <= 0) return
-    const target = Math.min(1, Math.max(0, percent / 100)) * max
-    window.scrollTo({ top: target, behavior: "smooth" })
-  }
-
+  const guidelines = (bottom = false) => (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute right-0 flex h-6 w-5 flex-col justify-around opacity-35 ${bottom ? "bottom-0" : "top-0"}`}
+    >
+      {Array.from({ length: 6 }, (_, index) => (
+        <span
+          key={index}
+          className="ml-auto h-px"
+          style={{ width: index % 2 ? 8 : 16, background: muted }}
+        />
+      ))}
+    </div>
+  )
   return (
-    <div className="group fixed top-16 right-0 bottom-0 z-40 hidden flex-col items-center gap-4 rounded-full py-8 select-none xl:flex">
+    <div className="group/ruler fixed inset-y-0 right-0 z-40 hidden w-32 select-none focus-within:w-56 hover:w-56 xl:block">
+      {guidelines()}
+      {guidelines(true)}
       <div
-        className="relative flex h-full w-32 cursor-pointer flex-col items-end justify-between bg-none"
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          const clickY = e.clientY - rect.top
-          const percentage = Math.min(
-            100,
-            Math.max(0, (clickY / rect.height) * 100)
-          )
-          setRulerHoverPercent(percentage)
-        }}
-        onMouseLeave={() => setRulerHoverPercent(null)}
-        onClick={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          const clickY = e.clientY - rect.top
-          const percentage = Math.min(
-            1,
-            Math.max(0, clickY / rect.height)
-          )
-          seekTo(percentage * 100)
-        }}
+        ref={railRef}
+        role="slider"
+        aria-label="Page scroll position"
+        aria-orientation="vertical"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={0}
+        tabIndex={0}
+        className="absolute inset-y-8 right-0 flex w-full cursor-pointer flex-col items-end justify-between outline-none"
       >
-        {/* Hover Interactive Cursor Tracking Line & Tooltip */}
-        {rulerHoverPercent !== null &&
-          (() => {
-            const hoverValue = (rulerHoverPercent / 100) * DURATION
-            // Key moments = page sections: always show the nearest section
-            let nearestMarker: RulerMarker | null = null
-            let nearestDist = Infinity
-            for (const m of markers) {
-              const d = Math.abs(m.percent - rulerHoverPercent)
-              if (d < nearestDist) {
-                nearestDist = d
-                nearestMarker = m
-              }
-            }
-            return (
-              <div
-                style={{
-                  top: `${rulerHoverPercent}%`,
-                  background: accent,
-                }}
-                className="absolute right-0 z-50 flex h-[2px] w-32 -translate-y-1/2 justify-start shadow-md pointer-events-none"
-              >
-                <div className="absolute top-[-12px] right-28 flex flex-col items-end gap-2 pointer-events-none">
-                  <div
-                    style={{
-                      background: accent,
-                      color: accentFg,
-                    }}
-                    className="text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xl whitespace-nowrap"
-                  >
-                    {formatPercent(hoverValue)}{" "}
-                    <span className="opacity-50">/ 100%</span>
-                  </div>
-                  {nearestMarker && (
-                    <div className="flex flex-col items-end gap-0.5 max-w-xs">
-                      <div
-                        style={{ color: ink }}
-                        className="text-[10px] font-semibold px-2.5 py-1 whitespace-nowrap truncate"
-                      >
-                        {(nearestMarker as RulerMarker).label}
-                      </div>
-                      <div
-                        style={{ color: muted }}
-                        className="text-[10px] px-2.5 whitespace-nowrap truncate max-w-[220px]"
-                      >
-                        {(nearestMarker as RulerMarker).preview}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )
-          })()}
-        {/* Ruler Tick Marks */}
-        {Array.from({ length: TICK_COUNT }).map((_, i) => {
-          const tickValueStart = (i / (TICK_COUNT - 1)) * DURATION
-          const isEighth = i % 16 === 0
-          const isMajor = i % 8 === 0
-
-          // Check if any marker falls inside or near this tick window
-          const matchingMarker = markers.find(
-            (m) => Math.abs(m.percent - (tickValueStart + 0.5)) < MARKER_VICINITY
-          )
-
-          // All scale lines: single card-element tone (light secondary tint)
-          // — markers differ only by length
-
-          // Dynamic Gaussian Bell-Curve (e^-x^2) Hover Math (widened scale)
-          const baseWidth = isMajor ? 20 : 10
-          const maxWidth = isMajor ? 52 : 30
-          let currentWidth = baseWidth
-
-          if (rulerHoverPercent !== null) {
-            const itemPercent = (i / (TICK_COUNT - 1)) * 100
-            const dist = Math.abs(rulerHoverPercent - itemPercent)
-            const sigma = 6 // Standard deviation for smooth tail merging
-            // Gaussian curve: e^(-(dist/sigma)^2)
-            const factor = 2 * Math.exp(-Math.pow(dist / sigma, 2))
-            currentWidth = baseWidth + (maxWidth - baseWidth) * factor
-          }
-          // Markers stand out by extra length (same themed shade)
-          if (matchingMarker) currentWidth += 8
-
-          return (
+        {Array.from({ length: TICKS }, (_, index) => (
+          <span
+            key={index}
+            aria-hidden
+            data-ruler-tick
+            className="pointer-events-none h-px origin-right"
+            style={{ width: index % 8 === 0 ? 18 : 9, background: ink }}
+          />
+        ))}
+        <div
+          ref={badgeRef}
+          className="pointer-events-none absolute top-0 right-0 h-[2px] w-8 transition-[width] duration-200 group-focus-within/ruler:w-32 group-hover/ruler:w-32 motion-reduce:transition-none"
+          style={{ background: "var(--accent)" }}
+        >
+          <div className="absolute -top-3 right-full flex w-max flex-col items-end gap-2">
             <div
-              key={i}
-              className="relative flex h-[1px] w-full items-center justify-end"
+              className="rounded-full px-2.5 py-1 font-mono text-[10px] font-bold whitespace-nowrap shadow-md group-focus-within/ruler:ring-2 group-focus-within/ruler:ring-accent-foreground"
+              style={{
+                background: "var(--accent)",
+                color: "var(--accent-foreground)",
+              }}
             >
-              {isEighth && (
-                <span
-                  style={{ color: muted }}
-                  className="absolute top-1/2 right-16 -translate-y-1/2 text-[10px] font-mono opacity-0 transition-opacity duration-300 select-none leading-none pointer-events-none group-hover:opacity-100"
-                >
-                  {formatPercent((i / (TICK_COUNT - 1)) * DURATION)}
-                </span>
-              )}
-              <div
-                style={{ width: `${currentWidth}px`, background: ink }}
-                className="h-[1px] rounded-full transition-[width] duration-150 ease-out"
+              <span ref={valueRef}>0%</span>{" "}
+              <span className="opacity-50">/ 100%</span>
+            </div>
+            <div
+              ref={hoverRef}
+              aria-hidden
+              className="flex flex-col items-end gap-0.5 opacity-0 transition-opacity duration-150"
+            >
+              <span
+                ref={labelRef}
+                className="px-2.5 py-1 text-[10px] font-semibold whitespace-nowrap"
+                style={{ color: ink }}
+              />
+              <span
+                ref={previewRef}
+                className="max-w-[220px] truncate px-2.5 text-[10px]"
+                style={{ color: muted }}
               />
             </div>
-          )
-        })}
+          </div>
+        </div>
       </div>
     </div>
   )
 }
-
 export default ScrollRuler

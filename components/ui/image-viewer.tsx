@@ -2,11 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion"
+import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import { ChevronLeft, ChevronRight, Minus, Plus, X } from "lucide-react"
 import { EASE_OUT, SPRING_LAYOUT, SPRING_PRESS } from "@/lib/ease"
-import { getLenis } from "@/lib/lenis"
-import { InteractionPane, type InteractionPaneHandle } from "@/components/ui/interaction-pane"
+import {
+  InteractionPane,
+  type InteractionPaneHandle,
+} from "@/components/ui/interaction-pane"
 import { cn } from "@/lib/utils"
 
 export type ViewerImage = {
@@ -43,7 +45,10 @@ export function ImageViewer({
     <LayoutGroup id={groupId}>
       <section
         aria-label={label}
-        className={cn("grid w-full grid-cols-2 gap-3 sm:grid-cols-3", className)}
+        className={cn(
+          "grid w-full grid-cols-2 gap-3 sm:grid-cols-3",
+          className
+        )}
       >
         {images.map((item) => (
           <motion.button
@@ -55,7 +60,7 @@ export function ImageViewer({
             whileTap={{ scale: 0.98 }}
             transition={SPRING_PRESS}
             onClick={() => setSelected(item.id)}
-            className="relative overflow-hidden rounded-2xl border focus-visible:outline-none focus-visible:ring-2"
+            className="relative overflow-hidden rounded-2xl border focus-visible:ring-2 focus-visible:outline-none"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--accent, #4f46e5) 20%, transparent)",
@@ -63,7 +68,10 @@ export function ImageViewer({
                 "color-mix(in srgb, var(--surface, #f4f4f2) 60%, transparent)",
             }}
           >
-            <motion.div layoutId={`${groupId}-${item.id}`} transition={SPRING_LAYOUT}>
+            <motion.div
+              layoutId={`${groupId}-${item.id}`}
+              transition={SPRING_LAYOUT}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={item.src}
@@ -128,8 +136,6 @@ function ViewerLightbox({
   useEffect(() => {
     if (!image) return
     document.body.style.overflow = "hidden"
-    // Body lock alone doesn't stop Lenis smooth-scroll behind the viewer.
-    getLenis()?.stop()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose()
       if (e.key === "ArrowLeft") onNav(-1)
@@ -138,7 +144,6 @@ function ViewerLightbox({
     window.addEventListener("keydown", onKey)
     return () => {
       document.body.style.overflow = ""
-      getLenis()?.start()
       window.removeEventListener("keydown", onKey)
     }
   }, [image, onClose, onNav])
@@ -185,10 +190,7 @@ function ViewerLightbox({
                   return
                 // A click that traveled was a drag/pinch — ignore it.
                 const d = downAt.current
-                if (
-                  d &&
-                  Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8
-                )
+                if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8)
                   return
                 onClose()
               }}
@@ -217,7 +219,7 @@ function ViewerLightbox({
                 maxScale={MAX_ZOOM}
                 initialScale={1}
                 onChange={(s) => setVScale(s)}
-                className="relative min-h-0 flex-1 overflow-hidden rounded-lg [container-type:size]"
+                className="[container-type:size] relative min-h-0 flex-1 overflow-hidden rounded-lg"
                 contentClassName="flex h-full w-full items-center justify-center"
               >
                 <motion.div
@@ -242,7 +244,7 @@ function ViewerLightbox({
                     initial={{ opacity: 0.4 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.2 }}
-                    className="block h-full w-full select-none object-contain"
+                    className="block h-full w-full object-contain select-none"
                   />
                 </motion.div>
               </InteractionPane>

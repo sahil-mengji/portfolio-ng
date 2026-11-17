@@ -1,13 +1,13 @@
 import { RssIcon } from "lucide-react"
 
 import { Icons } from "@/components/icons"
-import { SiteFooterInteractiveLogotype } from "@/components/site-footer-brand"
+import { FooterDeskScene } from "@/components/footer/desk-scene"
 import { SITE_INFO, SOURCE_CODE_GITHUB_URL } from "@/config/site"
 import { cn } from "@/lib/utils"
 
 export function SiteFooter() {
   return (
-    <footer className="max-w-screen overflow-x-hidden px-2">
+    <footer className="relative max-w-screen px-2">
       <div className="screen-line-top mx-auto border-x border-line pt-4 group-has-data-[slot=layout-wide]/layout:container md:max-w-3xl">
         <p className="mb-1 px-4 text-center font-mono text-sm text-balance text-muted-foreground [&_span]:mx-0.5 [&_span]:inline-block">
           Inspired by tailwindcss.com<span>/</span>ui.shadcn.com<span>/</span>
@@ -118,7 +118,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <SiteFooterInteractiveLogotype />
+      <FooterDeskScene />
 
       <div className="pb-[env(safe-area-inset-bottom,0px)]">
         {/* Bottom buffer: mobile keeps clearance above the home indicator;

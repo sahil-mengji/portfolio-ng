@@ -1,0 +1,340 @@
+@property --desk-view {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scene {
+  --desk-view: 0;
+  --closed-width: clamp(320px, 34vw, 600px);
+  --open-width: min(1100px, 92vw, 110svh);
+  --contact-y: calc(68% + 14% * var(--desk-view));
+  --base-thickness: calc(5px + 19px * var(--desk-view));
+  transition: --desk-view 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --desk-metal: color-mix(in oklch, var(--background) 20%, #aeb6bd);
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow: hidden;
+  perspective: 1600px;
+}
+.wallName {
+  position: absolute;
+  z-index: 2;
+  top: 7%;
+  right: max(32px, calc((100vw - 1600px) / 2));
+  width: clamp(160px, 18vw, 310px);
+  opacity: 0.8;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.overhead {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% var(--contact-y);
+  transform: rotateX(calc(90deg * var(--desk-view)));
+  opacity: clamp(0, calc(8 - 8 * var(--desk-view)), 1);
+}
+.cuttingMat {
+  --mat-paper: color-mix(in srgb, var(--background) 18%, #23483e);
+  --mat-ink: #dce8c9;
+  position: absolute;
+  inset: 0;
+  background: var(--mat-paper);
+  overflow: hidden;
+}
+.matLabel {
+  position: absolute;
+  bottom: 2%;
+  right: 4%;
+  font:
+    8px/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 2px;
+  color: var(--mat-ink);
+  opacity: 0.65;
+}
+.laptop {
+  position: absolute;
+  z-index: 3;
+  width: calc(
+    var(--closed-width) + (var(--open-width) - var(--closed-width)) *
+      var(--desk-view)
+  );
+  aspect-ratio: 1.47;
+  left: calc(43% + 7% * var(--desk-view));
+  top: var(--contact-y);
+  transform: translate(-50%, -100%);
+  perspective: 1600px;
+}
+.topLaptop {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 var(--base-thickness);
+  border-radius: 15px;
+  border: 1px solid #e2e6e9;
+  background: linear-gradient(115deg, #d1d7db, var(--desk-metal) 48%, #9ba5ac);
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset 0 -4px 2px #43505b66,
+    0 4px 0 #68737a,
+    0 15px 18px #0003,
+    0 35px 36px #0002;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(-90deg * var(--desk-view)));
+  opacity: calc(1 - var(--desk-view));
+  backface-visibility: hidden;
+}
+.topLaptop::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  bottom: 5px;
+  left: 12%;
+  right: 12%;
+  border-radius: 2px;
+  background: #57636c;
+  opacity: 0.5;
+}
+.laptopMark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: #5c6873;
+  font-size: 42px;
+  text-shadow: 0 1px 1px #fff9;
+}
+.topLaptop > img {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #0003);
+  pointer-events: none;
+}
+.springSticker {
+  width: 25%;
+  height: 36%;
+  left: 7%;
+  top: 8%;
+  transform: rotate(-12deg);
+}
+.triangleSticker {
+  width: 22%;
+  height: 33%;
+  right: 9%;
+  top: 7%;
+  transform: rotate(14deg);
+}
+.fpsSticker {
+  width: 38%;
+  height: 24%;
+  left: 7%;
+  bottom: 9%;
+  transform: rotate(-7deg);
+}
+.dinoSticker {
+  position: absolute;
+  right: 13%;
+  bottom: 8%;
+  width: 25%;
+  aspect-ratio: 0.9;
+  min-width: 68px;
+  padding: 7px;
+  border: 3px solid #f5f7e8;
+  border-radius: 16px 11px 18px 9px;
+  background: #e3ff99;
+  color: #243129;
+  transform: rotate(9deg);
+  box-shadow: 0 2px 3px #0004;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.dinoSticker svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.dinoSticker text {
+  font: bold 6px monospace;
+  letter-spacing: 1px;
+}
+.dinoSticker:hover {
+  transform: rotate(4deg) translateY(-3px);
+  box-shadow: 0 6px 5px #0003;
+}
+.dinoSticker:focus-visible {
+  outline: 3px solid #243129;
+  outline-offset: 5px;
+}
+
+.screenLid {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 var(--base-thickness);
+  padding: 20px 12px 15px;
+  border: 2px solid #aeb8c0;
+  border-radius: 18px 18px 10px 10px;
+  background: #20262b;
+  box-shadow:
+    0 2px 0 #65717b,
+    0 16px 35px #0004;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(-90deg + 90deg * var(--desk-view)));
+  opacity: var(--desk-view);
+}
+.camera {
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #45525d;
+  box-shadow: inset 0 0 0 1px #111;
+}
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 60px 24px 20px;
+  border-radius: 3px;
+  background: var(--background);
+  color: var(--foreground);
+  overflow: hidden;
+}
+.screenTitle {
+  position: absolute;
+  top: 18px;
+  left: 24px;
+  font:
+    9px/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 2px;
+  opacity: 0.5;
+}
+.game {
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.frontLip {
+  position: absolute;
+  left: -2%;
+  width: 104%;
+  bottom: 0;
+  height: var(--base-thickness);
+  border-radius: 1px 1px 7px 7px;
+  background: linear-gradient(#e2e7ea, #a6b2bb 45%, #6b7780);
+  box-shadow: 0 5px 6px #0003;
+  opacity: 1;
+}
+.frontLip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 44%;
+  width: 12%;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: #67747c;
+}
+.frontDesk {
+  position: absolute;
+  inset: var(--contact-y) 0 0;
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--background) 25%, #806344),
+    color-mix(in srgb, var(--background) 30%, #b99872)
+  );
+  border-top: 5px solid color-mix(in srgb, var(--background) 30%, #c3a37e);
+  opacity: var(--desk-view);
+  transform: scaleY(var(--desk-view));
+  transform-origin: 50% 0;
+}
+.backButton {
+  position: absolute;
+  z-index: 5;
+  top: max(24px, env(safe-area-inset-top));
+  left: 24px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--foreground);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 13px;
+  cursor: pointer;
+}
+.backButton:hover {
+  background: var(--foreground);
+  color: var(--background);
+}
+.backButton:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+.scene[data-playing="true"] {
+  --desk-view: 1;
+}
+.scene[data-playing="true"] .overhead {
+  pointer-events: none;
+}
+.scene[data-playing="true"] .wallName {
+  opacity: 0;
+}
+.scene[data-playing="true"] .topLaptop {
+  pointer-events: none;
+}
+.scene[data-playing="true"] .game {
+  opacity: 1;
+  transition-delay: 0.95s;
+}
+@media (max-width: 639px) {
+  .scene {
+    --closed-width: min(340px, calc(100vw - 40px));
+  }
+  .laptop {
+    left: 50%;
+  }
+  .wallName {
+    top: 5%;
+    right: 20px;
+    width: 145px;
+    opacity: 0.7;
+  }
+  .screenLid {
+    padding: 16px 7px 10px;
+    border-radius: 12px 12px 6px 6px;
+  }
+  .screen {
+    padding: 45px 10px 8px;
+  }
+  .screenTitle {
+    top: 12px;
+    left: 10px;
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .laptop,
+  .wallName,
+  .topLaptop,
+  .screenLid,
+  .overhead,
+  .frontDesk,
+  .frontLip,
+  .game,
+  .dinoSticker {
+    transition: none !important;
+  }
+}

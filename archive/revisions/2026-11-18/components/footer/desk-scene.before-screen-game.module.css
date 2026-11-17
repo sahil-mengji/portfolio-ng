@@ -1,0 +1,282 @@
+.scene {
+  --desk-wall: var(--background);
+  --desk-top: color-mix(in srgb, var(--background) 30%, #b99872);
+  --desk-front: color-mix(in srgb, var(--background) 22%, #806344);
+  --desk-metal: color-mix(in oklch, var(--background) 20%, #aeb6bd);
+  --table-height: max(56.5833px, 5.05208333vw);
+  --game-width: min(1600px, calc(100vw - 64px));
+  position: relative;
+  isolation: isolate;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  overflow: hidden;
+}
+.wallName {
+  position: absolute;
+  top: 7%;
+  right: max(32px, calc((100vw - 1600px) / 2));
+  width: clamp(240px, 25vw, 440px);
+  opacity: 0.8;
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s ease;
+}
+.art {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  min-width: 1120px;
+  height: auto;
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+.game {
+  position: absolute;
+  z-index: 3;
+  left: max(32px, calc((100vw - 1600px) / 2));
+  width: var(--game-width);
+  bottom: calc(var(--table-height) - var(--game-width) * 0.06);
+}
+.scene[data-playing="true"] {
+  --game-width: min(1600px, calc(100vw - 64px));
+}
+.scene[data-playing="true"] .wallName {
+  opacity: 0;
+  transform: translateY(8px);
+}
+@media (max-width: 639px) {
+  .scene {
+    --game-width: calc(100vw - 40px);
+    --game-controls-gap: 90px;
+  }
+  .scene[data-playing="true"] {
+    --game-width: calc(100vw - 40px);
+  }
+  .wallName {
+    top: 5%;
+    right: 20px;
+    width: 160px;
+  }
+  .game {
+    left: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallName,
+  .game {
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .scene {
+    border-bottom: 1px solid CanvasText;
+  }
+}
+
+/* The two camera poses share one scene; only the handoff animates. */
+.scene {
+  perspective: 1400px;
+}
+.overhead {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 47px,
+      #38241408 48px 49px,
+      transparent 50px 137px
+    ),
+    linear-gradient(
+      100deg,
+      var(--desk-top),
+      color-mix(in srgb, var(--desk-top) 88%, white),
+      var(--desk-top)
+    );
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.8s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.55s ease;
+}
+.cuttingMat {
+  --mat-paper: color-mix(in srgb, var(--background) 18%, #23483e);
+  --mat-ink: #dce8c9;
+  position: absolute;
+  inset: 0;
+  background: var(--mat-paper);
+  overflow: hidden;
+}
+.matLabel {
+  position: absolute;
+  bottom: 2%;
+  right: 4%;
+  font:
+    8px/1.4 var(--font-geist-mono),
+    monospace;
+  letter-spacing: 2px;
+  color: var(--mat-ink);
+  opacity: 0.65;
+}
+.topLaptop {
+  position: absolute;
+  width: clamp(320px, 34vw, 600px);
+  aspect-ratio: 1.47;
+  left: 43%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 15px;
+  border: 1px solid #e2e6e9;
+  background: linear-gradient(115deg, #d1d7db, var(--desk-metal) 48%, #9ba5ac);
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset 0 -4px 2px #43505b66,
+    0 4px 0 #68737a,
+    0 15px 18px #0003,
+    0 35px 36px #0002;
+}
+.topLaptop::after {
+  content: "";
+  position: absolute;
+  height: 3px;
+  bottom: 5px;
+  left: 12%;
+  right: 12%;
+  border-radius: 2px;
+  background: #57636c;
+  opacity: 0.5;
+}
+.laptopMark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: #5c6873;
+  font-size: 42px;
+  text-shadow: 0 1px 1px #fff9;
+}
+.topLaptop > img {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #0003);
+  pointer-events: none;
+}
+.springSticker {
+  width: 25%;
+  height: 36%;
+  left: 7%;
+  top: 8%;
+  transform: rotate(-12deg);
+}
+.triangleSticker {
+  width: 22%;
+  height: 33%;
+  right: 9%;
+  top: 7%;
+  transform: rotate(14deg);
+}
+.fpsSticker {
+  width: 38%;
+  height: 24%;
+  left: 7%;
+  bottom: 9%;
+  transform: rotate(-7deg);
+}
+.dinoSticker {
+  position: absolute;
+  right: 13%;
+  bottom: 8%;
+  width: 25%;
+  aspect-ratio: 0.9;
+  min-width: 68px;
+  padding: 7px;
+  border: 3px solid #f5f7e8;
+  border-radius: 16px 11px 18px 9px;
+  background: #e3ff99;
+  color: #243129;
+  transform: rotate(9deg);
+  box-shadow: 0 2px 3px #0004;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.dinoSticker svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+.dinoSticker text {
+  font: bold 6px monospace;
+  letter-spacing: 1px;
+}
+.dinoSticker:hover {
+  transform: rotate(4deg) translateY(-3px);
+  box-shadow: 0 6px 5px #0003;
+}
+.dinoSticker:focus-visible {
+  outline: 3px solid #243129;
+  outline-offset: 5px;
+}
+.wallName {
+  z-index: 2;
+  pointer-events: none;
+  width: clamp(160px, 18vw, 310px);
+}
+.art {
+  opacity: 0;
+  transform: translateX(-50%) rotateX(-65deg);
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.8s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 0.55s ease;
+}
+.closedLid {
+  opacity: 1;
+}
+.game {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease;
+}
+.scene[data-playing="true"] .overhead {
+  transform: rotateX(78deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.scene[data-playing="true"] .art {
+  transform: translateX(-50%) rotateX(0);
+  opacity: 1;
+}
+.scene[data-playing="true"] .game {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0.55s;
+}
+@media (max-width: 639px) {
+  .topLaptop {
+    left: 50%;
+    top: 62%;
+    width: min(340px, calc(100vw - 40px));
+  }
+  .wallName {
+    top: 5%;
+    width: 145px;
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overhead,
+  .art,
+  .game,
+  .dinoSticker {
+    transition: none !important;
+  }
+}

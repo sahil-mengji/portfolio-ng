@@ -19,3 +19,7 @@ To use the components in your app, import them as follows:
 ```tsx
 import { Button } from "@/components/ui/button";
 ```
+
+## Application maintenance
+
+See [the performance and structure audit](docs/performance-audit.md) for the active code layout, animation conventions, and performance measurements. Inactive source is preserved in [archive](archive/README.md); it is excluded from the live build and tooling.

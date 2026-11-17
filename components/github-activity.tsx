@@ -96,7 +96,7 @@ export type Contribution = {
 
 export type RepoContribution = {
   name: string
-  count: number
+  count?: number
   logo?: React.ReactNode
   href?: string
 }
@@ -569,7 +569,7 @@ const RepoRow = ({
         className="text-sm text-neutral-500 tabular-nums"
         style={t ? { color: t.repoCount } : undefined}
       >
-        {repo.count}
+        {repo.count ?? "↗"}
       </span>
     </>
   )
@@ -637,6 +637,7 @@ export type GitHubActivityProps = React.ComponentProps<"div"> & {
   repos: RepoContribution[]
   stats?: ContributionStats
   year?: number
+  periodLabel?: string
   accent?: string | string[]
   cellSize?: number
   months?: number
@@ -654,6 +655,7 @@ const GitHubActivity = ({
   repos,
   stats,
   year,
+  periodLabel,
   accent = DEFAULT_ACCENT,
   cellSize = DEFAULT_CELL_SIZE,
   months = DEFAULT_MONTHS,
@@ -700,7 +702,7 @@ const GitHubActivity = ({
 
   const parsedYear = Number(contributions.at(-1)?.date.slice(0, 4))
   const displayYear = year ?? (Number.isFinite(parsedYear) ? parsedYear : null)
-  const heading = `${total} contributions${displayYear ? ` in ${displayYear}` : ""}`
+  const heading = `${total} contributions${periodLabel ? ` ${periodLabel}` : displayYear ? ` in ${displayYear}` : ""}`
 
   const gap = gapFor(cellSize)
   const monthGap = monthGapFor(cellSize)
@@ -780,7 +782,12 @@ const GitHubActivity = ({
                   <RiGithubFill size={16} className="shrink-0" aria-hidden />
                   <span className="truncate">
                     <span className="font-bold tabular-nums">{total}</span>{" "}
-                    contributions{displayYear ? ` in ${displayYear}` : ""}
+                    contributions
+                    {periodLabel
+                      ? ` ${periodLabel}`
+                      : displayYear
+                        ? ` in ${displayYear}`
+                        : ""}
                   </span>
                 </p>
                 <StatsStrip streak={streak} average={average} stats={stats} />
@@ -832,7 +839,14 @@ const GitHubActivity = ({
                     className="px-4 py-3 text-sm text-neutral-500"
                     style={t ? { color: t.emptyText } : undefined}
                   >
-                    No recent repositories
+                    <a
+                      href={`https://github.com/${username}?tab=repositories`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-4"
+                    >
+                      View repositories on GitHub ↗
+                    </a>
                   </li>
                 )}
                 {repos.map((repo, index) => (
