@@ -206,14 +206,6 @@ body::-webkit-scrollbar {
   min-height: 0;
 }
 
-/* Fallback: ensure at very small widths at least 2 square cols */
-@media (max-width: 360px) {
-  .bento-grid,
-  .bentogrid {
-    grid-template-columns: repeat(2, 110px);
-  }
-}
-
 /* opt-in full-bleed: still centered but consumes parent width */
 .bento-grid--bleed {
   max-width: 100%;
@@ -319,8 +311,143 @@ body::-webkit-scrollbar {
   grid-row: span 2;
 }
 
-/* As width shrinks, spans gracefully collapse to available columns (auto-fit) */
-/* No per-breakpoint overrides needed – dense flow + span handles it */
+.bento-terminal {
+  grid-column: span 5;
+  grid-row: span 2;
+}
+
+/* Explicit tracks prevent wide cells from creating implicit columns on small screens. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .bento-grid,
+  .bentogrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: clamp(64px, 8vw, 100px);
+    padding-inline: 0;
+    gap: 12px;
+  }
+  .bento-grid > .bento-notch {
+    grid-column: span 3;
+    grid-row: span 3;
+  }
+  .bento-grid > .bento-projects {
+    grid-column: span 2;
+    grid-row: span 3;
+  }
+  .bento-grid > .bento-banner {
+    grid-column: span 8;
+    grid-row: span 3;
+  }
+  .bento-grid > .bento-extra {
+    grid-column: span 3;
+    grid-row: span 3;
+  }
+  .bento-grid > .bento-github {
+    grid-column: span 8;
+    grid-row: span 3;
+  }
+  .bento-grid > .bento-social {
+    grid-column: span 8;
+    grid-row: span 1;
+  }
+  .bento-grid > .bento-resume {
+    grid-column: span 3;
+    grid-row: span 7;
+  }
+  .bento-grid > .bento-colorpicker {
+    grid-column: span 5;
+    grid-row: span 4;
+  }
+  .bento-grid > .bento-map {
+    grid-column: span 5;
+    grid-row: span 3;
+  }
+  .bento-grid > .bento-gallery {
+    grid-column: span 5;
+    grid-row: span 4;
+  }
+  .bento-grid > .bento-nft {
+    grid-column: span 3;
+    grid-row: span 4;
+  }
+  .bento-grid > .bento-list {
+    grid-column: span 3;
+    grid-row: span 7;
+  }
+  .bento-grid > .bento-terminal {
+    grid-column: span 5;
+    grid-row: span 3;
+  }
+}
+@media (max-width: 639px) {
+  .bento-grid,
+  .bentogrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    padding-inline: 0;
+    gap: 12px;
+  }
+  .bento-grid > * {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    height: auto;
+  }
+  .bento-grid > .bento-notch {
+    height: 240px;
+  }
+  .bento-grid > .bento-banner {
+    height: 220px;
+  }
+  .bento-grid > .bento-projects,
+  .bento-grid > .bento-extra {
+    grid-column: span 1;
+    height: clamp(160px, 43vw, 245px);
+  }
+  .bento-grid > .bento-github {
+    height: 245px;
+  }
+  .bento-grid > .bento-social {
+    height: 152px;
+  }
+  .bento-grid > .bento-resume {
+    display: none;
+  }
+  .bento-grid > .bento-colorpicker {
+    height: 385px;
+  }
+  .bento-grid > .bento-map {
+    height: 280px;
+  }
+  .bento-grid > .bento-gallery {
+    height: 350px;
+  }
+  .bento-grid > .bento-nft {
+    height: 280px;
+  }
+  .bento-grid > .bento-list {
+    height: 560px;
+  }
+  .bento-grid > .bento-terminal {
+    height: 310px;
+  }
+  .bento-projects h3 {
+    font-size: clamp(20px, 5vw, 30px);
+  }
+  .bento-grid > .bento-projects > .h-full > .group {
+    padding: 16px;
+  }
+  .bento-projects button[aria-label="Like"],
+  .bento-projects button[aria-label="Unlike"] {
+    width: 128px;
+    height: 128px;
+  }
+}
+@media (max-width: 359px) {
+  .bento-grid > .bento-projects,
+  .bento-grid > .bento-extra {
+    grid-column: 1 / -1;
+    height: 250px;
+  }
+}
 
 /* ── Bento map — small clouds drifting diagonally, tilted into the map plane ── */
 @keyframes bento-cloud-drift {
@@ -892,5 +1019,19 @@ html[data-theme-transition="circle"]::view-transition-new(root) {
   .vault-folder-art,
   .vault-paper {
     transition: none !important;
+  }
+}
+
+/* Static paper grain: a small cached tile, with no animation or live filter. */
+:root {
+  --paper-grain: url("/textures/paper-grain.svg");
+}
+.paper-grain {
+  background-image: var(--paper-grain);
+  background-size: 144px 144px;
+}
+@media (forced-colors: active) {
+  .paper-grain {
+    background-image: none;
   }
 }

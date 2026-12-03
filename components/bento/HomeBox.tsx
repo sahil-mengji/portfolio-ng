@@ -48,6 +48,8 @@ export function HomeBox({
   const accent = ensureContrast(palette.brand, surface, 3)
   const tokens = {
     background: transparent ? "transparent" : surface,
+    backgroundImage: transparent ? undefined : "var(--paper-grain)",
+    backgroundSize: "144px 144px",
     color: ink,
     "--card": surface,
     "--card-foreground": ink,

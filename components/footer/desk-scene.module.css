@@ -6,11 +6,31 @@
 
 .scene {
   --desk-view: 0;
-  --closed-width: clamp(320px, 34vw, 600px);
-  --open-width: min(1100px, 92vw, 110svh);
-  --contact-y: calc(40% + 42% * var(--desk-view));
-  --base-thickness: calc(24px * var(--desk-view));
-  transition: --desk-view 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --laptop-ratio: 1.47;
+  --lid-open: calc(
+    var(--desk-view) * var(--desk-view) * (3 - 2 * var(--desk-view))
+  );
+  --closed-width: clamp(380px, 42vw, 740px);
+  --open-width: min(1240px, 94vw, 110svh);
+  --device-width: calc(
+    var(--closed-width) + (var(--open-width) - var(--closed-width)) *
+      var(--desk-view)
+  );
+  --camera-pitch: calc(78deg * var(--desk-view));
+  /* Reserve space above the full lid; the base can extend below the viewport. */
+  --open-contact: max(
+    74%,
+    calc(
+      var(--open-width) / var(--laptop-ratio) + var(--open-width) * 0.022 + 80px
+    )
+  );
+  --contact-y: calc(36% + (var(--open-contact) - 36%) * var(--desk-view));
+  --base-thickness: calc(var(--device-width) * 0.022 * var(--desk-view));
+  --table-end: max(
+    100%,
+    calc(var(--contact-y) + var(--device-width) / var(--laptop-ratio) + 100px)
+  );
+  transition: --desk-view 1.35s cubic-bezier(0.45, 0, 0.2, 1);
   --desk-metal: color-mix(in oklch, var(--background) 20%, #aeb6bd);
   position: relative;
   isolation: isolate;
@@ -20,7 +40,7 @@
   left: 50%;
   transform: translateX(-50%);
   overflow: hidden;
-  perspective: 1600px;
+  perspective: 3000px;
 }
 .wallName {
   position: absolute;
@@ -35,15 +55,16 @@
 .overhead {
   position: absolute;
   inset: 0;
+  transform-style: preserve-3d;
   transform-origin: 50% var(--contact-y);
-  transform: rotateX(calc(90deg * var(--desk-view)));
-  opacity: clamp(0, calc(8 - 8 * var(--desk-view)), 1);
+  transform: rotateX(var(--camera-pitch));
 }
 .cuttingMat {
   --mat-paper: color-mix(in srgb, var(--background) 18%, #23483e);
   --mat-ink: #dce8c9;
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: var(--mat-paper);
   overflow: hidden;
 }
@@ -61,32 +82,28 @@
 .laptop {
   position: absolute;
   z-index: 3;
-  width: calc(
-    var(--closed-width) + (var(--open-width) - var(--closed-width)) *
-      var(--desk-view)
-  );
-  aspect-ratio: 1.47;
+  width: var(--device-width);
+  aspect-ratio: var(--laptop-ratio);
   left: calc(43% + 7% * var(--desk-view));
   top: var(--contact-y);
-  transform: translateX(-50%);
-  perspective: 1600px;
+  transform: translateX(-50%) translateZ(calc(var(--base-thickness) + 4px));
+  transform-style: preserve-3d;
 }
-/* The hinge stays at the rear/top edge of the closed laptop.
-   Camera pitch (90°) plus physical lid opening (90°) share one progress. */
+/* The laptop inherits the table camera; only its hinge rotates locally. */
 .lid {
   position: absolute;
   z-index: 2;
-  inset: calc(-1 * var(--base-thickness)) 0 var(--base-thickness);
+  inset: 0;
   transform-style: preserve-3d;
   transform-origin: 50% 0;
-  transform: rotateX(calc(180deg * var(--desk-view)));
+  transform: rotateX(calc(102deg * var(--lid-open)));
 }
 
-/* The base shares the table's camera pitch and remains under the lid. */
+/* The base is parallel to the mat, raised only by its physical thickness. */
 .keyboardBase {
   position: absolute;
   z-index: 1;
-  inset: calc(-1 * var(--base-thickness)) 0 var(--base-thickness);
+  inset: 0;
   border: 1px solid #c4ccd2;
   border-radius: 12px;
   background: linear-gradient(115deg, #c7d0d6, var(--desk-metal) 60%, #929fa9);
@@ -94,8 +111,8 @@
     inset 0 1px 1px #fff9,
     0 3px 0 #68757e;
   transform-origin: 50% 0;
-  transform: rotateX(calc(90deg * var(--desk-view)));
-  opacity: clamp(0, min(8 * var(--desk-view), 8 * (1 - var(--desk-view))), 1);
+  opacity: clamp(0, calc(6 * var(--desk-view)), 1);
+  transform-style: preserve-3d;
   backface-visibility: hidden;
   pointer-events: none;
 }
@@ -173,8 +190,27 @@
   font-size: 42px;
   text-shadow: 0 1px 1px #fff9;
 }
-.topLaptop > img {
+.movableSticker {
   position: absolute;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.movableSticker[data-dragging="true"] {
+  cursor: grabbing;
+  z-index: 5;
+}
+.movableSticker:focus-visible {
+  outline: 2px solid #243129;
+  outline-offset: 4px;
+}
+.movableSticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 2px 1px #0003);
   pointer-events: none;
@@ -212,9 +248,9 @@
   border-radius: 16px 11px 18px 9px;
   background: #e3ff99;
   color: #243129;
-  transform: rotate(9deg);
+  transform: rotate(var(--sticker-angle, 9deg));
   box-shadow: 0 2px 3px #0004;
-  cursor: pointer;
+  cursor: grab;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
@@ -241,9 +277,9 @@
   position: absolute;
   z-index: 2;
   inset: 0;
-  padding: 20px 12px 15px;
+  padding: 0;
   border: 2px solid #aeb8c0;
-  border-radius: 18px 18px 10px 10px;
+  border-radius: 15px;
   background: #20262b;
   box-shadow:
     0 2px 0 #65717b,
@@ -253,7 +289,7 @@
 }
 .camera {
   position: absolute;
-  top: 7px;
+  top: 1%;
   left: calc(50% - 2px);
   width: 4px;
   height: 4px;
@@ -262,9 +298,8 @@
   box-shadow: inset 0 0 0 1px #111;
 }
 .screen {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 3%;
   display: flex;
   align-items: center;
   padding: 60px 24px 20px;
@@ -272,6 +307,19 @@
   background: var(--background);
   color: var(--foreground);
   overflow: hidden;
+}
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    transparent 25%,
+    #ffffff30 48%,
+    transparent 65%
+  );
+  opacity: calc(4 * var(--desk-view) * (1 - var(--desk-view)));
 }
 .screenTitle {
   position: absolute;
@@ -285,15 +333,16 @@
 }
 .game {
   width: 100%;
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  opacity: clamp(0, calc((var(--desk-view) - 0.65) * 2.857143), 1);
 }
 .frontLip {
   position: absolute;
   left: -2%;
   width: 104%;
-  top: calc(-1 * var(--base-thickness));
+  top: 100%;
   height: var(--base-thickness);
+  transform: rotateX(-90deg);
+  transform-origin: 50% 0;
   border-radius: 1px 1px 7px 7px;
   background: linear-gradient(#e2e7ea, #a6b2bb 45%, #6b7780);
   box-shadow: 0 5px 6px #0003;
@@ -311,7 +360,10 @@
 }
 .frontDesk {
   position: absolute;
-  inset: var(--contact-y) 0 0;
+  top: var(--table-end);
+  left: -50vw;
+  right: -50vw;
+  height: 140px;
   background: linear-gradient(
     0deg,
     color-mix(in srgb, var(--background) 25%, #806344),
@@ -319,7 +371,7 @@
   );
   border-top: 5px solid color-mix(in srgb, var(--background) 30%, #c3a37e);
   opacity: var(--desk-view);
-  transform: scaleY(var(--desk-view));
+  transform: rotateX(-90deg);
   transform-origin: 50% 0;
 }
 .backButton {
@@ -347,22 +399,15 @@
 .scene[data-playing="true"] {
   --desk-view: 1;
 }
-.scene[data-playing="true"] .overhead {
-  pointer-events: none;
-}
 .scene[data-playing="true"] .wallName {
   opacity: 0;
 }
 .scene[data-playing="true"] .topLaptop {
   pointer-events: none;
 }
-.scene[data-playing="true"] .game {
-  opacity: 1;
-  transition-delay: 0.95s;
-}
 @media (max-width: 639px) {
   .scene {
-    --closed-width: min(340px, calc(100vw - 40px));
+    --closed-width: min(390px, calc(100vw - 24px));
   }
   .laptop {
     left: 50%;
@@ -372,10 +417,6 @@
     right: 20px;
     width: 145px;
     opacity: 0.7;
-  }
-  .screenLid {
-    padding: 16px 7px 10px;
-    border-radius: 12px 12px 6px 6px;
   }
   .screen {
     padding: 45px 10px 8px;
@@ -400,5 +441,327 @@
   .game,
   .dinoSticker {
     transition: none !important;
+  }
+}
+
+.memories {
+  transform: translateZ(4px);
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.digicam {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  position: absolute;
+  left: 72%;
+  top: 28%;
+  width: clamp(180px, 17vw, 290px);
+  transform: rotate(-13deg);
+  transform-style: preserve-3d;
+}
+.polaroid {
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: center;
+  position: absolute;
+  width: clamp(95px, 9vw, 160px);
+  margin: 0;
+  padding: 7px 7px 0;
+  background: #f2f0e8;
+  border: 1px solid #fff9;
+  box-shadow:
+    0 2px 2px #0003,
+    3px 7px 10px #0003;
+}
+.polaroid > div {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #293d39;
+}
+.polaroid img {
+  object-fit: cover;
+  filter: saturate(0.75) contrast(0.92) sepia(0.1);
+}
+.printCaption {
+  display: block;
+  padding: 10% 0 12%;
+  color: #5f615b;
+  font:
+    italic clamp(7px, 0.7vw, 11px)/1.4 Georgia,
+    serif;
+  text-align: center;
+}
+.printOne {
+  left: 65%;
+  top: 13%;
+  transform: translateZ(1px) rotate(var(--sticker-angle, 11deg));
+}
+.printTwo {
+  left: 83%;
+  top: 52%;
+  transform: translateZ(1px) rotate(var(--sticker-angle, 15deg));
+}
+.printThree {
+  left: 69%;
+  top: 59%;
+  transform: translateZ(2px) rotate(var(--sticker-angle, -9deg));
+}
+@media (max-width: 639px) {
+  .digicam {
+    left: 55%;
+    top: 16%;
+    width: 140px;
+  }
+  .polaroid {
+    width: 80px;
+    padding: 4px 4px 0;
+  }
+  .printOne {
+    left: 29%;
+    top: 7%;
+  }
+  .printTwo {
+    left: 8%;
+    top: 20%;
+  }
+  .printThree {
+    left: 34%;
+    top: 22%;
+  }
+}
+
+.digicam > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.digicam:focus-visible,
+.polaroid:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 5px;
+}
+
+.digicam[data-open="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tableTop {
+  position: absolute;
+  left: -50vw;
+  right: -50vw;
+  top: 0;
+  height: var(--table-end);
+  background:
+    repeating-linear-gradient(
+      1deg,
+      #4e35200a 0 1px,
+      transparent 1px 17px,
+      #fff1 17px 18px,
+      transparent 18px 37px
+    ),
+    linear-gradient(
+      100deg,
+      color-mix(in srgb, var(--background) 18%, #b18c61),
+      color-mix(in srgb, var(--background) 16%, #d1b58d) 45%,
+      color-mix(in srgb, var(--background) 20%, #ad8358)
+    );
+  pointer-events: none;
+}
+.matSlab {
+  position: absolute;
+  top: 0;
+  left: calc(8px + 6% * var(--desk-view));
+  right: calc(8px + 6% * var(--desk-view));
+  height: calc(var(--table-end) - 16px);
+  transform: translateZ(4px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.matSlab::before,
+.matSlab::after {
+  content: "";
+  position: absolute;
+  background: #152e27;
+  transform-origin: 0 0;
+}
+.matSlab::before {
+  left: 100%;
+  top: 0;
+  width: 4px;
+  height: 100%;
+  transform: rotateY(90deg);
+}
+.matSlab::after {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 4px;
+  transform: rotateX(-90deg);
+}
+.cuttingMat {
+  box-shadow:
+    inset 0 0 0 1px #ffffff25,
+    0 3px 6px #0003;
+  border-radius: 3px;
+}
+.placedSticker {
+  aspect-ratio: 300 / 240;
+  transform: translateZ(2px) rotate(var(--sticker-angle, 0deg));
+}
+.placedSticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.placedSticker.dinoSticker {
+  aspect-ratio: 0.9;
+  transform: translateZ(2px) rotate(var(--sticker-angle, 9deg));
+}
+.topLaptop[data-drop-target="true"] {
+  outline: 3px dashed #324a3e;
+  outline-offset: 6px;
+}
+.rotationTools {
+  position: absolute;
+  z-index: 12;
+  width: min(280px, calc(100% - 8px));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 6px 18px #0003;
+  transform: translateZ(8px);
+  font: 8px monospace;
+}
+.rotationTools button {
+  min-width: 28px;
+  min-height: 30px;
+  cursor: pointer;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  font-size: 16px;
+}
+.rotationTools input {
+  flex: 1;
+  min-width: 30px;
+  width: 80px;
+  accent-color: var(--foreground);
+}
+.scene[data-playing="true"] .rotationTools {
+  display: none;
+}
+.digicam::before,
+.digicam::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(#9ba8af, #5d6b73);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.digicam::before {
+  left: 6.56%;
+  top: 86.34%;
+  width: 80.94%;
+  height: 14px;
+  transform: translateZ(14px) rotateX(-90deg);
+  border-radius: 0 0 7px 7px;
+}
+.digicam::after {
+  left: 87.5%;
+  top: 12.68%;
+  width: 14px;
+  height: 73.66%;
+  transform: translateZ(14px) rotateY(90deg);
+  border-radius: 0 5px 5px 0;
+}
+.digicam > svg {
+  transform: translateZ(14px);
+  filter: drop-shadow(2px 4px 2px #0004);
+}
+.photoStack {
+  position: absolute;
+  left: 7%;
+  top: 78%;
+  width: clamp(90px, 8vw, 145px);
+  aspect-ratio: 0.83;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateZ(3px) rotate(7deg);
+  transform-style: preserve-3d;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stackSheet,
+.stackCover {
+  position: absolute;
+  inset: 0;
+  background: #f2f0e8;
+  box-shadow:
+    0 2px 2px #0003,
+    2px 5px 9px #0002;
+}
+.stackSheet:first-child {
+  transform: translate(-8px, 3px) rotate(-9deg);
+}
+.stackSheet:nth-child(2) {
+  transform: translate(7px, -3px) rotate(7deg);
+}
+.stackCover {
+  padding: 7px;
+  transform: translateZ(2px);
+}
+.stackCover > span {
+  display: block;
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #324b41;
+}
+.stackCover img {
+  object-fit: cover;
+}
+.stackCover strong {
+  display: block;
+  margin: 9px 0 4px;
+  font:
+    italic 11px Georgia,
+    serif;
+  color: #3d4f46;
+}
+.stackCover small {
+  display: block;
+  font: 5px monospace;
+  color: #657369;
+  letter-spacing: 1px;
+}
+.photoStack:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 6px;
+}
+@media (max-width: 639px) {
+  .photoStack {
+    left: 73%;
+    top: 78%;
+    width: 75px;
+  }
+  .rotationTools {
+    gap: 3px;
+    padding: 5px;
+  }
+  .rotationTools input {
+    width: 55px;
   }
 }

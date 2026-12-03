@@ -114,7 +114,7 @@ export function BentoColorPickerBox() {
     if (!wrap.current) return
     const observer = new ResizeObserver(([e]) =>
       setSize(
-        Math.max(120, Math.min(e.contentRect.width, e.contentRect.height))
+        Math.max(120, Math.min(e.contentRect.width - 64, e.contentRect.height))
       )
     )
     observer.observe(wrap.current)

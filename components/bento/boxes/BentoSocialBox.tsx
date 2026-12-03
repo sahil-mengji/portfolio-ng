@@ -117,7 +117,7 @@ const SocialMediaLink = ({
     />
     <div className="relative z-10 flex h-full w-full items-center justify-center gap-0 transition-[gap,opacity] duration-[400ms]">
       <Icon
-        size={38}
+        size={30}
         className={`shrink-0 opacity-100 group-hover/cell:scale-110 group-hover/cell:text-(--brand-icon) group-hover/cell:opacity-100 ${
           themed ? "" : "text-[#1f2328]"
         } [transition:transform_300ms,color_700ms,opacity_300ms]`}
@@ -144,7 +144,7 @@ export function BentoSocialBox() {
       outerClassName="bento-social h-full w-full"
       className="h-full w-full p-0"
     >
-      <div className="grid h-full w-full grid-cols-2 grid-rows-2 items-center gap-4 text-card-foreground md:flex md:flex-wrap">
+      <div className="grid h-full w-full grid-cols-4 grid-rows-2 items-center gap-2 text-card-foreground sm:flex sm:flex-nowrap sm:gap-3">
         {socialLinks.map((link, index) => (
           <SocialMediaLink
             key={index}

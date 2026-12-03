@@ -63,6 +63,7 @@ export function SiteShell({
   const SHOW_GRID = false
   return (
     <div
+      className="paper-grain"
       style={
         {
           position: "relative",

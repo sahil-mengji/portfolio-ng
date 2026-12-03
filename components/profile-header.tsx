@@ -8,7 +8,7 @@ import { BadgeCheck, Volume2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { TextureButton } from "@/components/ui/texture-button"
 import { useElementActivity } from "@/hooks/use-element-activity"
-import { Rich } from "@/components/work-timeline"
+import { HeroWordPreview } from "@/components/hero-word-preview"
 
 // Theme-aware drafting-guideline rule (grid ink at low alpha — flips with
 // luminosity like the rest of the guidelines). Hard fallback keeps rules
@@ -231,7 +231,9 @@ export function ProfileHeader() {
             <div className={cn("flex flex-1 flex-col border-t", LINE)}>
               <div className="relative flex items-stretch gap-2 pl-4">
                 <h1 className="relative z-10 -translate-y-px font-heading text-5xl font-semibold tracking-tight md:text-7xl lg:text-8xl">
-                  Sahil Mengji
+                  <HeroWordPreview kind="identity" name>
+                    Sahil Mengji
+                  </HeroWordPreview>
                 </h1>
                 {/* <BadgeCheck
                   size={22}
@@ -299,18 +301,30 @@ export function ProfileHeader() {
                     )}
                   >
                     <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
-                      <Rich
-                        size="lg"
-                        className="text-xl"
-                        text="Designer–engineer building **editorial, grid-driven portfolios** where **one color** drives everything."
-                      />
+                      Designer–engineer building{" "}
+                      <HeroWordPreview kind="work">
+                        editorial, grid-driven portfolios
+                      </HeroWordPreview>{" "}
+                      where{" "}
+                      <HeroWordPreview kind="palette">
+                        one color
+                      </HeroWordPreview>{" "}
+                      drives everything.
                     </p>
                     <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
-                      <Rich
-                        size="lg"
-                        className="text-xl"
-                        text="I care about **grids with intent**, **type with a voice**, and interfaces that feel **drafted, not decorated**."
-                      />
+                      I care about{" "}
+                      <HeroWordPreview kind="grid">
+                        grids with intent
+                      </HeroWordPreview>
+                      ,{" "}
+                      <HeroWordPreview kind="type">
+                        type with a voice
+                      </HeroWordPreview>
+                      , and interfaces that feel{" "}
+                      <strong className="font-semibold">
+                        drafted, not decorated
+                      </strong>
+                      .
                     </p>
                   </div>
                   <div

@@ -1,0 +1,677 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 20px;
+  width: 100vw;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: #e5e9e9;
+  overflow: auto;
+  container-type: size;
+}
+.dialog[open] {
+  display: grid;
+  place-items: center;
+}
+.dialog::backdrop {
+  background: #080c12c9;
+  animation: backdropIn 0.4s ease both;
+  transition: opacity 0.26s ease;
+}
+.dialog[data-closing="true"]::backdrop {
+  animation: none;
+  opacity: 0;
+}
+.dialog[data-closing="true"] > div {
+  pointer-events: none;
+}
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.cameraShell {
+  position: relative;
+  --camera-width: min(100cqw, 1280px, calc(100cqh * 320 / 205));
+  width: var(--camera-width);
+  height: calc(var(--camera-width) * 205 / 320);
+  aspect-ratio: 320 / 205;
+  perspective: 1600px;
+  transform-style: preserve-3d;
+}
+.cameraFlip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(360deg);
+}
+.cameraFront {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg) translateZ(10px);
+  backface-visibility: hidden;
+}
+.cameraFront > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cameraBody {
+  position: absolute;
+  inset: 12.68% 6.56% 13.66% 12.5%;
+  transform: translateZ(10px);
+  backface-visibility: hidden;
+  padding: clamp(36px, 6vw, 64px) clamp(12px, 3vw, 28px) clamp(32px, 5vw, 48px);
+  background: linear-gradient(
+    125deg,
+    #e0e6e6,
+    #9ca9b0 35%,
+    #bec9ce 75%,
+    #7d8a92
+  );
+  border: 1px solid #a9b5bb;
+  border-radius: clamp(16px, 3vw, 26px);
+  box-shadow:
+    inset 0 1px 1px #ffffff50,
+    inset 0 -6px 0 #11191c,
+    0 20px 60px #0008;
+  transform-origin: 50% 50%;
+}
+.cameraBody > .topBar {
+  color: #25353e;
+  z-index: 2;
+  position: absolute;
+  inset: clamp(10px, 1.8vw, 18px) clamp(12px, 3vw, 28px) auto;
+  margin: 0;
+}
+.cameraBody .bottomBar {
+  z-index: 2;
+  color: #263841;
+  position: absolute;
+  inset: auto clamp(12px, 3vw, 28px) clamp(8px, 1.5vw, 14px);
+  margin: 0;
+  min-height: 24px;
+}
+.cameraBody > .topBar button,
+.cameraBody .bottomBar button,
+.cameraBody .bottomBar a {
+  padding: 4px 9px;
+}
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+  font: 11px/1.4 monospace;
+  letter-spacing: 2px;
+}
+.dialog button,
+.dialog a {
+  cursor: pointer;
+  font: 11px/1.4 monospace;
+  letter-spacing: 0.5px;
+}
+.topBar button,
+.bottomBar button,
+.bottomBar a {
+  border: 1px solid #849097;
+  border-radius: 999px;
+  padding: 8px 13px;
+  background: #263037;
+  color: #f1f3f3;
+  text-decoration: none;
+}
+.dialog button:focus-visible,
+.dialog a:focus-visible {
+  outline: 2px solid #e3ff99;
+  outline-offset: 4px;
+}
+.cameraPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(64px, 12vw, 136px);
+  height: 100%;
+  min-height: 0;
+  gap: clamp(12px, 3vw, 30px);
+  align-items: center;
+}
+.lcd {
+  position: relative;
+  aspect-ratio: 4/3;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  justify-self: center;
+  background: #080e12;
+  border: 0;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 clamp(5px, 0.8vw, 9px) #171e23,
+    0 1px 1px 10px #89949a50;
+  overflow: hidden;
+}
+.lcd video,
+.lcd > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lcd video {
+  transform: scaleX(-1);
+}
+.lcd::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: white;
+  opacity: 0;
+  transition: opacity 0.16s ease-out;
+}
+.lcd[data-flash="true"]::after {
+  opacity: 0.95;
+  transition: none;
+}
+.viewfinder {
+  position: absolute;
+  inset: 0;
+  color: white;
+  text-shadow: 0 1px 3px #000;
+  pointer-events: none;
+  font: clamp(8px, 1.2vw, 12px)/1.4 monospace;
+}
+.readout,
+.settings {
+  position: absolute;
+  z-index: 1;
+  left: 4%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.readout {
+  top: 4%;
+}
+.readout b {
+  border: 1px solid white;
+  padding: 2px 4px;
+}
+.settings {
+  bottom: 4%;
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background:
+    linear-gradient(
+      to right,
+      transparent 33%,
+      white 33% 33.15%,
+      transparent 33.15% 66%,
+      white 66% 66.15%,
+      transparent 66.15%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 33%,
+      white 33% 33.15%,
+      transparent 33.15% 66%,
+      white 66% 66.15%,
+      transparent 66.15%
+    );
+}
+.focusBox {
+  position: absolute;
+  width: 18%;
+  height: 21%;
+  top: 39.5%;
+  left: 41%;
+  border: 1px solid #e3ff99;
+  box-shadow: 0 0 0 1px #0002;
+}
+.notice {
+  position: absolute;
+  z-index: 2;
+  inset: 25% 10%;
+  display: grid;
+  place-content: center;
+  padding: 15px;
+  background: #10181ce8;
+  text-align: center;
+  font: 13px/1.6 sans-serif;
+  color: #e3e9e9;
+}
+.saved {
+  position: absolute;
+  left: 4%;
+  top: 4%;
+  background: #121c18d9;
+  color: #e3ff99;
+  padding: 5px 9px;
+  font: 11px monospace;
+}
+.hardwareControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: center;
+  justify-items: center;
+  position: relative;
+}
+.hardwareControls > button:not(.shutter) {
+  min-height: 38px;
+  min-width: 0;
+  width: 100%;
+  padding: 6px;
+  background: linear-gradient(#535f68, #263139);
+  color: #f2f4f5;
+  border: 1px solid #7a8891;
+  border-radius: 7px;
+  box-shadow: 0 2px 1px #111;
+}
+.hardwareControls > button[aria-pressed="true"] {
+  color: #e3ff99;
+}
+.shutter {
+  grid-column: 1 / -1;
+  width: 68px;
+  height: 68px;
+  padding: 7px;
+  border: 1px solid #aeb8bd;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #e6ebed, #6a7881);
+  box-shadow:
+    0 4px 0 #121b20,
+    0 7px 12px #0005;
+}
+.shutter span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #10191f;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #424f58, #172128);
+}
+.shutter:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #121b20;
+}
+.shutter:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.shutterLabel {
+  grid-column: 1 / -1;
+  font: 8px monospace;
+  letter-spacing: 1px;
+  opacity: 0.7;
+}
+.model {
+  display: none;
+  font: italic 32px/1 sans-serif;
+  color: #9da9ae;
+}
+.model span {
+  display: block;
+  font: 6px/2 monospace;
+  letter-spacing: 1px;
+}
+.bottomBar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  margin-top: 18px;
+  font: 10px/1.5 monospace;
+  color: #ccd5d9;
+}
+.photoBody {
+  width: min(900px, 100%);
+  margin: auto;
+}
+.largePrint {
+  margin: 0;
+  padding: 12px 12px 0;
+  background: #f2f0e8;
+  box-shadow: 0 12px 50px #0006;
+}
+.largePrint img {
+  display: block;
+  max-width: 100%;
+  max-height: 70svh;
+  width: auto;
+  height: auto;
+  margin: auto;
+  object-fit: contain;
+}
+.largePrint figcaption {
+  padding: 20px;
+  text-align: center;
+  color: #4e5651;
+  font:
+    italic 18px/1.5 Georgia,
+    serif;
+}
+@media (max-width: 639px) {
+  .dialog {
+    padding: 10px;
+  }
+  .hardwareControls {
+    gap: 8px;
+  }
+  .hardwareControls > button:not(.shutter) {
+    min-width: 0;
+    min-height: 26px;
+    padding: 4px;
+    font-size: 9px;
+  }
+  .model,
+  .shutterLabel {
+    display: none;
+  }
+  .shutter {
+    width: 42px;
+    height: 42px;
+    padding: 5px;
+  }
+  .topBar {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .bottomBar {
+    font-size: 9px;
+  }
+  .notice {
+    font-size: 11px;
+    padding: 8px;
+    inset: 20% 6%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lcd::after {
+    transition: none;
+  }
+}
+
+.displayTexture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.42;
+}
+.displayTexture::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    #00141f55 2px 3px,
+    #ffffff0a 3px 4px
+  );
+}
+.displayTexture::after {
+  content: "";
+  position: absolute;
+  inset: -30% 0 auto;
+  height: 24%;
+  background: linear-gradient(transparent, #bfdfec12, transparent);
+}
+.lcd[data-live="true"] .displayTexture::before {
+  animation: scanLines 0.8s linear infinite;
+}
+.lcd[data-live="true"] .displayTexture::after {
+  animation: scanBand 7s linear infinite;
+}
+@keyframes scanLines {
+  to {
+    transform: translateY(4px);
+  }
+}
+@keyframes scanBand {
+  to {
+    transform: translateY(550%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog::backdrop,
+  .displayTexture::before,
+  .displayTexture::after {
+    animation: none !important;
+  }
+}
+
+.cameraBody::before {
+  content: "";
+  position: absolute;
+  inset: 14% 2% 12% auto;
+  width: 20%;
+  border-radius: 12px;
+  background: repeating-linear-gradient(45deg, #3d494e 0 1px, #354147 1px 3px);
+  box-shadow:
+    inset 0 1px 3px #0006,
+    0 1px 0 #ffffff45;
+  pointer-events: none;
+}
+.cameraPanel {
+  position: relative;
+  z-index: 1;
+}
+.cameraBody > .topBar button {
+  display: none;
+}
+.topPlate {
+  position: absolute;
+  z-index: 3;
+  left: 5%;
+  right: 5%;
+  top: -13px;
+  height: 25px;
+  border-radius: 10px 10px 2px 2px;
+  border: 1px solid #bac6cb;
+  background: linear-gradient(#dbe2e4, #8c9ba4);
+  box-shadow: 0 2px 2px #0004;
+}
+.topPlate button {
+  position: absolute;
+  top: -9px;
+  min-height: 25px;
+  padding: 0;
+  border: 1px solid #788892;
+  color: #e5ebed;
+}
+.modeDial,
+.exposureDial {
+  border-radius: 50%;
+  width: 38px;
+  height: 33px;
+  background: repeating-conic-gradient(#2e3c45 0 9deg, #53636d 9deg 13deg);
+  box-shadow:
+    inset 0 0 0 4px #25313a,
+    0 4px 0 #52616b,
+    0 5px 3px #0004;
+  text-shadow: 0 1px #000;
+  font-weight: bold !important;
+}
+.modeDial {
+  left: 7%;
+}
+.exposureDial {
+  left: 24%;
+}
+.topPlate button span {
+  display: block;
+  font: 5px/1 monospace;
+  letter-spacing: 0.8px;
+  opacity: 0.8;
+}
+.powerButton {
+  right: 30%;
+  width: 28px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(#64747e, #293842);
+  box-shadow: 0 3px 0 #596872;
+}
+.topShutter {
+  right: 7%;
+  width: 66px;
+  height: 25px;
+  border-radius: 50%;
+  background: linear-gradient(#f5f7f7, #b4c2ca 50%, #6f808d);
+  box-shadow:
+    0 4px 0 #6c7c86,
+    0 6px 3px #0005;
+}
+.topShutter span {
+  width: 72%;
+  height: 60%;
+  margin: auto;
+  border-radius: 50%;
+  background: linear-gradient(#d6e0e5, #8b9faa);
+  border: 1px solid #a8b9c2;
+}
+.topShutter:active:not(:disabled),
+.topPlate button:active:not(:disabled) {
+  translate: 0 2px;
+}
+.topPlate button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.histogram {
+  position: absolute;
+  right: 4%;
+  bottom: 14%;
+  width: 29%;
+  height: auto;
+  border: 1px solid #ffffff50;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.screenFlash {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease-out;
+}
+.screenFlash[data-flash="true"] {
+  opacity: 1;
+  transition: none;
+  pointer-events: auto;
+  cursor: wait;
+}
+@media (max-width: 639px) {
+  .cameraBody {
+    padding: 30px 10px 27px;
+  }
+  .cameraBody > .topBar {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    font-size: 7px;
+  }
+  .cameraPanel {
+    grid-template-columns: minmax(0, 1fr) 60px;
+    gap: 10px;
+  }
+  .hardwareControls {
+    gap: 5px;
+  }
+  .hardwareControls > button:not(.shutter) {
+    font-size: 7px;
+    min-height: 22px;
+    padding: 2px;
+  }
+  .shutter {
+    width: 30px;
+    height: 30px;
+    padding: 4px;
+  }
+  .topPlate {
+    top: -8px;
+    height: 16px;
+  }
+  .topPlate button {
+    top: -6px;
+    min-height: 16px;
+  }
+  .modeDial,
+  .exposureDial {
+    width: 24px;
+    height: 23px;
+    font-size: 8px !important;
+  }
+  .powerButton {
+    width: 22px;
+    height: 17px;
+  }
+  .topShutter {
+    width: 43px;
+    height: 17px;
+  }
+  .topPlate button span {
+    font-size: 4px;
+  }
+  .bottomBar {
+    font-size: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screenFlash[data-flash="true"] {
+    opacity: 0.45;
+  }
+}
+
+.cameraBody::after {
+  content: "";
+  position: absolute;
+  left: -9%;
+  top: 25%;
+  width: 11%;
+  height: 56%;
+  border: clamp(3px, 0.5vw, 6px) solid #29373e;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px #829096,
+    0 2px 3px #0004;
+  transform: rotate(9deg);
+  pointer-events: none;
+}
+.hardwareControls > button:not(.shutter):active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px #0006;
+}
+
+.cameraFlip::before,
+.cameraFlip::after {
+  content: "";
+  position: absolute;
+  top: 12.68%;
+  bottom: 13.66%;
+  width: 20px;
+  background: linear-gradient(90deg, #71818b, #b4c0c6, #65757e);
+  transform: rotateY(90deg);
+}
+.cameraFlip::before {
+  left: calc(12.5% - 10px);
+}
+.cameraFlip::after {
+  right: calc(6.56% - 10px);
+}

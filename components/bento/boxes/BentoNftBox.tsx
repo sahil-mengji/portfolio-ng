@@ -1,32 +1,71 @@
 "use client"
-import { HomeBox } from "@/components/bento/HomeBox"
 
-// NFT cell: p2 NFTCard backdrop (violet wash + grid + NFT tag).
+import { useId, useState } from "react"
+import { HomeBox } from "@/components/bento/HomeBox"
+import styles from "./playful-cells.module.css"
 
 export function BentoNftBox() {
+  const [phase, setPhase] = useState(35)
+  const id = useId().replace(/:/g, "")
   return (
     <HomeBox
       boxKey="nft"
-      outerClassName="bento-nft relative z-10 h-full w-full"
-      className="h-full w-full"
-      allowOverflow
+      outerClassName="bento-nft h-full w-full"
+      className={styles.orbit}
     >
-      <div className="relative h-full w-full overflow-hidden rounded-3xl bg-[linear-gradient(0deg,rgba(167,139,250,0.15)_0%,transparent_100%)]">
-        {/* Grid background */}
-        <div className="absolute inset-0 opacity-5" aria-hidden="true">
-          <div className="grid h-full w-full grid-cols-8 grid-rows-8">
-            {Array.from({ length: 64 }).map((_, i) => (
-              <div key={i} className="border border-cyan-400/20" />
-            ))}
-          </div>
-        </div>
-
-        {/* NFT tag */}
-        {/* <p className="pointer-events-none absolute top-3 right-3 font-mono text-xs tracking-widest text-cyan-400/60">
-          NFT
-        </p> */}
-
-      </div>
+      <header className={styles.heading}>
+        <h3>ORBIT STUDY</h3>
+        <span>№ 002</span>
+      </header>
+      <svg
+        className={styles.sculpture}
+        viewBox="0 0 240 150"
+        role="img"
+        aria-label="Interactive wire sculpture"
+      >
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".9" />
+            <stop offset=".5" stopColor="currentColor" stopOpacity=".35" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".85" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="120"
+          cy="135"
+          rx="52"
+          ry="5"
+          fill="currentColor"
+          opacity=".08"
+        />
+        <g
+          transform={`translate(120 72) rotate(${phase * 0.65 - 35})`}
+          fill="none"
+          stroke={`url(#${id})`}
+          strokeWidth="1.1"
+        >
+          {Array.from({ length: 22 }, (_, i) => (
+            <ellipse
+              key={i}
+              rx={28 + phase * 0.12}
+              ry="59"
+              transform={`rotate(${(i * 180) / 22})`}
+            />
+          ))}
+        </g>
+      </svg>
+      <label className={styles.orbitControl}>
+        <span>TWIST</span>
+        <input
+          aria-label="Twist the orbit sculpture"
+          type="range"
+          min="0"
+          max="100"
+          value={phase}
+          onChange={(event) => setPhase(Number(event.target.value))}
+        />
+        <output>{String(phase).padStart(2, "0")}°</output>
+      </label>
     </HomeBox>
   )
 }

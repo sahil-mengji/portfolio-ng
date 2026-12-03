@@ -1,0 +1,158 @@
+.terminal {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  font:
+    11px/1.65 var(--font-geist-mono),
+    monospace;
+}
+.chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.chrome h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 10px;
+  opacity: 0.8;
+}
+.lights {
+  display: flex;
+  gap: 5px;
+}
+.lights i {
+  width: 6px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.45;
+}
+.lights i:first-child {
+  background: currentColor;
+}
+.version {
+  font-size: 8px;
+  opacity: 0.45;
+}
+.output {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 22px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
+}
+.entry + .entry {
+  margin-top: 14px;
+}
+.command {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.command > span {
+  opacity: 0.55;
+  margin-right: 6px;
+}
+.response {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  opacity: 0.8;
+}
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 20px;
+}
+.prompt > span {
+  opacity: 0.6;
+}
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  outline: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  padding: 5px 0;
+}
+.prompt input::placeholder {
+  color: inherit;
+  opacity: 0.45;
+}
+.prompt button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  cursor: pointer;
+}
+.suggestions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 22px 14px;
+  font-size: 9px;
+}
+.suggestions > span {
+  font-size: 7px;
+  letter-spacing: 1px;
+  opacity: 0.4;
+  margin-right: 3px;
+}
+.suggestions button {
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.suggestions button span {
+  opacity: 0.4;
+}
+.suggestions button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.terminal button:focus-visible,
+.output:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.prompt:focus-within {
+  box-shadow: inset 3px 0 currentColor;
+}
+@media (max-width: 639px) {
+  .version {
+    display: none;
+  }
+  .terminal {
+    font-size: 12px;
+  }
+  .prompt button {
+    width: 36px;
+    height: 36px;
+  }
+  .suggestions button {
+    padding: 5px 10px;
+  }
+  .chrome {
+    padding-inline: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suggestions button {
+    transition: none;
+  }
+}

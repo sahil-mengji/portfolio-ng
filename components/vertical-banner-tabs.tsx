@@ -50,7 +50,7 @@ const panelVars = (
   const ink = readableInkOn(surface)
   const dim = ink
   return {
-    background: surface,
+    backgroundColor: surface,
     color: ink,
     ["--text" as any]: ink,
     ["--card-text" as any]: ink,
@@ -618,11 +618,11 @@ export function VerticalBannerTabs() {
                   aria-controls={`vbt-panel-${t.id}`}
                   id={`vbt-tab-${t.id}`}
                   onClick={() => go(t.id)}
-                  className={`flex shrink-0 flex-row items-center gap-2 rounded-l-lg rounded-r-none border-0 px-2 py-2.5 text-sm whitespace-nowrap transition-[background-color,opacity] hover:opacity-100 md:w-full md:flex-col md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
+                  className={`paper-grain flex shrink-0 flex-row items-center gap-2 rounded-l-lg rounded-r-none border-0 px-2 py-2.5 text-sm whitespace-nowrap transition-[background-color,opacity] hover:opacity-100 md:w-full md:flex-col md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
                     active ? "relative z-10 md:-mr-px" : ""
                   }`}
                   style={{
-                    background: tabColor(t.id),
+                    backgroundColor: tabColor(t.id),
                     color: readableInkOn(tabColor(t.id)),
                     opacity: isOverridden && !active ? 0.58 : 1,
                     border: "none",
@@ -642,14 +642,14 @@ export function VerticalBannerTabs() {
           {/* Content: borderless, sharp-cornered sheet in the exact active
             tab color — bg matches the selected card 1:1. */}
           <div
-            className="min-w-0 flex-1 rounded-none p-8 transition-colors duration-300 md:p-14"
+            className="paper-grain min-w-0 flex-1 rounded-none p-8 transition-colors duration-300 md:p-14"
             style={panelVars(tab, tabColor(tab))}
             onMouseLeave={() => setPreview(null)}
           >
             <div ref={sentinelRef} aria-hidden className="h-px w-px" />
             <div
-              className="sticky top-0 z-10 -mx-8 mb-8 flex flex-wrap items-end justify-between gap-2 px-8 pt-4 pb-7 md:-mx-14 md:px-14"
-              style={{ background: tabColor(tab) }}
+              className="paper-grain sticky top-0 z-10 -mx-8 mb-8 flex flex-wrap items-end justify-between gap-2 px-8 pt-4 pb-7 md:-mx-14 md:px-14"
+              style={{ backgroundColor: tabColor(tab) }}
             >
               <div>
                 <div className="flex items-baseline gap-2">

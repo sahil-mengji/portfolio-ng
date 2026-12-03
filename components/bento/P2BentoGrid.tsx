@@ -41,6 +41,10 @@ const BentoBannerBox = dynamic(() =>
   import("./boxes/BentoBannerBox").then((m) => m.BentoBannerBox)
 )
 
+const BentoTerminalBox = dynamic(() =>
+  import("./boxes/BentoTerminalBox").then((m) => m.BentoTerminalBox)
+)
+
 const ITEMS = [
   { key: "notch", Comp: BentoNotchedBox, area: "notch" },
   { key: "projects", Comp: BentoProjectsBox, area: "projects" },
@@ -54,6 +58,7 @@ const ITEMS = [
   { key: "list", Comp: BentoListBox, area: "list" },
   { key: "gallery", Comp: BentoGalleryBox, area: "gallery" },
   { key: "nft", Comp: BentoNftBox, area: "nft" },
+  { key: "terminal", Comp: BentoTerminalBox, area: "terminal" },
 ] as const
 
 export function P2BentoGrid({ bleed = false }: { bleed?: boolean }) {

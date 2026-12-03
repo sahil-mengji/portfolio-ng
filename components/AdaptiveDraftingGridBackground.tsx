@@ -59,8 +59,8 @@ const AdaptiveDraftingGridBackground = memo(
       if (contained && container.current) {
         const node = container.current
         const measure = () => {
-          const width = node.clientWidth
-          const height = node.clientHeight
+          const width = Math.ceil(node.clientWidth / cellSize) * cellSize
+          const height = Math.ceil(node.clientHeight / cellSize) * cellSize
           setViewport((previous) =>
             previous.width === width && previous.height === height
               ? previous
@@ -78,7 +78,7 @@ const AdaptiveDraftingGridBackground = memo(
       handleResize()
       window.addEventListener("resize", handleResize)
       return () => window.removeEventListener("resize", handleResize)
-    }, [contained])
+    }, [contained, cellSize])
 
     // Compute the number of units needed to cover the viewport
     // plus a little extra so the grid can overflow to top/right.
