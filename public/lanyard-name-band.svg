@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 192">
+  <defs>
+    <linearGradient id="band" x2="0" y2="1">
+      <stop stop-color="#343b3b"/>
+      <stop offset=".5" stop-color="#232a2b"/>
+      <stop offset="1" stop-color="#171e20"/>
+    </linearGradient>
+    <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0h4v1H1v3H0zm4 4h4v1H5v3H4z" fill="#d1e3d4" opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="384" height="192" fill="url(#band)"/>
+  <rect width="384" height="192" fill="url(#weave)"/>
+  <path d="M12 14v164M372 14v164" stroke="#d1e3d4" stroke-opacity=".24" stroke-width="2"/>
+  <text x="192" y="116" fill="#d1e3d4" text-anchor="middle" font-family="serif" font-weight="700" font-size="49" letter-spacing="2">SAHIL MENGJI</text>
+</svg>

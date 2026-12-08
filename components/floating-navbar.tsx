@@ -100,7 +100,7 @@ export function FloatingNavbar({
   const navBg = mix(surface, 92)
   const navBorder = mix(accent, 18)
   const navRing = mix(accent, 12)
-  const accentBg = mix(accent, 16)
+  const accentBg = mix("#225dd3", 12)
   const faintFg = mix(foreground, 12)
   const faintInk = mix(gridInk, 10)
   const faintInkBorder = mix(gridInk, 12)
@@ -161,17 +161,31 @@ export function FloatingNavbar({
                   active ? "" : "hover:opacity-80"
                 )}
                 style={{
-                  color: active ? foreground : muted,
+                  color: active ? "#225dd3" : muted,
                 }}
               >
                 {active && (
                   <span
-                    className="absolute inset-0 -z-0 rounded-full"
+                    className="absolute inset-0 z-0 rounded-full"
                     style={{ background: accentBg }}
                     aria-hidden
                   />
                 )}
-                <span className="relative z-10" style={active ? { color: foreground } : undefined}>
+                {active && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-[-3px] z-10 border border-[#225dd3]"
+                  >
+                    <i className="absolute -left-[3px] -top-[3px] size-[5px] border border-[#225dd3] bg-background" />
+                    <i className="absolute -right-[3px] -top-[3px] size-[5px] border border-[#225dd3] bg-background" />
+                    <i className="absolute -bottom-[3px] -left-[3px] size-[5px] border border-[#225dd3] bg-background" />
+                    <i className="absolute -bottom-[3px] -right-[3px] size-[5px] border border-[#225dd3] bg-background" />
+                    <small className="absolute -top-[15px] left-1/2 -translate-x-1/2 rounded-[2px] bg-[#225dd3] px-1.5 py-0.5 font-mono text-[8px] leading-none tracking-wide text-white">
+                      ACTIVE
+                    </small>
+                  </span>
+                )}
+                <span className="relative z-20" style={active ? { color: "#225dd3" } : undefined}>
                   {item.title}
                 </span>
               </Link>

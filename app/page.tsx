@@ -1,4 +1,3 @@
-import { Link } from "next-view-transitions"
 import {
   DraftingCompass,
   Ruler,
@@ -15,6 +14,8 @@ import { getBlogSummaries } from "@/lib/blog"
 import { PostCard } from "@/components/post-card"
 import { P2BentoGrid } from "@/components/bento/P2BentoGrid"
 import { VerticalBannerTabs } from "@/components/vertical-banner-tabs"
+
+import { LanyardCircuitBadge } from "@/components/lanyard-circuit-badge"
 // import { LaptopBack } from "@/components/laptop-back"
 // import { OrbitSpread } from "@/components/orbit-spread"
 import { ProfileHeader } from "@/components/profile-header"
@@ -129,14 +130,17 @@ export default function Page() {
               "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
           }}
         />
+        <div className="pointer-events-none sticky top-[calc(100svh_-_740px)] z-[160] -mb-[740px] -ml-8 h-[740px] w-screen max-w-[100vw] md:top-[calc(100svh_-_980px)] md:-mb-[980px] md:-ml-16 md:h-[980px]">
+          <LanyardCircuitBadge />
+        </div>
         {/* Statement: big Instrument Serif lead-in, starting exactly at the
             intersection of the horizontal band and the vertical hatch
             strips (the max-w-7xl measure edge) — with a 2-row grid of
             circular fine-line cells filling the block height on the right,
             outer edge pinned to the right vertical measure rule. */}
-        <div className="flex flex-wrap items-center gap-0 pl-[calc((100vw_-_92rem)/2)]">
+        <div className="relative flex flex-wrap items-center gap-0 pl-[calc((100vw_-_92rem)/2)]">
           {/* md:pl-[max(2rem,)] */}
-          <Subheading className="min-w-56 flex-1 !text-5xl md:!text-8xl">
+          <Subheading className="relative z-[121] min-w-56 flex-1 !text-5xl md:!text-8xl">
             Proof <br /> of work.
           </Subheading>
           {/* Circles grid: shifted left so its outer right edge aligns
@@ -185,10 +189,8 @@ export default function Page() {
               "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
           }}
         />
-      </div>
-
-      <div className="mx-auto max-w-7xl space-y-20">
-        {/* INDEX – tabbed highlights with banner art */}
+        {/* INDEX – tabbed highlights with banner art. Kept in the same
+            containing block so the lanyard remains sticky through this section. */}
         <VerticalBannerTabs />
       </div>
 
@@ -382,15 +384,6 @@ export default function Page() {
                   "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
               }}
             />
-            {/* View all sits next to the closing pair of lines. */}
-            <div className="mt-6 flex justify-end">
-              <Link
-                href="/blogs"
-                className="text-sm underline underline-offset-4"
-              >
-                Read more
-              </Link>
-            </div>
           </section>
         </div>
         {/* Laptop lid visual — parked for now, restore by uncommenting */}

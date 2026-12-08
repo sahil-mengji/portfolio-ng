@@ -212,8 +212,9 @@ export function BentoResumeBox() {
   return (
     <HomeBox
       boxKey="resume"
-      outerClassName="bento-resume h-full w-full"
-      className={styles.cell}
+      outerClassName={styles.cell}
+      className="p-0"
+      allowOverflow
       transparent
     >
       <div className={styles.stage}>

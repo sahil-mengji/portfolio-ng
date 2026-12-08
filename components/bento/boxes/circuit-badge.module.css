@@ -1,6 +1,6 @@
 .cell {
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   cursor: default;
   isolation: isolate;
 }
@@ -70,22 +70,25 @@
   position: absolute;
   top: 5.1%;
   width: 17%;
-  height: 3.1%;
-  border-radius: 8px;
-  background: #bfc1b8;
+  height: 3.5%;
+  border: 1px solid
+    color-mix(in srgb, var(--badge-metal, #aeb8b0) 70%, transparent);
+  border-radius: 999px;
+  background: #080e0f;
   box-shadow:
-    inset 0 2px 2px #040b0bcc,
-    0 1px 0 #68706a;
+    inset 0 2px 3px #000e,
+    0 1px 0 #e4eee455,
+    0 2px 2px #0008;
 }
 .slot::before {
   content: "";
   position: absolute;
   width: 35%;
-  height: 3px;
-  left: 32%;
-  top: -2px;
-  background: #bfc1b8;
-  border-radius: 2px 2px 0 0;
+  height: 1px;
+  left: 24%;
+  top: 1px;
+  background: #f0f5e966;
+  border-radius: 999px;
 }
 .slotLeft {
   left: 7%;
@@ -156,6 +159,10 @@
   bottom: 0;
   height: 46%;
   border-radius: 5px 5px 33px 33px;
+  box-shadow:
+    0 3px 0 #0f1918,
+    0 6px 0 #091211,
+    0 10px 8px #0005;
 }
 .pcb {
   position: absolute;
@@ -164,7 +171,9 @@
   overflow: hidden;
   background: linear-gradient(140deg, #172325, #121b1c 70%, #26302c);
   box-shadow:
-    0 3px 0 #080c0c,
+    0 2px 0 #080c0c,
+    0 4px 0 #050a0a,
+    0 6px 4px #0007,
     inset 0 0 0 1px #82928b66;
 }
 .pcb svg {
@@ -221,19 +230,39 @@
   z-index: 3;
   pointer-events: none;
   border-radius: inherit;
-  border: 2px solid #e8f2e1a3;
-  background: linear-gradient(
-    115deg,
-    #f5fff71c,
-    transparent 18% 75%,
-    #d3e4db2b
-  );
+  border: 2px solid #e8f2e1c9;
+  border-bottom-color: #9fb2aacc;
+  background:
+    linear-gradient(
+        0deg,
+        transparent 0 26px,
+        #e7efeac7 27px 30px,
+        transparent 32px 45px
+      ) -2px
+      18% / 8px 45px repeat-y,
+    linear-gradient(115deg, #f5fff730, transparent 18% 75%, #d3e4db42);
+  transform-style: preserve-3d;
+  transform: translateZ(18px);
   box-shadow:
-    inset 2px 0 0 #ffffffa3,
-    inset -3px 0 0 #cadbd88c,
-    inset 0 -4px 0 #f0f6ed90,
-    1px 1px 0 #60726bb3,
-    0 2px 0 #d2ded6b3;
+    inset 2px 0 0 #ffffffc4,
+    inset -3px 0 0 #cadbd8ad,
+    inset 0 2px 0 #f4fff8aa,
+    inset 0 -4px 0 #edf5ea99,
+    0 1px 0 #d7e6dccf,
+    -1px -1px 1px #a5b7a0aa;
+}
+.acrylic::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 8px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #c8d8d0cc 0%, #8ea29a 35%, #5f736d 100%);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  box-shadow: 0 4px 6px #0004;
 }
 .acrylic::before {
   content: "";
@@ -266,7 +295,7 @@
   top: 0;
   height: 7%;
   border-top: 2px solid #f0f6e7c4;
-  border-bottom: 1px solid #dceadd99;
+  border-bottom: 2px solid #9fb0a8aa;
   background: linear-gradient(
     #b3c1b64d,
     #ecf7e75e 30%,
@@ -274,7 +303,9 @@
     #d4dfce88
   );
   box-shadow:
-    0 3px 4px #0009,
+    0 2px 0 #dceadd99,
+    0 4px 0 #7f948e88,
+    0 6px 5px #0008,
     inset 0 2px 0 #ffffff66;
   pointer-events: none;
 }
@@ -294,10 +325,37 @@
     #2f3e40 75%,
     #a1b0a8
   );
+  transform-style: preserve-3d;
+  transform: translateZ(14px);
   box-shadow:
     0 0 0 2px #030b10,
-    3px 4px 3px #000b,
-    -1px -1px 1px #a5b7a0;
+    -1px -1px 1px #a5b7a0,
+    inset 0 1px 0 #d7e6d555;
+}
+.displayFrame::before,
+.displayFrame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.displayFrame::before {
+  left: -2px;
+  right: -2px;
+  top: 100%;
+  height: 10px;
+  background: linear-gradient(180deg, #2a3a39 0%, #141f1e 45%, #090f0f 100%);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  box-shadow: inset 0 1px 0 #6f8480;
+}
+.displayFrame::after {
+  top: -2px;
+  bottom: -2px;
+  left: 100%;
+  width: 10px;
+  background: linear-gradient(90deg, #5e726f 0%, #243433 40%, #0c1414 100%);
+  transform-origin: left;
+  transform: rotateY(90deg);
 }
 .lcd {
   width: 100%;
@@ -355,11 +413,22 @@
   height: 21px;
   border-radius: 5px;
   border: 2px solid #596460;
-  background: linear-gradient(135deg, #37413f, #15201f 64%, #29332f);
+  border-bottom-color: #2d3836;
+  background: linear-gradient(
+    180deg,
+    #4a5652 0%,
+    #2a3634 18%,
+    #15201f 72%,
+    #0f1817 100%
+  );
   box-shadow:
-    inset 1px 1px 1px #b5c4b633,
-    inset -1px -1px 1px #000,
-    1px 2px 0 #020806,
+    inset 1px 1px 0 #c7d7ca45,
+    inset -1px -1px 2px #000c,
+    0 1px 0 #6a7a74,
+    0 2px 0 #111b19,
+    0 3px 0 #0b1211,
+    0 4px 0 #060c0c,
+    1px 5px 4px #000a,
     0 0 0 1px #a8b5a480;
   transition:
     transform 100ms,
@@ -377,12 +446,22 @@
 }
 .controls button:hover .keycap,
 .sideControls button:hover {
-  background: linear-gradient(135deg, #53605a, #22302c);
+  background: linear-gradient(
+    180deg,
+    #5d6b65 0%,
+    #344442 18%,
+    #1d2b29 72%,
+    #152120 100%
+  );
 }
 .controls button:active .keycap,
 .sideControls button:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 1px 3px #000;
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px #000c,
+    inset 1px 1px 0 #91a39b22,
+    0 1px 0 #111b19,
+    0 0 0 1px #a8b5a480;
 }
 .controls button:focus-visible,
 .sideControls button:focus-visible {
@@ -454,6 +533,8 @@
   padding: 0;
   background: none;
   overflow: visible;
+  perspective: 900px;
+  perspective-origin: 45% 45%;
 }
 .stage::after {
   display: none;
@@ -464,14 +545,15 @@
   min-height: 0;
   height: calc(100% - 8px);
   align-self: start;
-  transform: none;
-  filter: drop-shadow(2px 6px 1px #081714aa)
-    drop-shadow(6px 18px 14px #08171433);
+  transform: rotateX(12deg) rotateY(-22deg) translateZ(0);
+  transform-style: preserve-3d;
+  filter: drop-shadow(10px 18px 2px #08171488)
+    drop-shadow(22px 34px 22px #08171444);
 }
 .nameplate {
   container-type: size;
   inset: 0 0 var(--badge-hardware-height, 44%);
-  border-radius: 24px 24px 3px 3px;
+  border-radius: clamp(22px, 5.2cqw, 34px) clamp(22px, 5.2cqw, 34px) 3px 3px;
   background: linear-gradient(
     125deg,
     color-mix(in srgb, var(--badge-shell, #1c292b), white 8%),
@@ -485,10 +567,15 @@
     2px 5px 0 #4a5a50;
 }
 .slot {
-  background: var(--background, #e8e8df);
+  background: #080e0f;
+  border-color: color-mix(
+    in srgb,
+    var(--badge-metal, #aeb8b0) 70%,
+    transparent
+  );
 }
 .slot::before {
-  background: var(--background, #e8e8df);
+  background: #f0f5e966;
 }
 .brandSymbol {
   position: absolute;
@@ -571,13 +658,26 @@
   font: 13px monospace;
   border-radius: 4px;
   border: 2px solid #829187;
-  background: linear-gradient(135deg, #394c44, #15231d);
+  border-bottom-color: #4b5e57;
+  background: linear-gradient(180deg, #4a5d56 0%, #263734 22%, #15231d 100%);
   box-shadow:
-    1px 3px 0 #0009,
-    inset 0 1px #ffffff30;
+    inset 1px 1px 0 #d7e8db30,
+    inset -1px -1px 2px #000b,
+    0 1px 0 #7a8c84,
+    0 2px 0 #1a2825,
+    0 3px 0 #0e1917,
+    1px 4px 4px #000a;
+  transition:
+    transform 100ms,
+    box-shadow 100ms;
 }
 .serviceControls button:active span {
-  transform: translateY(2px);
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 4px #000c,
+    inset 1px 1px 0 #91a39b22,
+    0 1px 0 #1a2825,
+    0 0 0 1px #829187;
 }
 .serviceControls button:focus-visible {
   outline: 2px solid var(--badge-ink, #d1e3d4);

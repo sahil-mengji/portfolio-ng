@@ -32,6 +32,36 @@ const ROUTES: Record<string, string> = {
   blogs: "/blogs",
   stickers: "/stickers",
 }
+const SYNTAX_TOKENS =
+  /(\b(?:help|whoami|ls|pwd|date|clear|open)\b|~\/[\w./-]+|\/[\w./-]+|\b(?:showcase|blogs|stickers)\/?|\b(?:Sahil|Mengji)\b|→|❯|\b\d+(?:[.:/-]\d+)*\b)/gi
+
+function highlightTerminalText(text: string) {
+  return text.split(SYNTAX_TOKENS).map((part, index) => {
+    if (!part) return null
+    const token = part.toLowerCase()
+    const className =
+      /^(help|whoami|ls|pwd|date|clear|open)$/.test(token)
+        ? styles.tokenCommand
+        : /^(~\/|\/)/.test(token)
+          ? styles.tokenPath
+          : /^(showcase\/?|blogs\/?|stickers\/?)$/.test(token)
+            ? styles.tokenRoute
+            : /^(sahil|mengji)$/.test(token)
+              ? styles.tokenName
+              : /^(→|❯)$/.test(part)
+                ? styles.tokenOperator
+                : /^\d/.test(token)
+                  ? styles.tokenNumber
+                  : undefined
+    return className ? (
+      <span className={className} key={`${index}-${part}`}>
+        {part}
+      </span>
+    ) : (
+      part
+    )
+  })
+}
 
 export function BentoTerminalBox() {
   const router = useRouter()
@@ -152,10 +182,15 @@ export function BentoTerminalBox() {
           <div key={index} className={styles.entry}>
             {entry.command && (
               <p className={styles.command}>
-                <span aria-hidden>~ ❯</span> {entry.command}
+                <span aria-hidden>~ ❯</span>{" "}
+                <span className={styles.commandText}>
+                  {highlightTerminalText(entry.command)}
+                </span>
               </p>
             )}
-            <p className={styles.response}>{entry.text}</p>
+            <p className={styles.response}>
+              {highlightTerminalText(entry.text)}
+            </p>
           </div>
         ))}
       </div>

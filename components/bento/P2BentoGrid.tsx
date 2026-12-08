@@ -10,12 +10,6 @@ const BentoGithubBox = dynamic(() =>
 const BentoSocialBox = dynamic(() =>
   import("./boxes/BentoSocialBox").then((m) => m.BentoSocialBox)
 )
-const BentoResumeBox = dynamic(() =>
-  import("./boxes/BentoResumeBox").then((m) => m.BentoResumeBox)
-)
-const BentoNftBox = dynamic(() =>
-  import("./boxes/BentoNftBox").then((m) => m.BentoNftBox)
-)
 const BentoProjectsBox = dynamic(() =>
   import("./boxes/BentoProjectsBox").then((m) => m.BentoProjectsBox)
 )
@@ -34,15 +28,8 @@ const BentoMapBox = dynamic(() =>
 const BentoGalleryBox = dynamic(() =>
   import("./boxes/BentoGalleryBox").then((m) => m.BentoGalleryBox)
 )
-const BentoListBox = dynamic(() =>
-  import("./boxes/BentoListBox").then((m) => m.BentoListBox)
-)
 const BentoBannerBox = dynamic(() =>
   import("./boxes/BentoBannerBox").then((m) => m.BentoBannerBox)
-)
-
-const BentoTerminalBox = dynamic(() =>
-  import("./boxes/BentoTerminalBox").then((m) => m.BentoTerminalBox)
 )
 
 const ITEMS = [
@@ -52,13 +39,14 @@ const ITEMS = [
   { key: "github", Comp: BentoGithubBox, area: "github" },
   { key: "extra", Comp: BentoExtraBox, area: "extra" },
   { key: "social", Comp: BentoSocialBox, area: "social" },
-  { key: "resume", Comp: BentoResumeBox, area: "resume" },
-  { key: "colorpicker", Comp: BentoColorPickerBox, area: "colorpicker" },
+  // The color lab takes the old circuit badge footprint.
+  { key: "colorpicker", Comp: BentoColorPickerBox, area: "resume" },
+  // Products shipped takes the color lab's previous footprint.
+  { key: "products", Comp: BentoGalleryBox, area: "colorpicker" },
   { key: "map", Comp: BentoMapBox, area: "map" },
-  { key: "list", Comp: BentoListBox, area: "list" },
-  { key: "gallery", Comp: BentoGalleryBox, area: "gallery" },
-  { key: "nft", Comp: BentoNftBox, area: "nft" },
-  { key: "terminal", Comp: BentoTerminalBox, area: "terminal" },
+  // Pocket Rhythm is kept out of the grid; component remains available.
+  // Circuit badge, beats, terminal, and Orbit Study stay out of the grid.
+  // Their component files remain available for later reuse.
 ] as const
 
 export function P2BentoGrid({ bleed = false }: { bleed?: boolean }) {

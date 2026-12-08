@@ -2,6 +2,12 @@
   display: flex;
   flex-direction: column;
   padding: 0;
+  --terminal-cyan: #74e5d0;
+  --terminal-green: #a8e29c;
+  --terminal-violet: #c7a7ff;
+  --terminal-amber: #f4ca79;
+  --terminal-blue: #83baff;
+  --terminal-rose: #ff9fae;
   font:
     11px/1.65 var(--font-geist-mono),
     monospace;
@@ -22,6 +28,9 @@
   font-size: 10px;
   opacity: 0.8;
 }
+.chrome h3 svg {
+  color: var(--terminal-cyan);
+}
 .lights {
   display: flex;
   gap: 5px;
@@ -34,7 +43,20 @@
   opacity: 0.45;
 }
 .lights i:first-child {
-  background: currentColor;
+  border-color: #ff8585;
+  background: #ff8585;
+  box-shadow: 0 0 8px #ff858566;
+  opacity: 0.9;
+}
+.lights i:nth-child(2) {
+  border-color: #ffd16e;
+  background: #ffd16e;
+  opacity: 0.9;
+}
+.lights i:nth-child(3) {
+  border-color: #83df9a;
+  background: #83df9a;
+  opacity: 0.9;
 }
 .version {
   font-size: 8px;
@@ -56,14 +78,35 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.command > span {
-  opacity: 0.55;
+.command > span:first-child {
+  color: var(--terminal-cyan);
   margin-right: 6px;
+}
+.commandText {
+  color: var(--terminal-violet);
 }
 .response {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   opacity: 0.8;
+}
+.tokenCommand {
+  color: var(--terminal-cyan);
+}
+.tokenPath {
+  color: var(--terminal-green);
+}
+.tokenRoute {
+  color: var(--terminal-amber);
+}
+.tokenName {
+  color: var(--terminal-rose);
+}
+.tokenOperator {
+  color: var(--terminal-blue);
+}
+.tokenNumber {
+  color: var(--terminal-violet);
 }
 .prompt {
   display: flex;
@@ -72,7 +115,7 @@
   padding: 6px 20px;
 }
 .prompt > span {
-  opacity: 0.6;
+  color: var(--terminal-cyan);
 }
 .prompt input {
   flex: 1;
@@ -89,6 +132,9 @@
   color: inherit;
   opacity: 0.45;
 }
+.prompt input {
+  caret-color: var(--terminal-cyan);
+}
 .prompt button {
   display: grid;
   place-items: center;
@@ -98,6 +144,16 @@
   border-radius: 7px;
   background: color-mix(in srgb, currentColor 10%, transparent);
   cursor: pointer;
+  color: var(--terminal-cyan);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+.prompt button:hover {
+  color: var(--terminal-green);
+  background: color-mix(in srgb, var(--terminal-cyan) 18%, transparent);
+  transform: translateY(-1px);
 }
 .suggestions {
   display: flex;

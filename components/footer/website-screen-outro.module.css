@@ -1,0 +1,91 @@
+.outro {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(16px, 3vw, 48px);
+  background:
+    radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--grid-ink) 9%, transparent), transparent 56%),
+    var(--background);
+  isolation: isolate;
+}
+
+.artboard {
+  position: relative;
+  width: min(100%, 1400px, calc((100svh - 32px) * 1.34615));
+  aspect-ratio: 1400 / 1040;
+  container-type: inline-size;
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition:
+    opacity 850ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.artboard[data-preview-ready="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.deskArt {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Coordinates follow the monitor aperture in footer.svg's 1400×1040 viewBox.
+   The affine transform matches the screen's isometric angle. cqw keeps the
+   embedded site at a desktop layout width while the whole preview scales. */
+.siteScreen {
+  position: absolute;
+  z-index: 1;
+  top: 10.15%;
+  left: 60.9%;
+  width: 85.714cqw;
+  height: 64.286cqw;
+  border: 0;
+  border-radius: 1px;
+  background: var(--background);
+  transform: matrix(0.215, 0.075, 0, 0.1833, 0, 0);
+  transform-origin: top left;
+  opacity: 0;
+  animation: monitor-preview-arrive 900ms cubic-bezier(0.2, 0.85, 0.25, 1) 220ms both;
+}
+
+@keyframes monitor-preview-arrive {
+  0% {
+    opacity: 0;
+    transform: matrix(0.2795, 0.0976, 0, 0.2383, 0, 0);
+    filter: blur(2px);
+  }
+  72% {
+    opacity: 1;
+    transform: matrix(0.2078, 0.0725, 0, 0.178, 0, 0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: matrix(0.215, 0.075, 0, 0.1833, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artboard,
+  .artboard[data-preview-ready="true"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .siteScreen {
+    animation: none;
+    opacity: 1;
+    transform: matrix(0.215, 0.075, 0, 0.1833, 0, 0);
+  }
+}

@@ -6,6 +6,9 @@
 
 .scene {
   --desk-view: 0;
+  --footer-parallax: 0px;
+  --mat-paper: color-mix(in srgb, var(--background) 18%, #23483e);
+  --mat-ink: #dce8c9;
   --laptop-ratio: 1.47;
   --lid-open: calc(
     var(--desk-view) * var(--desk-view) * (3 - 2 * var(--desk-view))
@@ -41,16 +44,18 @@
   transform: translateX(-50%);
   overflow: hidden;
   perspective: 3000px;
+  border-radius: 44px 44px 0 0;
+  background: transparent;
+  box-shadow: 0 -16px 42px -26px color-mix(in srgb, var(--foreground) 38%, transparent);
 }
-.wallName {
+.scene::before {
+  content: "";
   position: absolute;
-  z-index: 2;
-  top: 7%;
-  right: max(32px, calc((100vw - 1600px) / 2));
-  width: clamp(160px, 18vw, 310px);
-  opacity: 0.8;
+  z-index: -1;
+  inset: -140px 0;
+  background: var(--background);
+  transform: translateY(var(--footer-parallax));
   pointer-events: none;
-  transition: opacity 0.3s ease;
 }
 .overhead {
   position: absolute;
@@ -60,16 +65,31 @@
   transform: rotateX(var(--camera-pitch));
 }
 .cuttingMat {
-  --mat-paper: color-mix(in srgb, var(--background) 18%, #23483e);
-  --mat-ink: #dce8c9;
   position: absolute;
   inset: 0;
+  isolation: isolate;
   pointer-events: none;
   background: var(--mat-paper);
   overflow: hidden;
 }
+.matGridInset {
+  position: absolute;
+  inset: clamp(28px, 4.5svh, 54px) clamp(28px, 4vw, 54px) 0;
+  overflow: hidden;
+}
+.matGridInset::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-top: 1px solid color-mix(in srgb, var(--mat-ink) 30%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--mat-ink) 30%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--mat-ink) 30%, transparent);
+  pointer-events: none;
+}
 .matLabel {
   position: absolute;
+  z-index: 2;
   bottom: 2%;
   right: 4%;
   font:
@@ -396,11 +416,40 @@
   outline: 2px solid var(--foreground);
   outline-offset: 4px;
 }
+.resetStickers {
+  position: absolute;
+  z-index: 4;
+  top: 22px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+  color: var(--foreground);
+  box-shadow: 0 5px 16px #0003;
+  font: 11px/1 var(--font-geist-mono), monospace;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.resetStickers:hover {
+  transform: translateY(-2px);
+  background: var(--background);
+  box-shadow: 0 8px 20px #0004;
+}
+.resetStickers:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
 .scene[data-playing="true"] {
   --desk-view: 1;
-}
-.scene[data-playing="true"] .wallName {
-  opacity: 0;
 }
 .scene[data-playing="true"] .topLaptop {
   pointer-events: none;
@@ -412,11 +461,11 @@
   .laptop {
     left: 50%;
   }
-  .wallName {
-    top: 5%;
-    right: 20px;
-    width: 145px;
-    opacity: 0.7;
+  .resetStickers {
+    top: 14px;
+    right: 14px;
+    min-height: 36px;
+    padding-inline: 11px;
   }
   .screen {
     padding: 45px 10px 8px;
@@ -430,8 +479,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .scene,
+  .resetStickers,
   .laptop,
-  .wallName,
   .lid,
   .topLaptop,
   .screenLid,
@@ -573,13 +622,15 @@
       color-mix(in srgb, var(--background) 20%, #ad8358)
     );
   pointer-events: none;
+  opacity: var(--desk-view);
 }
 .matSlab {
   position: absolute;
   top: 0;
-  left: calc(8px + 6% * var(--desk-view));
-  right: calc(8px + 6% * var(--desk-view));
-  height: calc(var(--table-end) - 16px);
+  left: calc(6% * var(--desk-view));
+  right: calc(6% * var(--desk-view));
+  height: var(--table-end);
+  border-radius: 44px 44px 0 0;
   transform: translateZ(4px);
   transform-style: preserve-3d;
   pointer-events: none;
@@ -606,10 +657,11 @@
   transform: rotateX(-90deg);
 }
 .cuttingMat {
+  border: 1px solid color-mix(in srgb, var(--mat-ink) 24%, transparent);
   box-shadow:
-    inset 0 0 0 1px #ffffff25,
-    0 3px 6px #0003;
-  border-radius: 3px;
+    0 12px 30px #0005,
+    0 2px 7px #0004;
+  border-radius: 44px 44px 0 0;
 }
 .placedSticker {
   aspect-ratio: 300 / 240;

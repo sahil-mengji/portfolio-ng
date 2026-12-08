@@ -1,6 +1,6 @@
 "use client"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { SiteFooterInteractiveLogotype } from "@/components/site-footer-brand"
+import { RotateCcw } from "lucide-react"
 import AdaptiveDraftingGridBackground from "@/components/AdaptiveDraftingGridBackground"
 import { DinoGame, type DinoGameHandle } from "./dino-game"
 import styles from "./desk-scene.module.css"
@@ -21,6 +21,7 @@ export function FooterDeskScene() {
   const [trayOpen, setTrayOpen] = useState(false)
   const [stickers, setStickers] = useState<LaptopSticker[]>(INITIAL_STICKERS)
   const [restored, setRestored] = useState(false)
+  const scene = useRef<HTMLDivElement>(null)
   const lid = useRef<HTMLDivElement>(null)
   const trayButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -69,6 +70,39 @@ export function FooterDeskScene() {
       }
     }
   }, [stickers, restored])
+  useEffect(() => {
+    const node = scene.current
+    if (!node) return
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (reduceMotion.matches) {
+      node.style.setProperty("--footer-parallax", "0px")
+      return
+    }
+
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const rect = node.getBoundingClientRect()
+        const progress = Math.max(
+          0,
+          Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height)),
+        )
+        node.style.setProperty(
+          "--footer-parallax",
+          `${((0.5 - progress) * 120).toFixed(1)}px`,
+        )
+      })
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    window.addEventListener("resize", update)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", update)
+      window.removeEventListener("resize", update)
+    }
+  }, [])
   const closeTray = useCallback(() => {
     setTrayOpen(false)
     requestAnimationFrame(() =>
@@ -83,13 +117,11 @@ export function FooterDeskScene() {
   const sticker = useRef<HTMLButtonElement>(null)
   return (
     <div
+      ref={scene}
       className={styles.scene}
       data-playing={playing}
       aria-label="Sahil Mengji’s desk and dinosaur game"
     >
-      <div className={styles.wallName} aria-hidden>
-        <SiteFooterInteractiveLogotype wall stacked />
-      </div>
       {playing && (
         <button
           type="button"
@@ -99,20 +131,34 @@ export function FooterDeskScene() {
           ← Back to table
         </button>
       )}
+      {!playing && (
+        <button
+          type="button"
+          className={styles.resetStickers}
+          onClick={() => setStickers(INITIAL_STICKERS)}
+          aria-label="Reset laptop stickers"
+          title="Reset stickers"
+        >
+          <RotateCcw size={15} aria-hidden="true" />
+          <span>Reset stickers</span>
+        </button>
+      )}
       <div className={styles.overhead}>
         <div className={styles.tableTop} aria-hidden />
         <div className={styles.matSlab} aria-hidden>
           <div className={styles.cuttingMat}>
-            <AdaptiveDraftingGridBackground
-              contained
-              majorEvery={5}
-              cellSize={20}
-              margin={60}
-              bgColor="var(--mat-paper)"
-              inkColor="var(--mat-ink)"
-              showArcs
-              showAngles
-            />
+            <div className={styles.matGridInset}>
+              <AdaptiveDraftingGridBackground
+                contained
+                majorEvery={5}
+                cellSize={20}
+                margin={60}
+                bgColor="var(--mat-paper)"
+                inkColor="var(--mat-ink)"
+                showArcs
+                showAngles
+              />
+            </div>
             <span className={styles.matLabel}>STUDIO / CUTTING MAT — A2</span>
           </div>
         </div>

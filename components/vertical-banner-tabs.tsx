@@ -1,10 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState, useTransition, useId } from "react"
+import { useEffect, useRef, useState, useId } from "react"
 import { createPortal } from "react-dom"
 import { motion, AnimatePresence } from "motion/react"
-import { ExternalLink, X } from "lucide-react"
-import { usePointerParallax } from "@/hooks/use-pointer-parallax"
+import { ExternalLink } from "lucide-react"
 import { useThemeColorContext } from "@/components/theme-provider"
 import { readableInkOn } from "@/lib/color-utils"
 import { Text } from "@/components/ui/text"
@@ -159,8 +158,6 @@ type TabId = (typeof TABS)[number]["id"]
 // Hovered entry in the right pane (null = default resume view).
 type Preview = { tab: TabId; index: number } | null
 
-// Resume sheet shown by default in the left preview space.
-const RESUME_IMG = "/resume.png"
 // Local pool for the scattered photo boards.
 const BOARD_POOL = [
   "/thanos/thanos_idle.png",
@@ -217,99 +214,6 @@ function PhotoBoard({
           className={`${layout[i]} h-auto w-full rounded-md object-cover shadow-xl`}
         />
       ))}
-    </div>
-  )
-}
-
-// Resume: one single photo, slightly tilted (not straight).
-// Click zooms into a fullscreen viewer via a shared layout transition.
-function ResumePreview() {
-  const [zoom, setZoom] = useState(false)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => setMounted(true), [])
-
-  useEffect(() => {
-    if (!zoom) return
-    document.body.style.overflow = "hidden"
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setZoom(false)
-    }
-    window.addEventListener("keydown", onKey)
-    return () => {
-      document.body.style.overflow = ""
-      window.removeEventListener("keydown", onKey)
-    }
-  }, [zoom])
-
-  return (
-    <div className="flex w-full flex-1 items-center justify-center">
-      {/* Unmounted while zoomed: a single image instance flies between
-          states, no double-appearing. */}
-      {!zoom && (
-        // Stacked paper pile: two offset sheets peek out from behind the
-        // resume. Front image stays relative + last in DOM so it paints
-        // on top; sheets are pure decoration.
-        <div className="relative">
-          <div
-            aria-hidden
-            className="absolute inset-0 translate-x-4 translate-y-3 rotate-[-9deg] rounded-md border border-border bg-stone-300 shadow-lg"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 -translate-x-3 translate-y-1.5 rotate-[3deg] rounded-md border border-border bg-stone-300 shadow-lg"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <motion.img
-            src={RESUME_IMG}
-            alt="Resume"
-            loading="lazy"
-            layoutId="resume-zoom-photo"
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            onClick={() => setZoom(true)}
-            className="relative aspect-[2550/3300] h-[58vh] rotate-[-4deg] cursor-zoom-in rounded-md object-cover shadow-xl lg:h-[74vh]"
-          />
-        </div>
-      )}
-      {/* Portaled to body: escapes the mouse-follow transformed pane so
-          `fixed` truly covers the viewport, centered on the page. */}
-      {mounted &&
-        createPortal(
-          <AnimatePresence>
-            {zoom && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
-                onClick={() => setZoom(false)}
-                className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center p-4 lg:p-10"
-                style={{
-                  background: "color-mix(in srgb, #000000 78%, transparent)",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <motion.img
-                  src={RESUME_IMG}
-                  alt="Resume enlarged"
-                  layoutId="resume-zoom-photo"
-                  transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="max-h-[92vh] w-auto max-w-[94vw] rounded-lg object-contain shadow-2xl"
-                />
-                <button
-                  type="button"
-                  aria-label="Close resume viewer"
-                  onClick={() => setZoom(false)}
-                  className="absolute top-5 right-5 rounded-full border border-white/25 bg-black/50 p-2 text-white transition-colors hover:bg-black/80"
-                >
-                  <X size={18} aria-hidden />
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body
-        )}
     </div>
   )
 }
@@ -384,58 +288,62 @@ function SkillsPreview({ index }: { index: number }) {
     </div>
   )
 }
-// Dynamic space left of the tabs: resume photo by default, stacked
-// photos centered horizontally + vertically for the hovered entry.
-// Entire pane tracks the smooth mouse Y, clamped so it stops at the
-// section's top/bottom edges instead of overflowing them.
-function PreviewPane({ preview }: { preview: Preview }) {
-  const asideRef = useRef<HTMLElement | null>(null)
-  const boxRef = useRef<HTMLDivElement | null>(null)
-  usePointerParallax(asideRef, boxRef, preview !== null)
 
-  return (
-    <aside
-      ref={asideRef}
-      aria-label="Entry preview"
-      aria-live="polite"
-      // Sticky on lg: the preview parks near viewport center while the
-      // long tab panel scrolls past — self-start so it has room to
-      // stick. Plain top offset (no -translate): a translate would
-      // visually lift the stuck pane above the section top and cover
-      // the Proof-of-work heading while the section is still entering.
-      // mt-16 / lg:mt-24 mirrors the section's removed top padding, so
-      // the resume's rest position is unchanged — only the work panel
-      // moves up. (Once stuck, top-[12vh] governs either way.)
-      className="mt-16 flex w-full shrink-0 flex-col justify-center lg:sticky lg:top-[12vh] lg:mt-24 lg:w-1/2 lg:flex-1 lg:self-start"
-    >
-      <div
-        ref={boxRef}
-        className="flex min-h-[420px] flex-col items-center justify-center p-0 lg:min-h-[520px]"
+// Compact pointer-following preview for proof-of-work entries. It is
+// portaled so it stays independent of the panel's layout and stacking.
+function PreviewPane({
+  preview,
+  position,
+  tooltipRef,
+}: {
+  preview: Preview
+  position: { left: number; top: number }
+  tooltipRef: React.RefObject<HTMLDivElement | null>
+}) {
+  if (!preview || typeof document === "undefined") return null
+
+  const title =
+    preview.tab === "work"
+      ? workExperience[preview.index].company
+      : preview.tab === "education"
+        ? education[preview.index].school
+        : preview.tab === "achievements"
+          ? achievements[preview.index].title
+          : skillGroups[preview.index].title
+
+  return createPortal(
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={`${preview.tab}-${preview.index}`}
+        ref={tooltipRef}
+        role="tooltip"
+        className="pointer-events-none fixed z-[126] w-[min(300px,calc(100vw-24px))] overflow-hidden rounded-xl border border-foreground/15 bg-background text-foreground shadow-2xl"
+        style={{ left: position.left, top: position.top }}
+        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 5, scale: 0.98 }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
       >
-        <div className="mt-0 flex w-full flex-1 items-center justify-center">
-          {preview === null ? (
-            <ResumePreview />
-          ) : preview.tab === "work" ? (
-            <WorkPreview
-              w={workExperience[preview.index]}
-              index={preview.index}
-            />
+        <header className="flex items-center justify-between gap-3 px-3 pt-2.5">
+          <span className="shrink-0 font-mono text-[8px] tracking-[0.14em] opacity-55">
+            {TAB_META[preview.tab].title.toUpperCase()} / {preview.index + 1}
+          </span>
+          <span className="truncate text-right text-xs font-medium">{title}</span>
+        </header>
+        <div className="flex h-[170px] items-center justify-center overflow-hidden p-3">
+          {preview.tab === "work" ? (
+            <WorkPreview w={workExperience[preview.index]} index={preview.index} />
           ) : preview.tab === "education" ? (
-            <EducationPreview
-              e={education[preview.index]}
-              index={preview.index}
-            />
+            <EducationPreview e={education[preview.index]} index={preview.index} />
           ) : preview.tab === "achievements" ? (
-            <AchievementPreview
-              a={achievements[preview.index]}
-              index={preview.index}
-            />
+            <AchievementPreview a={achievements[preview.index]} index={preview.index} />
           ) : (
             <SkillsPreview index={preview.index} />
           )}
         </div>
-      </div>
-    </aside>
+      </motion.div>
+    </AnimatePresence>,
+    document.body
   )
 }
 
@@ -519,7 +427,13 @@ export function VerticalBannerTabs() {
   const [tab, setTab] = useState<TabId>("work")
   const [stuck, setStuck] = useState(false)
   const [preview, setPreview] = useState<Preview>(null)
+  const [previewPosition, setPreviewPosition] = useState({ left: 16, top: 16 })
+  const previewTargetRef = useRef({ left: 16, top: 16, rotate: 0 })
+  const previewCurrentRef = useRef({ left: 16, top: 16, rotate: 0 })
+  const previewPointerRef = useRef<{ x: number; y: number } | null>(null)
+  const previewFrameRef = useRef<number | null>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const previewTooltipRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
 
@@ -537,6 +451,82 @@ export function VerticalBannerTabs() {
     const target = Math.max(0, top)
     window.scrollTo({ top: target, behavior: "instant" })
   }
+
+  const previewPoint = (event: React.PointerEvent<HTMLElement>) => {
+    const width = Math.min(300, window.innerWidth - 24)
+    const left = Math.max(
+      12,
+      Math.min(window.innerWidth - width - 12, event.clientX + 18)
+    )
+    const top = Math.max(12, Math.min(window.innerHeight - 250, event.clientY + 18))
+    const previous = previewPointerRef.current
+    previewPointerRef.current = { x: event.clientX, y: event.clientY }
+    const dx = previous ? event.clientX - previous.x : 0
+    const dy = previous ? event.clientY - previous.y : 0
+    previewTargetRef.current = {
+      left,
+      top,
+      rotate: Math.max(-6, Math.min(6, dx * 0.12 - dy * 0.035)),
+    }
+    const tooltip = previewTooltipRef.current
+    if (tooltip) {
+      if (previewFrameRef.current === null) {
+        previewCurrentRef.current = {
+          left: Number.parseFloat(tooltip.style.left) || previewCurrentRef.current.left,
+          top: Number.parseFloat(tooltip.style.top) || previewCurrentRef.current.top,
+          rotate: Number.parseFloat(tooltip.style.rotate) || 0,
+        }
+      }
+      if (previewFrameRef.current === null) {
+        const follow = () => {
+          const currentTooltip = previewTooltipRef.current
+          if (!currentTooltip) {
+            previewFrameRef.current = null
+            return
+          }
+          const current = previewCurrentRef.current
+          const target = previewTargetRef.current
+          current.left += (target.left - current.left) * 0.19
+          current.top += (target.top - current.top) * 0.19
+          current.rotate += (target.rotate - current.rotate) * 0.16
+          currentTooltip.style.left = `${current.left.toFixed(2)}px`
+          currentTooltip.style.top = `${current.top.toFixed(2)}px`
+          currentTooltip.style.rotate = `${current.rotate.toFixed(2)}deg`
+          const settled =
+            Math.abs(target.left - current.left) < 0.15 &&
+            Math.abs(target.top - current.top) < 0.15 &&
+            Math.abs(target.rotate - current.rotate) < 0.08
+          if (settled) {
+            current.left = target.left
+            current.top = target.top
+            current.rotate = target.rotate
+            previewFrameRef.current = null
+            return
+          }
+          previewFrameRef.current = requestAnimationFrame(follow)
+        }
+        previewFrameRef.current = requestAnimationFrame(follow)
+      }
+    } else {
+      setPreviewPosition({ left, top })
+    }
+  }
+
+  const showPreview = (
+    event: React.PointerEvent<HTMLElement>,
+    next: NonNullable<Preview>
+  ) => {
+    previewPoint(event)
+    setPreview(next)
+  }
+
+  useEffect(
+    () => () => {
+      if (previewFrameRef.current !== null)
+        cancelAnimationFrame(previewFrameRef.current)
+    },
+    []
+  )
 
   // Stuck-only divider: a 1px sentinel sits just above the sticky
   // header; once it scrolls out of view the header is pinned.
@@ -583,7 +573,7 @@ export function VerticalBannerTabs() {
       // kept; top padding dropped so the work panel starts right under
       // the Proof block's closing lines (the resume aside compensates
       // with an equal top margin, so its rest position never moves).
-      className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 pt-0 pb-16 lg:pb-24"
+      className="relative z-[121] pointer-events-none left-1/2 w-screen max-w-[100vw] -translate-x-1/2 pt-0 pb-16 lg:pb-24"
     >
       <svg width="0" height="0" aria-hidden="true" className="absolute">
         <defs>
@@ -592,18 +582,16 @@ export function VerticalBannerTabs() {
           </clipPath>
         </defs>
       </svg>
-      <div className="flex flex-col gap-10 px-0 lg:flex-row lg:items-start lg:gap-12">
-        {/* Dynamic preview space: mirrors the hovered entry, resume by default. */}
-        <PreviewPane preview={preview} />
-        {/* Merged unit: spine rail + panel touch with zero gap. */}
-        <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row md:gap-0 lg:w-1/2">
-          {/* Spine rail: vertical (-90°) labels, stuck top-left, sticky. */}
+      <div className="pointer-events-auto flex px-0 lg:justify-end">
+        {/* Full-width proof panel; the old side resume preview is disabled. */}
+        <div className="flex w-full min-w-0 flex-row gap-0 lg:w-1/2 lg:flex-none">
+          {/* Side rail stays vertical on phones and is scoped to this section. */}
           <div
             role="tablist"
             aria-label="Index categories"
             aria-orientation="vertical"
             onKeyDown={onKeyDown}
-            className="flex shrink-0 flex-row -space-x-2 overflow-x-auto md:sticky md:top-24 md:w-16 md:flex-col md:-space-y-3 md:space-x-0 md:self-start md:overflow-visible"
+            className="sticky top-20 z-[130] flex h-fit w-11 shrink-0 flex-col -space-y-2 self-start overflow-visible sm:top-24 sm:w-12 md:top-24 md:w-16 md:-space-y-3"
           >
             {TABS.map((t, i) => {
               const active = tab === t.id
@@ -618,13 +606,14 @@ export function VerticalBannerTabs() {
                   aria-controls={`vbt-panel-${t.id}`}
                   id={`vbt-tab-${t.id}`}
                   onClick={() => go(t.id)}
-                  className={`paper-grain flex shrink-0 flex-row items-center gap-2 rounded-l-lg rounded-r-none border-0 px-2 py-2.5 text-sm whitespace-nowrap transition-[background-color,opacity] hover:opacity-100 md:w-full md:flex-col md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
+                  className={`paper-grain relative z-[131] flex w-full shrink-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-l-lg rounded-r-none border-0 px-1 py-4 text-sm whitespace-nowrap transition-[background-color,opacity] hover:opacity-100 md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
                     active ? "relative z-10 md:-mr-px" : ""
                   }`}
                   style={{
                     backgroundColor: tabColor(t.id),
                     color: readableInkOn(tabColor(t.id)),
                     opacity: isOverridden && !active ? 0.58 : 1,
+                    pointerEvents: "auto",
                     border: "none",
                     boxShadow: "none",
                     clipPath: `url(#${tabClipId})`,
@@ -632,7 +621,7 @@ export function VerticalBannerTabs() {
                 >
                   {/* Uniform serif size; each spine's height stays
                     content-driven (modest fixed padding, text sets length). */}
-                  <span className="font-heading text-lg font-medium md:rotate-180 md:text-3xl md:[writing-mode:vertical-rl]">
+                  <span className="rotate-180 font-heading text-base font-medium [writing-mode:vertical-rl] sm:text-lg md:text-3xl">
                     {t.label}
                   </span>
                 </button>
@@ -684,9 +673,8 @@ export function VerticalBannerTabs() {
                   {workExperience.map((w, wi) => (
                     <div
                       key={w.company}
-                      onMouseEnter={() =>
-                        setPreview({ tab: "work", index: wi })
-                      }
+                      onPointerEnter={(event) => showPreview(event, { tab: "work", index: wi })}
+                      onPointerMove={previewPoint}
                       className={`rounded-md py-6 transition-colors hover:bg-black/[0.04] ${wi === 0 ? "pt-0" : ""} ${wi === workExperience.length - 1 ? "pb-0" : ""}`}
                     >
                       <WorkCompany w={w} />
@@ -702,9 +690,8 @@ export function VerticalBannerTabs() {
                   {education.map((e, ei) => (
                     <div
                       key={e.school}
-                      onMouseEnter={() =>
-                        setPreview({ tab: "education", index: ei })
-                      }
+                      onPointerEnter={(event) => showPreview(event, { tab: "education", index: ei })}
+                      onPointerMove={previewPoint}
                       className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${ei === 0 ? "pt-0" : ""} ${ei === education.length - 1 ? "pb-0" : ""}`}
                     >
                       {/* Line 1: logo + institute name. Line 2: degree + period. */}
@@ -806,9 +793,8 @@ export function VerticalBannerTabs() {
                   {achievements.map((a, ai) => (
                     <div
                       key={a.title}
-                      onMouseEnter={() =>
-                        setPreview({ tab: "achievements", index: ai })
-                      }
+                      onPointerEnter={(event) => showPreview(event, { tab: "achievements", index: ai })}
+                      onPointerMove={previewPoint}
                       className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${ai === 0 ? "pt-0" : ""} ${ai === achievements.length - 1 ? "pb-0" : ""}`}
                     >
                       <div className="flex flex-wrap justify-between gap-2">
@@ -866,9 +852,8 @@ export function VerticalBannerTabs() {
                   {skillGroups.map((g, gi) => (
                     <div
                       key={g.title}
-                      onMouseEnter={() =>
-                        setPreview({ tab: "skills", index: gi })
-                      }
+                      onPointerEnter={(event) => showPreview(event, { tab: "skills", index: gi })}
+                      onPointerMove={previewPoint}
                       className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${gi === 0 ? "pt-0" : ""} ${gi === skillGroups.length - 1 ? "pb-0" : ""}`}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -906,6 +891,11 @@ export function VerticalBannerTabs() {
           </div>
         </div>
       </div>
+      <PreviewPane
+        preview={preview}
+        position={previewPosition}
+        tooltipRef={previewTooltipRef}
+      />
     </section>
   )
 }

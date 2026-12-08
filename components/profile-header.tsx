@@ -2,12 +2,11 @@
 
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
-import { BadgeCheck, Volume2 } from "lucide-react"
+import { Volume2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { defaultPalette, detailStroke } from "@/lib/color-utils"
 import { TextureButton } from "@/components/ui/texture-button"
-import { useElementActivity } from "@/hooks/use-element-activity"
+import { DiaText, SweepText } from "@/components/ui/dia-text"
 import { HeroWordPreview } from "@/components/hero-word-preview"
 
 // Theme-aware drafting-guideline rule (grid ink at low alpha — flips with
@@ -30,43 +29,16 @@ const FLIP_SENTENCES = [
   "Editorial, grid-driven",
 ]
 
-function TextFlip({
-  children,
-  className,
-  interval = 2.8,
-}: {
-  children: string[]
-  className?: string
-  interval?: number
-}) {
-  const [i, setI] = useState(0)
-  const ref = useRef<HTMLSpanElement>(null)
-  const { animated } = useElementActivity(ref)
-  useEffect(() => {
-    if (!animated || children.length < 2) return
-    const id = window.setInterval(
-      () => setI((v) => (v + 1) % children.length),
-      interval * 1000
-    )
-    return () => window.clearInterval(id)
-  }, [children.length, interval, animated])
-  return (
-    <span ref={ref} className={cn("relative block overflow-hidden", className)}>
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={i}
-          initial={{ y: -10, opacity: 0 }}
-          animate={{ y: -1, opacity: 1 }}
-          exit={{ y: 10, opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className="block"
-        >
-          {children[i]}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  )
-}
+// Hero text sweep uses the drafting blue from the default palette (the same
+// ink the scroll ruler is drawn with), not the green interface accent.
+const HERO_SWEEP = [
+  "var(--foreground)",
+  detailStroke("--secondary-soft", defaultPalette.secondary, 70),
+  defaultPalette.primary,
+  detailStroke("--secondary-soft", defaultPalette.secondary, 45),
+  defaultPalette.primary,
+]
+const HERO_TEXT = "var(--foreground)"
 
 function PronounceMyName() {
   const speak = () => {
@@ -110,7 +82,7 @@ const GOLDEN_JOINTS = [
 function GoldenGuides({ className }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 377 233"
+      viewBox="-3 -3 383 239"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden
       className={className}
@@ -167,7 +139,7 @@ export function ProfileHeader() {
           pinned tail-tip anchor (288,165). Inner svg spins about its
           own center; wrapper translates pin the rotated tip exactly. */}
       <div className="pointer-events-none absolute top-0 left-[max(0px,calc((100vw_-_80rem)/2))] z-0 h-[var(--figH)] -translate-x-[62.9%] -translate-y-[7.3%]">
-        <GoldenGuides className="h-full w-auto -rotate-90 overflow-visible opacity-75" />
+        <GoldenGuides className="hero-draft-reveal h-full w-auto -rotate-90 overflow-visible opacity-75" />
       </div>
       {/* Full-width border lines through every anchor height. The seven
           joints collapse to five distinct rotated heights (fractions of
@@ -177,7 +149,7 @@ export function ProfileHeader() {
         <div
           key={f}
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 z-0"
+          className="hero-draft-reveal pointer-events-none absolute inset-x-0 z-0"
           style={{
             top: `calc(var(--figH) * ${f})`,
             borderTop:
@@ -232,7 +204,17 @@ export function ProfileHeader() {
               <div className="relative flex items-stretch gap-2 pl-4">
                 <h1 className="relative z-10 -translate-y-px font-heading text-5xl font-semibold tracking-tight md:text-7xl lg:text-8xl">
                   <HeroWordPreview kind="identity" name>
-                    Sahil Mengji
+                    <DiaText
+                      as="span"
+                      variant="sweep"
+                      colors={HERO_SWEEP}
+                      textColor={HERO_TEXT}
+                      duration={1.3}
+                      delay={0}
+                      className="inline-block"
+                    >
+                      Sahil Mengji
+                    </DiaText>
                   </HeroWordPreview>
                 </h1>
                 {/* <BadgeCheck
@@ -244,7 +226,7 @@ export function ProfileHeader() {
                 <PronounceMyName />
                 <div
                   aria-hidden
-                  className={cn("ml-2 flex-1 self-stretch border-l", LINE)}
+                  className={cn("hero-draft-reveal ml-2 flex-1 self-stretch border-l", LINE)}
                   style={{
                     backgroundImage: HATCH_BG,
                     backgroundSize: "10px 10px",
@@ -255,16 +237,22 @@ export function ProfileHeader() {
               <div
                 className={cn("flex items-stretch gap-3 border-t pl-4", LINE)}
               >
-                <TextFlip
-                  className="shrink-0 font-mono text-xl text-balance text-foreground"
-                  interval={1.5}
+                <DiaText
+                  variant="sweep"
+                  colors={HERO_SWEEP}
+                  textColor={HERO_TEXT}
+                  repeat
+                  once={false}
+                  duration={1.1}
+                  repeatDelay={1.2}
+                  className="shrink-0 font-mono text-xl text-foreground"
                 >
                   {FLIP_SENTENCES}
-                </TextFlip>
+                </DiaText>
                 {/* Hatched section filling rightwards beside the flip line */}
                 <div
                   aria-hidden
-                  className={cn("flex-1 border-x border-b border-l", LINE)}
+                  className={cn("hero-draft-reveal flex-1 border-x border-b border-l", LINE)}
                   style={{
                     backgroundImage: HATCH_BG,
                     backgroundSize: "10px 10px",
@@ -286,7 +274,7 @@ export function ProfileHeader() {
               >
                 <div
                   aria-hidden
-                  className={cn("row-span-2 flex-1 border-t border-r", LINE)}
+                  className={cn("hero-draft-reveal row-span-2 flex-1 border-t border-r", LINE)}
                   style={{
                     backgroundImage: HATCH_BG,
                     backgroundSize: "10px 10px",
@@ -301,30 +289,42 @@ export function ProfileHeader() {
                     )}
                   >
                     <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
-                      Designer–engineer building{" "}
-                      <HeroWordPreview kind="work">
-                        editorial, grid-driven portfolios
-                      </HeroWordPreview>{" "}
-                      where{" "}
-                      <HeroWordPreview kind="palette">
-                        one color
-                      </HeroWordPreview>{" "}
-                      drives everything.
+                      <SweepText
+                        colors={HERO_SWEEP}
+                        textColor={HERO_TEXT}
+                        duration={1.1}
+                      >
+                        Designer–engineer building{" "}
+                        <HeroWordPreview kind="work">
+                          editorial, grid-driven portfolios
+                        </HeroWordPreview>{" "}
+                        where{" "}
+                        <HeroWordPreview kind="palette">
+                          one color
+                        </HeroWordPreview>{" "}
+                        drives everything.
+                      </SweepText>
                     </p>
                     <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
-                      I care about{" "}
-                      <HeroWordPreview kind="grid">
-                        grids with intent
-                      </HeroWordPreview>
-                      ,{" "}
-                      <HeroWordPreview kind="type">
-                        type with a voice
-                      </HeroWordPreview>
-                      , and interfaces that feel{" "}
-                      <strong className="font-semibold">
-                        drafted, not decorated
-                      </strong>
-                      .
+                      <SweepText
+                        colors={HERO_SWEEP}
+                        textColor={HERO_TEXT}
+                        duration={1.1}
+                      >
+                        I care about{" "}
+                        <HeroWordPreview kind="grid">
+                          grids with intent
+                        </HeroWordPreview>
+                        ,{" "}
+                        <HeroWordPreview kind="type">
+                          type with a voice
+                        </HeroWordPreview>
+                        , and interfaces that feel{" "}
+                        <strong className="font-semibold">
+                          drafted, not decorated
+                        </strong>
+                        .
+                      </SweepText>
                     </p>
                   </div>
                   <div
@@ -355,7 +355,7 @@ export function ProfileHeader() {
                     <div
                       aria-hidden
                       className={cn(
-                        "min-h-9 min-w-12 flex-1 self-stretch border-x border-b",
+                        "hero-draft-reveal min-h-9 min-w-12 flex-1 self-stretch border-x border-b",
                         LINE
                       )}
                       style={{

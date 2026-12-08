@@ -38,12 +38,20 @@ export function SiteShell({
   // Touch devices have no hover → always shown there.
   const [peek, setPeek] = useState(false)
   const [fineHover, setFineHover] = useState(true)
+  const [footerPreview, setFooterPreview] = useState(false)
   // Gauntlet stays up while its animation runs, wherever it was triggered.
   const [gauntActive, setGauntActive] = useState(false)
   const hideT = useRef(0)
   useEffect(() => {
     setFineHover(window.matchMedia("(hover: hover)").matches)
-    return () => window.clearTimeout(hideT.current)
+    const isPreview =
+      new URLSearchParams(window.location.search).get("footer-preview") === "1"
+    setFooterPreview(isPreview)
+    if (isPreview) document.documentElement.dataset.footerPreview = "true"
+    return () => {
+      if (isPreview) delete document.documentElement.dataset.footerPreview
+      window.clearTimeout(hideT.current)
+    }
   }, [])
   // Universal tap tick for every button/link press site-wide (gauntlet
   // opts out — its snap sound already covers it). Bubble phase runs after
@@ -64,6 +72,7 @@ export function SiteShell({
   return (
     <div
       className="paper-grain"
+      data-footer-preview={footerPreview ? "true" : undefined}
       style={
         {
           position: "relative",
@@ -154,51 +163,53 @@ export function SiteShell({
             }}
           />
         ))}
-      <FloatingNavbar items={NAV_ITEMS} />
-      <div
-        onMouseEnter={() => {
-          window.clearTimeout(hideT.current)
-          setPeek(true)
-        }}
-        onMouseLeave={() => {
-          window.clearTimeout(hideT.current)
-          hideT.current = window.setTimeout(() => setPeek(false), 180)
-        }}
-        style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          zIndex: 200,
-          width: 160,
-          height: 132,
-          display: "flex",
-          alignItems: "flex-end",
-          paddingLeft: 20,
-        }}
-      >
-        <span
-          data-theme-hand-origin
-          aria-hidden
-          style={{
-            position: "absolute",
-            left: 76,
-            bottom: 56,
-            width: 0,
-            height: 0,
-            pointerEvents: "none",
-          }}
-        />
+      {!footerPreview && <FloatingNavbar items={NAV_ITEMS} />}
+      {!footerPreview && (
         <div
+          onMouseEnter={() => {
+            window.clearTimeout(hideT.current)
+            setPeek(true)
+          }}
+          onMouseLeave={() => {
+            window.clearTimeout(hideT.current)
+            hideT.current = window.setTimeout(() => setPeek(false), 180)
+          }}
           style={{
-            transform: shown ? "translateY(0)" : "translateY(120%)",
-            opacity: shown ? 1 : 0,
-            transition:
-              "transform 450ms cubic-bezier(0.22,1,0.36,1), opacity 300ms",
+            position: "fixed",
+            bottom: 0,
+            left: 0,
+            zIndex: 200,
+            width: 160,
+            height: 132,
+            display: "flex",
+            alignItems: "flex-end",
+            paddingLeft: 20,
           }}
         >
-          <ColorPicker onActiveChange={setGauntActive} />
+          <span
+            data-theme-hand-origin
+            aria-hidden
+            style={{
+              position: "absolute",
+              left: 76,
+              bottom: 56,
+              width: 0,
+              height: 0,
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            style={{
+              transform: shown ? "translateY(0)" : "translateY(120%)",
+              opacity: shown ? 1 : 0,
+              transition:
+                "transform 450ms cubic-bezier(0.22,1,0.36,1), opacity 300ms",
+            }}
+          >
+            <ColorPicker onActiveChange={setGauntActive} />
+          </div>
         </div>
-      </div>
+      )}
       {/* Content column: flex + viewport-filling min-height pins the
           footer flush to the bottom edge of the screen on short pages
           (and to the document end on long ones). Zero bottom padding —
@@ -221,7 +232,7 @@ export function SiteShell({
         }}
       >
         <div style={{ flex: "1 0 auto", minWidth: 0 }}>{children}</div>
-        {showFooterResolved && <SiteFooter />}
+        {showFooterResolved && !footerPreview && <SiteFooter />}
       </div>
     </div>
   )

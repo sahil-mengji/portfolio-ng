@@ -4,7 +4,13 @@ import Image from "next/image"
 import Link from "next/link"
 import { createPortal } from "react-dom"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "motion/react"
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "motion/react"
 import { ArrowUpRight, X } from "lucide-react"
 import styles from "./hero-word-preview.module.css"
 
@@ -151,7 +157,42 @@ export function HeroWordPreview({
     height: number
   } | null>(null)
   const reduced = useReducedMotion()
+  const targetLeft = useMotionValue(16)
+  const targetTop = useMotionValue(16)
+  const tooltipLeft = useSpring(targetLeft, { stiffness: 190, damping: 25, mass: 0.8 })
+  const tooltipTop = useSpring(targetTop, { stiffness: 190, damping: 25, mass: 0.8 })
+  const tiltTarget = useMotionValue(0)
+  const rotateZ = useSpring(tiltTarget, { stiffness: 125, damping: 15, mass: 0.85 })
+  const lastPointer = useRef<{ x: number; y: number } | null>(null)
+  const pointerActive = useRef(false)
+  const tiltDecay = useRef<ReturnType<typeof setTimeout> | null>(null)
   const data = CONTENT[kind]
+  useEffect(() => {
+    const host = trigger.current?.closest<HTMLElement>("p, h1, h2, h3, h4, h5, li")
+    if (!host) return
+    const raised: { element: HTMLElement; zIndex: string }[] = []
+    if (open) {
+      host.dataset.heroPreviewActive = "true"
+      // Raise the text block and each transformed ancestor. The full-bleed
+      // hero wrapper has its own transform stacking context, which otherwise
+      // traps even a high-z heading underneath the fixed blur veil.
+      let node: HTMLElement | null = host
+      while (node && node !== document.body) {
+        const style = window.getComputedStyle(node)
+        if (node === host || style.transform !== "none") {
+          raised.push({ element: node, zIndex: node.style.zIndex })
+          node.style.zIndex = "121"
+        }
+        node = node.parentElement
+      }
+    } else {
+      delete host.dataset.heroPreviewActive
+    }
+    return () => {
+      delete host.dataset.heroPreviewActive
+      for (const { element, zIndex } of raised) element.style.zIndex = zIndex
+    }
+  }, [open])
   const close = () => {
     setOpen(false)
     if (document.activeElement !== trigger.current) {
@@ -171,9 +212,36 @@ export function HeroWordPreview({
     cancelClose()
     timer.current = setTimeout(() => setOpen(false), 180)
   }
+  const followPointer = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const card = popup.current
+    const cardWidth = card?.offsetWidth ?? 300
+    const cardHeight = card?.offsetHeight ?? 240
+    const maxLeft = Math.max(12, window.innerWidth - cardWidth - 12)
+    const maxTop = Math.max(12, window.innerHeight - cardHeight - 12)
+    // Keep the pointer aligned with the preview's top center as it follows.
+    const left = Math.max(12, Math.min(maxLeft, event.clientX - cardWidth / 2))
+    const belowTop = event.clientY + 20
+    const top =
+      belowTop + cardHeight <= window.innerHeight - 12
+        ? belowTop
+        : Math.max(12, Math.min(maxTop, event.clientY - cardHeight - 18))
+    targetLeft.set(left)
+    targetTop.set(top)
+
+    const previous = lastPointer.current
+    if (previous) {
+      const dx = event.clientX - previous.x
+      const dy = event.clientY - previous.y
+      tiltTarget.set(Math.max(-8, Math.min(8, dx * 0.32 - dy * 0.08)))
+    }
+    lastPointer.current = { x: event.clientX, y: event.clientY }
+    if (tiltDecay.current) clearTimeout(tiltDecay.current)
+    tiltDecay.current = setTimeout(() => tiltTarget.set(0), 110)
+  }
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current)
+      if (tiltDecay.current) clearTimeout(tiltDecay.current)
     },
     []
   )
@@ -191,18 +259,24 @@ export function HeroWordPreview({
       }
       const card = popup.current.getBoundingClientRect()
       const width = Math.min(300, window.innerWidth - 32)
+      const left = Math.max(
+        16,
+        Math.min(
+          window.innerWidth - width - 16,
+          rect.left + rect.width / 2 - width / 2
+        )
+      )
+      const top =
+        rect.bottom + 16 + card.height < window.innerHeight - 16
+          ? rect.bottom + 16
+          : Math.max(16, rect.top - card.height - 16)
+      if (!pointerActive.current) {
+        targetLeft.set(left)
+        targetTop.set(top)
+      }
       setPosition({
-        left: Math.max(
-          16,
-          Math.min(
-            window.innerWidth - width - 16,
-            rect.left + rect.width / 2 - width / 2
-          )
-        ),
-        top:
-          rect.bottom + 16 + card.height < window.innerHeight - 16
-            ? rect.bottom + 16
-            : Math.max(16, rect.top - card.height - 16),
+        left,
+        top,
         width: Math.round(rect.width),
         height: Math.round(rect.height),
       })
@@ -243,10 +317,22 @@ export function HeroWordPreview({
         aria-controls={open ? id : undefined}
         aria-haspopup="dialog"
         onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") show()
+          if (event.pointerType === "mouse") {
+            pointerActive.current = true
+            show()
+            followPointer(event)
+          }
         }}
         onPointerLeave={(event) => {
-          if (event.pointerType === "mouse") hide()
+          if (event.pointerType === "mouse") {
+            pointerActive.current = false
+            hide()
+            lastPointer.current = null
+            tiltTarget.set(0)
+          }
+        }}
+        onPointerMove={(event) => {
+          if (event.pointerType === "mouse") followPointer(event)
         }}
         onFocus={() => {
           if (suppressFocus.current) {
@@ -279,6 +365,17 @@ export function HeroWordPreview({
       {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
+            {open && position && (
+              <motion.div
+                key="backdrop"
+                aria-hidden="true"
+                className={styles.backdrop}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduced ? 0 : 0.2 }}
+              />
+            )}
             {open && (
               <motion.div
                 key="preview"
@@ -288,9 +385,11 @@ export function HeroWordPreview({
                 aria-label={data.title}
                 className={styles.preview}
                 style={{
-                  left: position?.left ?? 16,
-                  top: position?.top ?? 16,
+                  left: tooltipLeft,
+                  top: tooltipTop,
                   visibility: position ? "visible" : "hidden",
+                  rotateZ: reduced ? 0 : rotateZ,
+                  transformPerspective: 900,
                 }}
                 initial={{
                   opacity: 0,

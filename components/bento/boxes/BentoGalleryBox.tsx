@@ -20,7 +20,8 @@ import {
 import type { Transition, Variants } from "motion/react"
 import { X } from "lucide-react"
 import { HomeBox } from "@/components/bento/HomeBox"
-import GlassSurface from "@/components/glass-surface"
+import { GlassLayer } from "@/components/liquid-glass"
+import { useThemeColorContext } from "@/components/theme-provider"
 
 /* -------------------------------------------------------------------------- */
 /*  Data                                                                      */
@@ -254,20 +255,24 @@ function FlyIcon({
  * counter-scaled (elliptical radii) so corners stay perfectly round the whole
  * way. Everything is transform + opacity.
  *
- * GlassSurface (SVG displacement + backdrop-filter) is the most expensive
- * thing here, so while the plate moves it is a plain `backdrop-blur` plate. The
- * real GlassSurface mounts only once the springs settle, fades in over the
- * plate, and unmounts the instant closing starts.
+ * The refractive glass is the most expensive thing here, so while the plate
+ * moves it is a plain `backdrop-blur` plate. The real liquid-glass layer
+ * mounts only once the springs settle, fades in over the plate, and unmounts
+ * the instant closing starts.
  */
 const CELL_RADIUS = 24
 const PANEL_RADIUS = 36
 
-function GlassLayer({
+function GlassPlate({
   getCellRect,
   reduced,
+  isOverridden,
+  surface,
 }: {
   getCellRect: () => DOMRect | null
   reduced: boolean
+  isOverridden: boolean
+  surface: string
 }) {
   const plateRef = useRef<HTMLDivElement>(null)
   const x = useMotionValue(0)
@@ -351,7 +356,6 @@ function GlassLayer({
         controls.push({ stop: () => clearTimeout(t) })
       }
     } else {
-      setSettled(false)
       const run = d
         ? [
             animate(x, d.dx, {
@@ -413,18 +417,21 @@ function GlassLayer({
       />
       {settled && isPresent && (
         <motion.div
+          data-glass-host=""
           className="absolute inset-0 overflow-hidden"
-          style={{ borderRadius: PANEL_RADIUS }}
+          style={{
+            borderRadius: PANEL_RADIUS,
+            background: isOverridden ? surface : "rgba(255,255,255,0.04)",
+          }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.25 }}
         >
-          <GlassSurface
-            width="100%"
-            height="100%"
-            borderRadius={PANEL_RADIUS}
-            backgroundOpacity={0.04}
-            className="h-full w-full"
+          <GlassLayer
+            material={isOverridden ? "tinted" : "clear"}
+            tint={isOverridden ? undefined : 0.04}
+            blur={isOverridden ? 0 : 8}
+            swell={false}
           />
         </motion.div>
       )}
@@ -441,11 +448,15 @@ function FolderOverlay({
   getSrcRect,
   getCellRect,
   reduced,
+  isOverridden,
+  surface,
 }: {
   onClose: () => void
   getSrcRect: GetRect
   getCellRect: () => DOMRect | null
   reduced: boolean
+  isOverridden: boolean
+  surface: string
 }) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -516,7 +527,12 @@ function FolderOverlay({
           {/* The dialog itself never transforms, so FlyIcon can measure real
               layout positions. Only the glass plate behind it scales. */}
           <div className="relative w-full">
-            <GlassLayer getCellRect={getCellRect} reduced={reduced} />
+            <GlassPlate
+              getCellRect={getCellRect}
+              reduced={reduced}
+              isOverridden={isOverridden}
+              surface={surface}
+            />
             <div className="relative grid grid-cols-4 gap-8 p-10 sm:gap-10 sm:p-12">
               {ALL.map((_, idx) => (
                 <FlyIcon
@@ -540,10 +556,11 @@ function FolderOverlay({
 
 export function BentoGalleryBox() {
   const reduced = !!useReducedMotion()
+  const { palette, isOverridden } = useThemeColorContext()
   const [open, setOpen] = useState(false)
   // Source icons stay hidden until the overlay's exit flight has landed.
   const [sourcesHidden, setSourcesHidden] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  const mounted = typeof document !== "undefined" 
   const srcRefs = useRef<(HTMLElement | null)[]>([])
   const folderBtnRef = useRef<HTMLButtonElement>(null)
   const cellRef = useRef<HTMLDivElement>(null)
@@ -551,8 +568,6 @@ export function BentoGalleryBox() {
     () => cellRef.current?.getBoundingClientRect() ?? null,
     []
   )
-
-  useEffect(() => setMounted(true), [])
 
   const getSrcRect = useCallback<GetRect>(
     (idx) => srcRefs.current[idx]?.getBoundingClientRect() ?? null,
@@ -630,8 +645,12 @@ export function BentoGalleryBox() {
             openFolder()
           }
         }}
+        data-glass-host=""
         className="h-full w-full flex-1 cursor-pointer overflow-hidden"
-        style={{ borderRadius: CELL_RADIUS }}
+        style={{
+          borderRadius: CELL_RADIUS,
+          background: isOverridden ? palette.surface : "rgba(255,255,255,0.055)",
+        }}
         initial={false}
         animate={{ opacity: open ? 0 : 1 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
@@ -639,92 +658,84 @@ export function BentoGalleryBox() {
           if (!open) openFolder()
         }}
       >
-        <GlassSurface
-          className="h-full w-full"
-          width="100%"
-          height="100%"
-          borderRadius={CELL_RADIUS}
-          backgroundOpacity={0.055}
-          saturation={1}
-          blur={8}
-          distortionScale={-70}
-          redOffset={0}
-          greenOffset={3}
-          blueOffset={6}
+        <GlassLayer
+          material={isOverridden ? "tinted" : "clear"}
+          tint={isOverridden ? undefined : 0.055}
+          blur={isOverridden ? 0 : 8}
+          swell={false}
+        />
+        <div
+          className="relative grid min-h-0 h-full w-full flex-1 grid-cols-3 gap-6 p-6"
+          aria-label="Products gallery"
         >
-          <div
-            className="grid min-h-0 w-full flex-1 grid-cols-3 gap-6 p-6"
-            aria-label="Products gallery"
-          >
-            {TILES.map((t, i) => (
-              <motion.div
-                key={i}
-                className="relative z-10 aspect-square cursor-pointer"
-                {...intro(i)}
-              >
-                <img
-                  ref={setSrcRef(i)}
-                  src={t.src}
-                  alt={t.alt}
-                  decoding="async"
-                  draggable={false}
-                  className="absolute inset-0 h-full w-full object-cover"
-                  style={{
-                    borderRadius: "27%",
-                    opacity: sourcesHidden ? 0 : 1,
-                  }}
-                />
-              </motion.div>
-            ))}
-
-            {/* Empty slots: static dotted squircles instead of pictures. */}
-            {Array.from({ length: PLACEHOLDER_COUNT }, (_, p) => (
-              <div
-                key={`placeholder-${p}`}
-                aria-hidden
-                className="relative z-10 aspect-square bg-white/10 opacity-5"
+          {TILES.map((t, i) => (
+            <motion.div
+              key={i}
+              className="relative z-10 aspect-square cursor-pointer"
+              {...intro(i)}
+            >
+              <img
+                ref={setSrcRef(i)}
+                src={t.src}
+                alt={t.alt}
+                decoding="async"
+                draggable={false}
+                className="absolute inset-0 h-full w-full object-cover"
                 style={{
                   borderRadius: "27%",
-                  border: "2px dashed var(--card-foreground)",
+                  opacity: sourcesHidden ? 0 : 1,
                 }}
               />
-            ))}
+            </motion.div>
+          ))}
 
-            {/* Folder: a "+N" count, only when extra items exist. */}
-            {HAS_EXTRAS && (
-              <motion.div
-                className="relative z-10 aspect-square"
-                {...intro(TILES.length + PLACEHOLDER_COUNT)}
+          {/* Empty slots: static dotted squircles instead of pictures. */}
+          {Array.from({ length: PLACEHOLDER_COUNT }, (_, p) => (
+            <div
+              key={`placeholder-${p}`}
+              aria-hidden
+              className="relative z-10 aspect-square bg-white/10 opacity-5"
+              style={{
+                borderRadius: "27%",
+                border: "2px dashed var(--card-foreground)",
+              }}
+            />
+          ))}
+
+          {/* Folder: a "+N" count, only when extra items exist. */}
+          {HAS_EXTRAS && (
+            <motion.div
+              className="relative z-10 aspect-square"
+              {...intro(TILES.length + PLACEHOLDER_COUNT)}
+            >
+              <motion.button
+                ref={folderBtnRef}
+                type="button"
+                aria-label={`Open folder — ${EXTRA_TILES.length} items`}
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                onClick={openFolder}
+                initial="rest"
+                animate="rest"
+                whileHover="hover"
+                whileTap="tap"
+                className="absolute inset-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+                style={{ borderRadius: "24%" }}
               >
-                <motion.button
-                  ref={folderBtnRef}
-                  type="button"
-                  aria-label={`Open folder — ${EXTRA_TILES.length} items`}
-                  aria-haspopup="dialog"
-                  aria-expanded={open}
-                  onClick={openFolder}
-                  initial="rest"
-                  animate="rest"
-                  whileHover="hover"
-                  whileTap="tap"
-                  className="absolute inset-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+                <motion.span
+                  aria-hidden
+                  variants={folderVariants}
+                  className="absolute inset-0 flex items-center justify-center border border-white/10 bg-white/10"
                   style={{ borderRadius: "24%" }}
                 >
-                  <motion.span
-                    aria-hidden
-                    variants={folderVariants}
-                    className="absolute inset-0 flex items-center justify-center border border-white/10 bg-white/10"
-                    style={{ borderRadius: "24%" }}
-                  >
-                    <span className="text-2xl font-bold tracking-tight text-white tabular-nums">
-                      +{EXTRA_TILES.length}
-                    </span>
-                  </motion.span>
-                </motion.button>
-              </motion.div>
-            )}
-          </div>
-        </GlassSurface>
+                  <span className="text-2xl font-bold tracking-tight text-white tabular-nums">
+                    +{EXTRA_TILES.length}
+                  </span>
+                </motion.span>
+              </motion.button>
+            </motion.div>
+          )}
+        </div>
       </motion.div>
 
       {mounted &&
@@ -737,6 +748,8 @@ export function BentoGalleryBox() {
                 getSrcRect={getSrcRect}
                 getCellRect={getCellRect}
                 reduced={reduced}
+                isOverridden={isOverridden}
+                surface={palette.surface}
               />
             )}
           </AnimatePresence>,

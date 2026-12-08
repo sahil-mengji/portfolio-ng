@@ -1,0 +1,13 @@
+.overlay {
+  pointer-events: none;
+}
+
+.interactiveLayer {
+  pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+  .interactiveLayer {
+    pointer-events: auto;
+  }
+}

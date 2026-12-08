@@ -4,6 +4,22 @@
 @import "../styles/scroll-fade-effect.css";
 @plugin "@tailwindcss/typography";
 
+@keyframes hero-draft-write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.hero-draft-reveal {
+  animation: hero-draft-write 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-draft-reveal {
+    animation: none;
+    clip-path: none;
+  }
+}
+
 @source not "../archive";
 
 @custom-variant dark (&:is(.dark *));
@@ -17,6 +33,10 @@ body {
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
   display: none;
+}
+
+html[data-footer-preview="true"] .group\/ruler {
+  display: none !important;
 }
 
 @theme inline {
@@ -237,7 +257,7 @@ body::-webkit-scrollbar {
 }
 .bento-resume {
   grid-column: span 3;
-  grid-row: span 5;
+  grid-row: span 4;
   min-height: 0;
   max-height: 100%;
 }
@@ -296,7 +316,7 @@ body::-webkit-scrollbar {
 }
 .bento-map {
   grid-column: span 4;
-  grid-row: span 2;
+  grid-row: span 3;
 }
 .bento-gallery {
   grid-column: span 3;
@@ -351,7 +371,7 @@ body::-webkit-scrollbar {
   }
   .bento-grid > .bento-resume {
     grid-column: span 3;
-    grid-row: span 7;
+    grid-row: span 5;
   }
   .bento-grid > .bento-colorpicker {
     grid-column: span 5;
@@ -359,7 +379,7 @@ body::-webkit-scrollbar {
   }
   .bento-grid > .bento-map {
     grid-column: span 5;
-    grid-row: span 3;
+    grid-row: span 4;
   }
   .bento-grid > .bento-gallery {
     grid-column: span 5;
@@ -409,13 +429,13 @@ body::-webkit-scrollbar {
     height: 152px;
   }
   .bento-grid > .bento-resume {
-    display: none;
+    height: 495px;
   }
   .bento-grid > .bento-colorpicker {
     height: 385px;
   }
   .bento-grid > .bento-map {
-    height: 280px;
+    height: 390px;
   }
   .bento-grid > .bento-gallery {
     height: 350px;
