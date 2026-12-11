@@ -2,6 +2,7 @@
 
 import {
   Children,
+  Fragment,
   cloneElement,
   forwardRef,
   isValidElement,
@@ -85,8 +86,10 @@ function transform(node: ReactNode): ReactNode {
   if (t === "br" || t === "wbr" || t === "hr") return node
 
   const kids = (node.props as { children?: ReactNode }).children
-  const isHost = typeof t === "string"
-  const isUnit = (isHost && UNIT_TAGS.has(t)) || kids == null
+  const isUnit =
+    (typeof t !== "string" && t !== Fragment) ||
+    (typeof t === "string" && UNIT_TAGS.has(t)) ||
+    kids == null
 
   if (isUnit) {
     return (
