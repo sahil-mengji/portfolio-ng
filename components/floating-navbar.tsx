@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import React, { useState, useEffect, useRef } from "react"
+import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
 import { defaultPalette } from "@/lib/color-utils"
 import { useSoundOn, setSoundOn, playTap } from "@/lib/sound"
@@ -13,11 +14,22 @@ import { useThemeColorContext } from "@/components/theme-provider"
 export type NavItem = { href: string; title: string; external?: boolean }
 
 // Minimal inline Separator to avoid missing @/components/ui/separator
-function Separator({ orientation = "vertical", className, style }: { orientation?: "vertical" | "horizontal"; className?: string; style?: React.CSSProperties }) {
+function Separator({
+  orientation = "vertical",
+  className,
+  style,
+}: {
+  orientation?: "vertical" | "horizontal"
+  className?: string
+  style?: React.CSSProperties
+}) {
   return (
     <div
       role="separator"
-      className={cn(orientation === "vertical" ? "w-px self-stretch" : "h-px w-full", className)}
+      className={cn(
+        orientation === "vertical" ? "w-px self-stretch" : "h-px w-full",
+        className
+      )}
       style={style}
     />
   )
@@ -38,18 +50,48 @@ function LogoMark() {
     >
       <rect width="3291" height="4020" fill={panel} />
       <rect x="3522" width="3291" height="4020" fill={panel} />
-      <path d="M2976.15 952.121H1044.12V1188.57H2976.15V2884.15H315V2155.03H2247.03L2247.03 1917.69H1044.12V1923.08H315V223H2976.15V952.121Z" fill={ink} />
+      <path
+        d="M2976.15 952.121H1044.12V1188.57H2976.15V2884.15H315V2155.03H2247.03L2247.03 1917.69H1044.12V1923.08H315V223H2976.15V952.121Z"
+        fill={ink}
+      />
       <rect x="3836" y="227.496" width="2661.15" height="729.12" fill={ink} />
-      <rect x="5530.69" y="223" width="2661.15" height="729.12" transform="rotate(90 5530.69 223)" fill={ink} />
-      <rect x="4565.12" y="223" width="2661.15" height="729.12" transform="rotate(90 4565.12 223)" fill={ink} />
-      <rect x="6497.15" y="223" width="2661.15" height="729.12" transform="rotate(90 6497.15 223)" fill={ink} />
+      <rect
+        x="5530.69"
+        y="223"
+        width="2661.15"
+        height="729.12"
+        transform="rotate(90 5530.69 223)"
+        fill={ink}
+      />
+      <rect
+        x="4565.12"
+        y="223"
+        width="2661.15"
+        height="729.12"
+        transform="rotate(90 4565.12 223)"
+        fill={ink}
+      />
+      <rect
+        x="6497.15"
+        y="223"
+        width="2661.15"
+        height="729.12"
+        transform="rotate(90 6497.15 223)"
+        fill={ink}
+      />
     </svg>
   )
 }
 
 // Live ink-hex readout — isolated subscriber so only this chip re-renders
 // on commits; the rest of the navbar follows CSS vars with zero re-renders.
-function NavInkLabel({ className, style }: { className?: string; style?: React.CSSProperties }) {
+function NavInkLabel({
+  className,
+  style,
+}: {
+  className?: string
+  style?: React.CSSProperties
+}) {
   const { palette } = useThemeColorContext()
   const gridInk = (palette as any).gridInk ?? palette.text
   return (
@@ -80,9 +122,35 @@ export function FloatingNavbar({
 }: FloatingNavbarProps) {
   const pathname = usePathname()
   const soundOn = useSoundOn()
-  // Hidden at the initial (top) position — reveals on scroll-up only.
-  const [visible, setVisible] = useState(false)
+  // Shown at the top of the page; hides on scroll-down and returns on scroll-up.
+  const [visible, setVisible] = useState(true)
   const lastY = useRef(0)
+  // Move the active pill the moment a link is pressed instead of waiting for
+  // the new route to commit (which can land after the page's intro animation).
+  const [pendingHref, setPendingHref] = useState<string | null>(null)
+  const [pendingFrom, setPendingFrom] = useState<string | null>(null)
+  const activeHref =
+    pendingHref && pendingFrom === pathname ? pendingHref : pathname
+
+  useEffect(() => {
+    if (!pendingHref) return
+    const id = window.setTimeout(() => setPendingHref(null), 4000)
+    return () => window.clearTimeout(id)
+  }, [pendingHref])
+
+  const markPending = (href: string) => (event: React.MouseEvent) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return
+    }
+    setPendingFrom(pathname)
+    setPendingHref(href)
+  }
 
   // All colors via CSS vars (fallbacks = default palette): the navbar never
   // re-renders on theme drags — it repaints instantly from preview DOM writes.
@@ -100,34 +168,60 @@ export function FloatingNavbar({
   const navBg = mix(surface, 92)
   const navBorder = mix(accent, 18)
   const navRing = mix(accent, 12)
-  const accentBg = mix("#225dd3", 12)
+  const ACTIVE_BLUE = "#3b74e0"
+  const accentBg = ACTIVE_BLUE
   const faintFg = mix(foreground, 12)
   const faintInk = mix(gridInk, 10)
   const faintInkBorder = mix(gridInk, 12)
 
   useEffect(() => {
     lastY.current = window.scrollY
+    // At the top the bar is always visible, even after the page was scrolled
+    // once. A small delta keeps trackpad jitter from toggling it.
     const onScroll = () => {
       const cur = window.scrollY
-      const dir = cur > lastY.current ? "down" : "up"
-      if (cur < 50) setVisible(false)
-      else if (dir === "down" && cur > 100) setVisible(false)
-      else if (dir === "up") setVisible(true)
-      lastY.current = cur
+      const delta = cur - lastY.current
+      if (cur <= 0) {
+        setVisible(true)
+        lastY.current = 0
+        return
+      }
+      // Commit lastY only when a threshold is crossed, so slow trackpad
+      // scrolls (small deltas) still accumulate and toggle the bar.
+      if (delta > 8 && cur > 80) {
+        setVisible(false)
+        lastY.current = cur
+      } else if (delta < -8 || cur < 50) {
+        setVisible(true)
+        lastY.current = cur
+      }
     }
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
+  // Route changes can land at the top without firing scroll; reveal the bar
+  // there. Deferred to a frame so the update happens in a callback.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      if (window.scrollY < 50) {
+        setVisible(true)
+        lastY.current = window.scrollY
+      }
+    })
+    return () => cancelAnimationFrame(id)
+  }, [pathname])
+
   return (
     <div
+      data-floating-nav=""
       className={cn(
-        "fixed bottom-7 left-1/2 z-[100] flex w-full max-w-[880px] -translate-x-1/2 justify-center px-4 pointer-events-none transition-all duration-300 ease-out",
+        "pointer-events-none fixed bottom-7 left-1/2 z-[10000] flex w-full max-w-[880px] -translate-x-1/2 justify-center px-4 transition-all duration-300 ease-out",
         visible ? "translate-y-0 opacity-100" : "translate-y-[120%] opacity-0"
       )}
     >
       <div
-        className="flex w-full items-center gap-3 rounded-full p-3 pl-3 shadow-2xl backdrop-blur-xl pointer-events-auto cursor-pointer transition-transform hover:scale-[1.015] hover:-translate-y-0.5"
+        className="pointer-events-auto flex w-full cursor-pointer items-center gap-3 rounded-full p-3 pl-3 shadow-2xl backdrop-blur-xl transition-transform hover:-translate-y-0.5 hover:scale-[1.015]"
         style={{
           background: navBg,
           border: `1px solid ${navBorder}`,
@@ -139,53 +233,83 @@ export function FloatingNavbar({
           <Link
             href="/"
             aria-label="Home"
-            className="transition-[scale] ease-out active:scale-[0.98] flex items-center"
+            onClick={markPending("/")}
+            className="flex items-center transition-[scale] ease-out active:scale-[0.98]"
           >
             <LogoMark />
           </Link>
         </div>
 
-            <Separator orientation="vertical" className="h-6 mx-1" style={{ background: faintFg }} />
+        <Separator
+          orientation="vertical"
+          className="mx-1 h-6"
+          style={{ background: faintFg }}
+        />
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1.5 flex-1">
+        <nav className="hidden flex-1 items-center gap-1.5 md:flex">
           {items.map((item) => {
             const active =
-              (pathname?.startsWith(item.href) && item.href !== "/") || pathname === item.href
+              (activeHref?.startsWith(item.href) && item.href !== "/") ||
+              activeHref === item.href
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={markPending(item.href)}
                 className={cn(
-                  "relative px-5 py-2 text-[15px] font-medium transition-colors rounded-full",
+                  "group relative rounded-full px-5 py-2 text-[15px] font-medium transition-colors",
                   active ? "" : "hover:opacity-80"
                 )}
                 style={{
-                  color: active ? "#225dd3" : muted,
+                  color: active ? "#ffffff" : muted,
                 }}
               >
                 {active && (
-                  <span
+                  <motion.span
+                    layoutId="nav-active-pill"
                     className="absolute inset-0 z-0 rounded-full"
                     style={{ background: accentBg }}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     aria-hidden
                   />
                 )}
                 {active && (
-                  <span
+                  <motion.span
+                    layoutId="nav-active-frame"
                     aria-hidden
-                    className="pointer-events-none absolute inset-[-3px] z-10 border border-[#225dd3]"
+                    className="pointer-events-none absolute inset-[-3px] z-10 border"
+                    style={{ borderColor: ACTIVE_BLUE }}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   >
-                    <i className="absolute -left-[3px] -top-[3px] size-[5px] border border-[#225dd3] bg-background" />
-                    <i className="absolute -right-[3px] -top-[3px] size-[5px] border border-[#225dd3] bg-background" />
-                    <i className="absolute -bottom-[3px] -left-[3px] size-[5px] border border-[#225dd3] bg-background" />
-                    <i className="absolute -bottom-[3px] -right-[3px] size-[5px] border border-[#225dd3] bg-background" />
-                    <small className="absolute -top-[15px] left-1/2 -translate-x-1/2 rounded-[2px] bg-[#225dd3] px-1.5 py-0.5 font-mono text-[8px] leading-none tracking-wide text-white">
+                    <i
+                      className="absolute -top-[3px] -left-[3px] size-[5px] border bg-background"
+                      style={{ borderColor: ACTIVE_BLUE }}
+                    />
+                    <i
+                      className="absolute -top-[3px] -right-[3px] size-[5px] border bg-background"
+                      style={{ borderColor: ACTIVE_BLUE }}
+                    />
+                    <i
+                      className="absolute -bottom-[3px] -left-[3px] size-[5px] border bg-background"
+                      style={{ borderColor: ACTIVE_BLUE }}
+                    />
+                    <i
+                      className="absolute -right-[3px] -bottom-[3px] size-[5px] border bg-background"
+                      style={{ borderColor: ACTIVE_BLUE }}
+                    />
+                    <small
+                      className="absolute -top-[15px] left-1/2 -translate-x-1/2 rounded-[2px] px-1.5 py-0.5 font-mono text-[8px] leading-none tracking-wide text-white opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      style={{ backgroundColor: ACTIVE_BLUE }}
+                    >
                       ACTIVE
                     </small>
-                  </span>
+                  </motion.span>
                 )}
-                <span className="relative z-20" style={active ? { color: "#225dd3" } : undefined}>
+                <span
+                  className="relative z-20"
+                  style={active ? { color: "#ffffff" } : undefined}
+                >
                   {item.title}
                 </span>
               </Link>
@@ -196,13 +320,21 @@ export function FloatingNavbar({
         <div className="flex-1 md:hidden" />
 
         {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-2 pr-1">
+        <div className="flex items-center gap-1 pr-1 sm:gap-2">
           {/* placeholder for command menu / github / theme – keep themified minimal */}
           <NavInkLabel
-            className="hidden sm:inline-flex items-center rounded-full px-3 py-1 text-xs font-medium"
-            style={{ background: faintInk, color: muted, border: `1px solid ${faintInkBorder}` }}
+            className="hidden items-center rounded-full px-3 py-1 text-xs font-medium lg:inline-flex"
+            style={{
+              background: faintInk,
+              color: muted,
+              border: `1px solid ${faintInkBorder}`,
+            }}
           />
-          <Separator orientation="vertical" className="h-4 hidden sm:block" style={{ background: faintFg }} />
+          <Separator
+            orientation="vertical"
+            className="hidden h-4 lg:block"
+            style={{ background: faintFg }}
+          />
           {/* Universal sound toggle */}
           <button
             onClick={() => {
@@ -218,9 +350,13 @@ export function FloatingNavbar({
             {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
           {/* Mobile nav fallback */}
-          <div className="flex md:hidden items-center gap-1">
-        <Separator orientation="vertical" className="h-6 mx-1" style={{ background: faintFg }} />
-            <span className="text-xs px-2" style={{ color: muted }}>
+          <div className="flex items-center gap-1 md:hidden">
+            <Separator
+              orientation="vertical"
+              className="mx-1 h-6"
+              style={{ background: faintFg }}
+            />
+            <span className="px-2 text-xs" style={{ color: muted }}>
               Menu
             </span>
           </div>

@@ -3,27 +3,36 @@
   display: inline;
   padding: 0;
   border: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-radius: 0;
+  background: none;
   font: inherit;
   font-weight: 600;
   color: inherit;
   text-align: inherit;
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--foreground) 28%, transparent);
-  text-underline-offset: 0.19em;
-  text-decoration-thickness: 1px;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.word[data-open="true"] {
-  z-index: 121;
+.wordHighlight {
+  display: inline-block;
+  padding: 0.1em 0.35em;
+  border-radius: 0.4em;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
-/* Raise the nearest text block so the active label's selection bounds can
-   cross the full-screen backdrop even when the source sits in an h1/p. */
+:global(html) .name .wordHighlight {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.word[data-open="true"] {
+  opacity: 0;
+  z-index: 119;
+}
+
 :global([data-hero-preview-active="true"]) {
   position: relative !important;
-  z-index: 121 !important;
+  z-index: 119 !important;
 }
 .name {
   display: inline-block;
@@ -39,15 +48,15 @@
   pointer-events: none;
   transition: opacity 0.16s ease;
 }
-.word[data-open="true"] .selection,
-.word:focus-visible .selection {
+.word:focus-visible:not([data-open="true"]) .selection,
+.portalWord .selection {
   opacity: 1;
 }
 .selection > i {
   position: absolute;
   width: 5px;
   height: 5px;
-  background: var(--background);
+  background: var(--background, #ffffff);
   border: 1px solid #225dd3;
 }
 .selection > i:nth-child(1) {
@@ -84,26 +93,51 @@
 .word:focus-visible {
   outline: none;
 }
+
+/* Top-level portal layer: isolates stacking order cleanly above all page sections */
+.portalLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+}
 .backdrop {
   position: fixed;
-  z-index: 119;
   inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 118;
   pointer-events: none;
-  background: color-mix(in srgb, var(--background) 10%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--background, #ffffff) 14%,
+    rgba(0, 0, 0, 0.08)
+  );
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
+.portalWord {
+  position: fixed;
+  z-index: 119;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  pointer-events: none;
+  margin: 0;
+}
 .preview {
   position: fixed;
-  z-index: 120;
+  z-index: 121;
+  pointer-events: auto;
   width: min(300px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
   overflow: auto;
-  border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--foreground, #111111) 16%, transparent);
   border-radius: 15px;
-  background: var(--background);
+  background: var(--background, #ffffff);
   background-image: var(--paper-grain);
-  color: var(--foreground);
+  color: var(--foreground, #111111);
   box-shadow:
     0 4px 10px #0001,
     0 18px 50px #0003;

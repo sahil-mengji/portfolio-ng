@@ -412,7 +412,7 @@ function GlassPlate({
       style={{ x, y, scaleX: sx, scaleY: sy, opacity, borderRadius }}
     >
       <motion.div
-        className="absolute inset-0 border border-border/40 bg-card/85 shadow-2xl"
+        className="absolute inset-0 border border-border/40 bg-card/55 shadow-2xl"
         style={{ borderRadius: "inherit" }}
       />
       {settled && isPresent && (
@@ -421,18 +421,15 @@ function GlassPlate({
           className="absolute inset-0 overflow-hidden"
           style={{
             borderRadius: PANEL_RADIUS,
-            background: isOverridden ? surface : "rgba(255,255,255,0.04)",
+            background: isOverridden
+              ? `color-mix(in srgb, ${surface} 22%, transparent)`
+              : "rgba(255,255,255,0.035)",
           }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.25 }}
         >
-          <GlassLayer
-            material={isOverridden ? "tinted" : "clear"}
-            tint={isOverridden ? undefined : 0.04}
-            blur={isOverridden ? 0 : 8}
-            swell={false}
-          />
+          <GlassLayer material="clear" tint={0.03} blur={8} swell={false} />
         </motion.div>
       )}
     </motion.div>
@@ -560,7 +557,7 @@ export function BentoGalleryBox() {
   const [open, setOpen] = useState(false)
   // Source icons stay hidden until the overlay's exit flight has landed.
   const [sourcesHidden, setSourcesHidden] = useState(false)
-  const mounted = typeof document !== "undefined" 
+  const mounted = typeof document !== "undefined"
   const srcRefs = useRef<(HTMLElement | null)[]>([])
   const folderBtnRef = useRef<HTMLButtonElement>(null)
   const cellRef = useRef<HTMLDivElement>(null)
@@ -649,7 +646,9 @@ export function BentoGalleryBox() {
         className="h-full w-full flex-1 cursor-pointer overflow-hidden"
         style={{
           borderRadius: CELL_RADIUS,
-          background: isOverridden ? palette.surface : "rgba(255,255,255,0.055)",
+          background: isOverridden
+            ? `color-mix(in srgb, ${palette.surface} 22%, transparent)`
+            : "rgba(255,255,255,0.04)",
         }}
         initial={false}
         animate={{ opacity: open ? 0 : 1 }}
@@ -658,14 +657,9 @@ export function BentoGalleryBox() {
           if (!open) openFolder()
         }}
       >
-        <GlassLayer
-          material={isOverridden ? "tinted" : "clear"}
-          tint={isOverridden ? undefined : 0.055}
-          blur={isOverridden ? 0 : 8}
-          swell={false}
-        />
+        <GlassLayer material="clear" tint={0.035} blur={8} swell={false} />
         <div
-          className="relative grid min-h-0 h-full w-full flex-1 grid-cols-3 gap-6 p-6"
+          className="relative grid h-full min-h-0 w-full flex-1 grid-cols-3 gap-6 p-6"
           aria-label="Products gallery"
         >
           {TILES.map((t, i) => (

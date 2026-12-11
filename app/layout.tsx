@@ -7,6 +7,7 @@ import { MotionProvider } from "@/components/runtime/motion-provider"
 import { TooltipProvider as BaseTooltipProvider } from "@/components/base/ui/tooltip"
 import { TooltipProvider as RadixTooltipProvider } from "@/components/ui/tooltip"
 import { Toaster } from "@/components/ui/sonner"
+import { PersistentNavbar } from "@/components/persistent-navbar"
 import { fontVariables } from "@/lib/fonts"
 import { Agentation } from "agentation"
 import { cn } from "@/lib/utils"
@@ -38,7 +39,10 @@ export default function RootLayout({
             <MotionProvider>
               <NuqsAdapter>
                 <BaseTooltipProvider>
-                  <RadixTooltipProvider>{children}</RadixTooltipProvider>
+                  <RadixTooltipProvider>
+                    {children}
+                    <PersistentNavbar />
+                  </RadixTooltipProvider>
                 </BaseTooltipProvider>
               </NuqsAdapter>
             </MotionProvider>

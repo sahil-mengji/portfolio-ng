@@ -447,47 +447,76 @@ const cardLayout = (
   return { width, height, radius, slot, ringY, hangY: ringY + RING_RADIUS }
 }
 
-const solveOverlayTransform = (
-  width: number,
-  height: number,
-  corners: Array<{ x: number; y: number }>
+const overlayMatrix = new THREE.Matrix4()
+const overlayViewProj = new THREE.Matrix4()
+const overlayLocalToWorld = new THREE.Matrix4()
+const overlayScale = new THREE.Vector3()
+const overlayOffset = new THREE.Vector3()
+const overlayQuat = new THREE.Quaternion()
+
+const computeOverlayMatrix3d = (
+  cardWorld: THREE.Matrix4,
+  camera: THREE.PerspectiveCamera,
+  cardWidth: number,
+  cardHeight: number,
+  faceZ: number,
+  domWidth: number,
+  domHeight: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  offsetX: number,
+  offsetY: number
 ) => {
-  const equations: number[][] = []
-  const source = [
-    [0, 0],
-    [width, 0],
-    [width, height],
-    [0, height],
-  ]
-  source.forEach(([x, y], index) => {
-    const { x: u, y: v } = corners[index]
-    equations.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u])
-    equations.push([0, 0, 0, x, y, 1, -v * x, -v * y, v])
-  })
+  // 1. Scale from DOM pixels (top-left origin, +Y down)
+  //    to card local world units (center origin, +Y up, +Z out)
+  const sx = cardWidth / domWidth
+  const sy = cardHeight / domHeight
+  const sz = sx // uniform Z scale so 1px in translateZ == 1px in X/Y on the card
 
-  for (let column = 0; column < 8; column++) {
-    let pivot = column
-    for (let row = column + 1; row < 8; row++) {
-      if (Math.abs(equations[row][column]) > Math.abs(equations[pivot][column]))
-        pivot = row
-    }
-    ;[equations[column], equations[pivot]] = [
-      equations[pivot],
-      equations[column],
-    ]
-    const divisor = equations[column][column]
-    if (Math.abs(divisor) < 1e-9) return null
-    for (let cell = column; cell < 9; cell++) equations[column][cell] /= divisor
-    for (let row = 0; row < 8; row++) {
-      if (row === column) continue
-      const factor = equations[row][column]
-      for (let cell = column; cell < 9; cell++)
-        equations[row][cell] -= factor * equations[column][cell]
-    }
-  }
+  overlayOffset.set(-cardWidth / 2, cardHeight / 2, faceZ)
+  overlayScale.set(sx, -sy, sz)
+  overlayQuat.identity()
+  overlayLocalToWorld.compose(overlayOffset, overlayQuat, overlayScale)
 
-  const [a, b, c, d, e, f, g, h] = equations.map((row) => row[8])
-  return `matrix3d(${a},${d},0,${g},${b},${e},0,${h},0,0,1,0,${c},${f},0,1)`
+  // 2. Full chain: DOM local -> World -> Camera View -> Clip Space (-1..1)
+  overlayViewProj.multiplyMatrices(
+    camera.projectionMatrix,
+    camera.matrixWorldInverse
+  )
+  overlayMatrix
+    .copy(overlayViewProj)
+    .multiply(cardWorld)
+    .multiply(overlayLocalToWorld)
+
+  // 3. Map Clip Space (x_c, y_c, z_c, w_c) to screen pixels
+  const e = overlayMatrix.elements
+  const halfW = viewportWidth * 0.5
+  const halfH = viewportHeight * 0.5
+  const cx = offsetX + halfW
+  const cy = offsetY + halfH
+
+  // Row 0 (X_px), Row 1 (Y_px), Row 2 (Z depth for browser hit-testing/sorting), Row 3 (W)
+  const m11 = halfW * e[0] + cx * e[3]
+  const m12 = halfW * e[4] + cx * e[7]
+  const m13 = halfW * e[8] + cx * e[11]
+  const m14 = halfW * e[12] + cx * e[15]
+
+  const m21 = -halfH * e[1] + cy * e[3]
+  const m22 = -halfH * e[5] + cy * e[7]
+  const m23 = -halfH * e[9] + cy * e[11]
+  const m24 = -halfH * e[13] + cy * e[15]
+
+  const m31 = e[2]
+  const m32 = e[6]
+  const m33 = e[10]
+  const m34 = e[14]
+
+  const m41 = e[3]
+  const m42 = e[7]
+  const m43 = e[11]
+  const m44 = e[15]
+
+  return `matrix3d(${m11},${m21},${m31},${m41},${m12},${m22},${m32},${m42},${m13},${m23},${m33},${m43},${m14},${m24},${m34},${m44})`
 }
 
 const buildCardGeometry = (layout: CardLayout) => {
@@ -1155,6 +1184,7 @@ const Lanyard = ({
     renderer.toneMappingExposure = 1
     const canvas = renderer.domElement
     canvas.className = "block w-full h-full"
+    canvas.style.pointerEvents = "none"
     canvas.setAttribute("aria-hidden", "true")
     container.appendChild(canvas)
 
@@ -1243,8 +1273,6 @@ const Lanyard = ({
     ring.rotation.y = Math.PI / 2 - 0.7
     cardGroup.add(bodyMesh, frontMesh, backMesh, ring)
     scene.add(cardGroup)
-    const overlayCorners = Array.from({ length: 4 }, () => new THREE.Vector3())
-    const projectedCorners = Array.from({ length: 4 }, () => ({ x: 0, y: 0 }))
     const overlayNormal = new THREE.Vector3()
     const overlayToCamera = new THREE.Vector3()
 
@@ -1283,6 +1311,7 @@ const Lanyard = ({
     let alive = true
     let placed = false
     let hovering = false
+    let hoverPoint: Point | null = null
     let press: Press | null = null
     let imageToken = 0
     const reducedMotion =
@@ -1561,39 +1590,26 @@ const Lanyard = ({
         overlayNormal.set(0, 0, 1).applyQuaternion(cardGroup.quaternion)
         overlayToCamera.subVectors(camera.position, cardGroup.position)
         if (overlayNormal.dot(overlayToCamera) > 0) {
+          camera.updateMatrixWorld()
           const canvasRect = canvas.getBoundingClientRect()
           const parentRect = container.getBoundingClientRect()
           const scale = 1.025
-          const halfWidth = (layout.width * scale) / 2
-          const halfHeight = (layout.height * scale) / 2
           const faceZ = THICKNESS / 2 + BEVEL + 0.0008
-          overlayCorners[0].set(-halfWidth, halfHeight, faceZ)
-          overlayCorners[1].set(halfWidth, halfHeight, faceZ)
-          overlayCorners[2].set(halfWidth, -halfHeight, faceZ)
-          overlayCorners[3].set(-halfWidth, -halfHeight, faceZ)
-          for (let index = 0; index < overlayCorners.length; index++) {
-            const corner = overlayCorners[index]
-            const point = corner
-              .applyMatrix4(cardGroup.matrixWorld)
-              .project(camera)
-            projectedCorners[index].x =
-              canvasRect.left -
-              parentRect.left +
-              ((point.x + 1) / 2) * canvasRect.width
-            projectedCorners[index].y =
-              canvasRect.top -
-              parentRect.top +
-              ((1 - point.y) / 2) * canvasRect.height
-          }
-          const transform = solveOverlayTransform(
+          const transform = computeOverlayMatrix3d(
+            cardGroup.matrixWorld,
+            camera,
+            layout.width * scale,
+            layout.height * scale,
+            faceZ,
             LANYARD_OVERLAY_WIDTH,
             LANYARD_OVERLAY_HEIGHT,
-            projectedCorners
+            canvasRect.width,
+            canvasRect.height,
+            canvasRect.left - parentRect.left,
+            canvasRect.top - parentRect.top
           )
-          if (transform) {
-            overlay.style.visibility = "visible"
-            overlay.style.transform = transform
-          }
+          overlay.style.visibility = "visible"
+          overlay.style.transform = transform
         } else {
           overlay.style.visibility = "hidden"
         }
@@ -1650,6 +1666,7 @@ const Lanyard = ({
         placeHanging(sim, layout, false)
       }
       render()
+      updateHover()
       const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0
       if (visible && !resting) raf = requestAnimationFrame(tick)
     }
@@ -1682,8 +1699,57 @@ const Lanyard = ({
       return hits[0] || null
     }
 
+    const previousCursor = document.body.style.cursor
     const setCursor = (value: string) => {
       if (canvas.style.cursor !== value) canvas.style.cursor = value
+      const next = value || previousCursor
+      if (document.body.style.cursor !== next) document.body.style.cursor = next
+    }
+
+    const setCanvasHit = (active: boolean) => {
+      const next = active ? "auto" : "none"
+      if (canvas.style.pointerEvents !== next) canvas.style.pointerEvents = next
+    }
+
+    const updateHover = () => {
+      if (!hoverPoint || sim.grab || !settingsRef.current!.interactive) return
+      toPointer(hoverPoint)
+      const hit = !!pickCard()
+      if (hit === hovering) return
+      hovering = hit
+      setCanvasHit(hit)
+      setCursor(hit ? "grab" : "")
+    }
+
+    const isFaceControl = (event: Event) => {
+      const overlay = faceOverlayRef?.current
+      return !!(
+        overlay &&
+        event.target instanceof Node &&
+        overlay.contains(event.target)
+      )
+    }
+
+    let suppressClick = false
+    let suppressTimer = 0
+    const suppressNextClick = () => {
+      suppressClick = true
+      window.clearTimeout(suppressTimer)
+      suppressTimer = window.setTimeout(() => {
+        suppressClick = false
+      }, 600)
+    }
+    const onClick = (event: MouseEvent) => {
+      if (!suppressClick) return
+      if (isFaceControl(event)) {
+        suppressClick = false
+        window.clearTimeout(suppressTimer)
+        return
+      }
+      suppressClick = false
+      window.clearTimeout(suppressTimer)
+      event.preventDefault()
+      event.stopPropagation()
     }
 
     const flip = (point: THREE.Vector3) => {
@@ -1702,10 +1768,24 @@ const Lanyard = ({
     }
 
     const onPointerDown = (event: PointerEvent) => {
-      if (!settingsRef.current!.interactive || event.button > 0) return
+      if (
+        !settingsRef.current!.interactive ||
+        event.button > 0 ||
+        isFaceControl(event)
+      )
+        return
       toPointer(event)
       const hit = pickCard()
-      if (!hit) return
+      if (!hit) {
+        hovering = false
+        setCanvasHit(false)
+        setCursor("")
+        return
+      }
+      setCanvasHit(true)
+      event.preventDefault()
+      event.stopPropagation()
+      suppressNextClick()
       sim.grab = {
         local: hit.point
           .clone()
@@ -1722,14 +1802,17 @@ const Lanyard = ({
         time: performance.now(),
         point: hit.point.clone(),
       }
-      canvas.setPointerCapture?.(event.pointerId)
       setCursor("grabbing")
-      event.preventDefault()
       start()
     }
 
     const onPointerMove = (event: PointerEvent) => {
       if (!settingsRef.current!.interactive) return
+      if (event.pointerType === "touch") {
+        if (!sim.grab) hoverPoint = null
+      } else {
+        hoverPoint = { clientX: event.clientX, clientY: event.clientY }
+      }
       toPointer(event)
       if (sim.grab) {
         if (
@@ -1743,11 +1826,14 @@ const Lanyard = ({
       }
       if (event.pointerType === "touch") return
       hovering = !!pickCard()
+      setCanvasHit(hovering)
       setCursor(hovering ? "grab" : "")
     }
 
     const onPointerUp = (event: PointerEvent) => {
       if (!sim.grab) return
+      event.preventDefault()
+      event.stopPropagation()
       sim.grab = null
       if (
         press &&
@@ -1756,24 +1842,50 @@ const Lanyard = ({
       )
         flip(press.point)
       press = null
-      canvas.releasePointerCapture?.(event.pointerId)
-      setCursor(hovering && event.pointerType !== "touch" ? "grab" : "")
+      hoverPoint =
+        event.pointerType === "touch"
+          ? null
+          : { clientX: event.clientX, clientY: event.clientY }
+      toPointer(event)
+      hovering = event.pointerType !== "touch" && !!pickCard()
+      setCanvasHit(hovering)
+      setCursor(hovering ? "grab" : "")
       start()
     }
 
     const onTouchStart = (event: TouchEvent) => {
-      if (!settingsRef.current!.interactive || event.touches.length !== 1)
+      if (
+        !settingsRef.current!.interactive ||
+        event.touches.length !== 1 ||
+        isFaceControl(event)
+      )
         return
+      hoverPoint = null
       toPointer(event.touches[0])
       if (pickCard()) event.preventDefault()
     }
 
-    canvas.addEventListener("pointerdown", onPointerDown)
-    canvas.addEventListener("pointermove", onPointerMove)
-    canvas.addEventListener("pointerup", onPointerUp)
-    canvas.addEventListener("pointercancel", onPointerUp)
-    canvas.addEventListener("lostpointercapture", onPointerUp)
-    canvas.addEventListener("touchstart", onTouchStart, { passive: false })
+    const onWindowBlur = () => {
+      hovering = false
+      hoverPoint = null
+      setCanvasHit(false)
+      setCursor("")
+      if (!sim.grab) return
+      sim.grab = null
+      press = null
+      start()
+    }
+
+    window.addEventListener("pointerdown", onPointerDown, true)
+    window.addEventListener("pointermove", onPointerMove)
+    window.addEventListener("pointerup", onPointerUp, true)
+    window.addEventListener("pointercancel", onPointerUp, true)
+    window.addEventListener("touchstart", onTouchStart, {
+      capture: true,
+      passive: false,
+    })
+    window.addEventListener("click", onClick, true)
+    window.addEventListener("blur", onWindowBlur)
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth)
@@ -1806,12 +1918,15 @@ const Lanyard = ({
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
       document.removeEventListener("visibilitychange", onVisibility)
-      canvas.removeEventListener("pointerdown", onPointerDown)
-      canvas.removeEventListener("pointermove", onPointerMove)
-      canvas.removeEventListener("pointerup", onPointerUp)
-      canvas.removeEventListener("pointercancel", onPointerUp)
-      canvas.removeEventListener("lostpointercapture", onPointerUp)
-      canvas.removeEventListener("touchstart", onTouchStart)
+      window.removeEventListener("pointerdown", onPointerDown, true)
+      window.removeEventListener("pointermove", onPointerMove)
+      window.removeEventListener("pointerup", onPointerUp, true)
+      window.removeEventListener("pointercancel", onPointerUp, true)
+      window.removeEventListener("touchstart", onTouchStart, true)
+      window.removeEventListener("click", onClick, true)
+      window.removeEventListener("blur", onWindowBlur)
+      window.clearTimeout(suppressTimer)
+      document.body.style.cursor = previousCursor
       ;[bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(
         (mesh) => mesh.geometry?.dispose()
       )
@@ -1834,7 +1949,7 @@ const Lanyard = ({
   return (
     <div
       ref={containerRef}
-      className={`relative h-full w-full overflow-hidden ${className}`.trim()}
+      className={`pointer-events-none relative h-full w-full overflow-hidden ${className}`.trim()}
       style={style}
     />
   )

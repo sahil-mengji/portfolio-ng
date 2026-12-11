@@ -21,27 +21,20 @@ import type {
 } from "@/lib/dummy-data"
 import { WorkCompany } from "@/components/work-timeline"
 
-// Signature color per tab + readable ink on it. The active spine wears
-// its full color; the panel wears the same hue as a surface tint (full
-// strength would kill theme-text legibility — Text pins var(--text)).
 const TAB_COLORS = {
   work: "#A0355C",
   education: "#E4FF9A",
   achievements: "#94B7E3",
   skills: "#DE7A2E",
 } as const
-const TAB_INK: Record<keyof typeof TAB_COLORS, string> = {
-  work: "#FFFFFF",
-  education: "#1A1A1A",
-  achievements: "#14202E",
-  skills: "#1A1A1A",
+
+const FOLDER_SPRING = {
+  type: "spring" as const,
+  stiffness: 300,
+  damping: 30,
+  mass: 0.85,
 }
-const WEDGE = "polygon(0 13%, 100% 0, 100% 100%, 0 87%)"
-// Exact sheet color = the selected tab's color. Text pins var(--text) /
-// related tokens explicitly, so the panel retargets them to the tab's
-// readable ink — full-strength bg, still legible in every site theme.
-// --accent/--surface are retargeted too so timeline rails, dots and tags
-// stay visible on the saturated sheet instead of clashing with it.
+
 const panelVars = (
   tab: keyof typeof TAB_COLORS,
   surface = TAB_COLORS[tab] as string
@@ -62,10 +55,6 @@ const panelVars = (
   } as React.CSSProperties
 }
 
-// VerticalBannerTabs — right-anchored tabbed index after the bento grid.
-// The section starts at the viewport's right edge and takes width
-// leftward up to 72rem. Spine rail (trapezoid tabs) fuses into a
-// borderless panel holding one live tab at a time.
 const TABS = [
   { id: "work", label: "Work" },
   { id: "education", label: "Education" },
@@ -86,9 +75,6 @@ const TAB_META = {
   },
 } as const
 
-// Brand icons for skills that have an exact Simple Icons match —
-// everything else gets a two-letter monogram tile. Icon Dahlia: colored
-// brand glyphs straight from the CDN, no bundle cost.
 const SKILL_ICONS: Record<string, string> = {
   JavaScript: "javascript",
   TypeScript: "typescript",
@@ -145,7 +131,7 @@ function SkillMonogram({ skill }: { skill: string }) {
     </span>
   )
 }
-// Entry counts per tab, shown small beside the panel title.
+
 const TAB_COUNT: Record<TabId, number> = {
   work: workExperience.length,
   education: education.length,
@@ -154,11 +140,8 @@ const TAB_COUNT: Record<TabId, number> = {
 }
 
 type TabId = (typeof TABS)[number]["id"]
-
-// Hovered entry in the right pane (null = default resume view).
 type Preview = { tab: TabId; index: number } | null
 
-// Local pool for the scattered photo boards.
 const BOARD_POOL = [
   "/thanos/thanos_idle.png",
   "/thanos/thanos_snap.png",
@@ -169,9 +152,6 @@ const BOARD_POOL = [
   "/profile.jpg",
 ]
 
-// Abstract brick board: photos never overlap — uniform gaps, varied
-// x/y placement via column offsets, natural ratios, slight tilts.
-// The layout variant is seeded per entry so boards don't look identical.
 const BRICK_LAYOUTS = [
   [
     "col-span-4 col-start-1",
@@ -219,7 +199,6 @@ function PhotoBoard({
 }
 
 function WorkPreview({ w, index }: { w: WorkExp; index: number }) {
-  // Entry photos first (e.g. gep1/gep2 for GEP), pool fallback otherwise.
   const fallback = [
     BOARD_POOL[index % BOARD_POOL.length],
     BOARD_POOL[(index + 3) % BOARD_POOL.length],
@@ -254,7 +233,6 @@ function AchievementPreview({
   a: AchievementEntry
   index: number
 }) {
-  // Entry photos first, pool fallback otherwise (mirrors WorkPreview).
   const fallback = [
     BOARD_POOL[index % BOARD_POOL.length],
     BOARD_POOL[(index + 3) % BOARD_POOL.length],
@@ -289,8 +267,6 @@ function SkillsPreview({ index }: { index: number }) {
   )
 }
 
-// Compact pointer-following preview for proof-of-work entries. It is
-// portaled so it stays independent of the panel's layout and stacking.
 function PreviewPane({
   preview,
   position,
@@ -328,15 +304,26 @@ function PreviewPane({
           <span className="shrink-0 font-mono text-[8px] tracking-[0.14em] opacity-55">
             {TAB_META[preview.tab].title.toUpperCase()} / {preview.index + 1}
           </span>
-          <span className="truncate text-right text-xs font-medium">{title}</span>
+          <span className="truncate text-right text-xs font-medium">
+            {title}
+          </span>
         </header>
         <div className="flex h-[170px] items-center justify-center overflow-hidden p-3">
           {preview.tab === "work" ? (
-            <WorkPreview w={workExperience[preview.index]} index={preview.index} />
+            <WorkPreview
+              w={workExperience[preview.index]}
+              index={preview.index}
+            />
           ) : preview.tab === "education" ? (
-            <EducationPreview e={education[preview.index]} index={preview.index} />
+            <EducationPreview
+              e={education[preview.index]}
+              index={preview.index}
+            />
           ) : preview.tab === "achievements" ? (
-            <AchievementPreview a={achievements[preview.index]} index={preview.index} />
+            <AchievementPreview
+              a={achievements[preview.index]}
+              index={preview.index}
+            />
           ) : (
             <SkillsPreview index={preview.index} />
           )}
@@ -347,8 +334,6 @@ function PreviewPane({
   )
 }
 
-// Institute logo in the same bordered squircle frame WorkCompany uses.
-// Falls back to a monogram tile when no logo URL is set or it fails.
 function EducationLogo({ logo, school }: { logo?: string; school: string }) {
   const [failed, setFailed] = useState(false)
   const initials = school
@@ -403,15 +388,20 @@ function EducationLogo({ logo, school }: { logo?: string; school: string }) {
 function Panel({
   children,
   label,
+  id,
+  labelledBy,
 }: {
   children: React.ReactNode
   label: string
+  id: string
+  labelledBy: string
 }) {
   return (
     <div
+      id={id}
       role="tabpanel"
       aria-label={label}
-      // key remounts per tab (parent passes key) → enter animation replays.
+      aria-labelledby={labelledBy}
       className="vbt-panel space-y-4"
     >
       {children}
@@ -425,6 +415,7 @@ export function VerticalBannerTabs() {
   const tabColor = (id: TabId) =>
     isOverridden ? palette.surface : TAB_COLORS[id]
   const [tab, setTab] = useState<TabId>("work")
+  const [hoveredTab, setHoveredTab] = useState<TabId | null>(null)
   const [stuck, setStuck] = useState(false)
   const [preview, setPreview] = useState<Preview>(null)
   const [previewPosition, setPreviewPosition] = useState({ left: 16, top: 16 })
@@ -437,10 +428,6 @@ export function VerticalBannerTabs() {
   const sentinelRef = useRef<HTMLDivElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
 
-  // Tab switch always restarts at the section top: jumping from a
-  // long tab deep-scrolled into a short one would otherwise land
-  // mid-page past the new content. Instant jump (no tween) so the
-  // new tab is simply there.
   const go = (id: TabId) => {
     setTab(id)
     setPreview(null)
@@ -458,7 +445,10 @@ export function VerticalBannerTabs() {
       12,
       Math.min(window.innerWidth - width - 12, event.clientX + 18)
     )
-    const top = Math.max(12, Math.min(window.innerHeight - 250, event.clientY + 18))
+    const top = Math.max(
+      12,
+      Math.min(window.innerHeight - 250, event.clientY + 18)
+    )
     const previous = previewPointerRef.current
     previewPointerRef.current = { x: event.clientX, y: event.clientY }
     const dx = previous ? event.clientX - previous.x : 0
@@ -472,8 +462,12 @@ export function VerticalBannerTabs() {
     if (tooltip) {
       if (previewFrameRef.current === null) {
         previewCurrentRef.current = {
-          left: Number.parseFloat(tooltip.style.left) || previewCurrentRef.current.left,
-          top: Number.parseFloat(tooltip.style.top) || previewCurrentRef.current.top,
+          left:
+            Number.parseFloat(tooltip.style.left) ||
+            previewCurrentRef.current.left,
+          top:
+            Number.parseFloat(tooltip.style.top) ||
+            previewCurrentRef.current.top,
           rotate: Number.parseFloat(tooltip.style.rotate) || 0,
         }
       }
@@ -528,8 +522,6 @@ export function VerticalBannerTabs() {
     []
   )
 
-  // Stuck-only divider: a 1px sentinel sits just above the sticky
-  // header; once it scrolls out of view the header is pinned.
   useEffect(() => {
     const sentinel = sentinelRef.current
     if (!sentinel) return
@@ -561,6 +553,8 @@ export function VerticalBannerTabs() {
     tabRefs.current[ids.indexOf(next)]?.focus()
   }
 
+  const activeIndex = TABS.findIndex((t) => t.id === tab)
+
   return (
     <section
       ref={sectionRef}
@@ -568,329 +562,411 @@ export function VerticalBannerTabs() {
       data-ruler-label="Index"
       data-ruler-type="decision"
       data-ruler-preview="Tabbed highlights"
-      // Full-bleed to the viewport: maximum width, both edges flush
-      // on the screen edges. 50/50 split inside. Bottom breathing room
-      // kept; top padding dropped so the work panel starts right under
-      // the Proof block's closing lines (the resume aside compensates
-      // with an equal top margin, so its rest position never moves).
-      className="relative z-[121] pointer-events-none left-1/2 w-screen max-w-[100vw] -translate-x-1/2 pt-0 pb-16 lg:pb-24"
+      className="pointer-events-none relative left-1/2 z-[121] w-screen max-w-[100vw] -translate-x-1/2 overflow-x-clip pt-0 pb-0"
     >
       <svg width="0" height="0" aria-hidden="true" className="absolute">
         <defs>
           <clipPath id={tabClipId} clipPathUnits="objectBoundingBox">
-            <path d="M.08 .12 L1 0 L1 1 L.08 .88 Q0 .87 0 .83 L0 .17 Q0 .13 .08 .12 Z" />
+            <path d="M.10 .13 L.84 .035 Q.96 .02 1 0 L1 1 Q.96 .98 .84 .965 L.10 .87 Q0 .855 0 .81 L0 .19 Q0 .145 .10 .13 Z" />
           </clipPath>
         </defs>
       </svg>
-      <div className="pointer-events-auto flex px-0 lg:justify-end">
-        {/* Full-width proof panel; the old side resume preview is disabled. */}
-        <div className="flex w-full min-w-0 flex-row gap-0 lg:w-1/2 lg:flex-none">
-          {/* Side rail stays vertical on phones and is scoped to this section. */}
-          <div
-            role="tablist"
-            aria-label="Index categories"
-            aria-orientation="vertical"
-            onKeyDown={onKeyDown}
-            className="sticky top-20 z-[130] flex h-fit w-11 shrink-0 flex-col -space-y-2 self-start overflow-visible sm:top-24 sm:w-12 md:top-24 md:w-16 md:-space-y-3"
-          >
-            {TABS.map((t, i) => {
-              const active = tab === t.id
-              return (
-                <button
-                  key={t.id}
-                  ref={(el) => {
-                    tabRefs.current[i] = el
-                  }}
-                  role="tab"
-                  aria-selected={active}
-                  aria-controls={`vbt-panel-${t.id}`}
-                  id={`vbt-tab-${t.id}`}
-                  onClick={() => go(t.id)}
-                  className={`paper-grain relative z-[131] flex w-full shrink-0 touch-manipulation flex-col items-center justify-center gap-1 rounded-l-lg rounded-r-none border-0 px-1 py-4 text-sm whitespace-nowrap transition-[background-color,opacity] hover:opacity-100 md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal ${
-                    active ? "relative z-10 md:-mr-px" : ""
-                  }`}
-                  style={{
-                    backgroundColor: tabColor(t.id),
-                    color: readableInkOn(tabColor(t.id)),
-                    opacity: isOverridden && !active ? 0.58 : 1,
-                    pointerEvents: "auto",
-                    border: "none",
-                    boxShadow: "none",
-                    clipPath: `url(#${tabClipId})`,
-                  }}
-                >
-                  {/* Uniform serif size; each spine's height stays
-                    content-driven (modest fixed padding, text sets length). */}
-                  <span className="rotate-180 font-heading text-base font-medium [writing-mode:vertical-rl] sm:text-lg md:text-3xl">
-                    {t.label}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-          {/* Content: borderless, sharp-cornered sheet in the exact active
-            tab color — bg matches the selected card 1:1. */}
-          <div
-            className="paper-grain min-w-0 flex-1 rounded-none p-8 transition-colors duration-300 md:p-14"
-            style={panelVars(tab, tabColor(tab))}
-            onMouseLeave={() => setPreview(null)}
-          >
-            <div ref={sentinelRef} aria-hidden className="h-px w-px" />
-            <div
-              className="paper-grain sticky top-0 z-10 -mx-8 mb-8 flex flex-wrap items-end justify-between gap-2 px-8 pt-4 pb-7 md:-mx-14 md:px-14"
-              style={{ backgroundColor: tabColor(tab) }}
-            >
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <div className="font-heading text-3xl leading-none md:text-4xl">
-                    {TAB_META[tab].title}
-                  </div>
-                  <span className="font-heading text-lg tabular-nums md:text-xl">
-                    ({TAB_COUNT[tab]})
-                  </span>
-                </div>
-                <Text.Body size="sm" className="mt-1.5">
-                  {TAB_META[tab].blurb}
-                </Text.Body>
-              </div>
-              {/* Centered stuck divider: hairline + soft glow confined to
-                the middle, never touching the panel edges. */}
-              <div
-                aria-hidden
-                className={`pointer-events-none absolute inset-x-0 top-full [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] transition-opacity duration-200 ${
-                  stuck ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                <div className="h-px w-full bg-black/15" />
-                <div className="h-1.5 w-full bg-gradient-to-b from-black/15 to-transparent blur-[3px]" />
-                <div className="h-2 w-full bg-gradient-to-b from-black/10 to-transparent blur-[7px]" />
-                <div className="h-3 w-full bg-gradient-to-b from-black/[0.06] to-transparent blur-[12px]" />
-              </div>
-            </div>
-            {tab === "work" && (
-              <Panel key="work" label="Work experience">
-                <div className="grid divide-y divide-black/10">
-                  {workExperience.map((w, wi) => (
-                    <div
-                      key={w.company}
-                      onPointerEnter={(event) => showPreview(event, { tab: "work", index: wi })}
-                      onPointerMove={previewPoint}
-                      className={`rounded-md py-6 transition-colors hover:bg-black/[0.04] ${wi === 0 ? "pt-0" : ""} ${wi === workExperience.length - 1 ? "pb-0" : ""}`}
-                    >
-                      <WorkCompany w={w} />
-                    </div>
-                  ))}
-                </div>
-              </Panel>
-            )}
 
-            {tab === "education" && (
-              <Panel key="education" label="Education">
-                <div className="grid divide-y divide-black/10">
-                  {education.map((e, ei) => (
+      <div className="pointer-events-auto flex px-0 lg:justify-end">
+        <div
+          role="tablist"
+          aria-label="Index categories"
+          aria-orientation="vertical"
+          onKeyDown={onKeyDown}
+          className="grid w-full min-w-0 grid-cols-1 lg:w-1/2 lg:flex-none"
+        >
+          {TABS.map((t, i) => {
+            const active = tab === t.id
+            const hovered = hoveredTab === t.id
+            const distance = Math.abs(i - activeIndex)
+            const stackZ = active ? 30 : 25 - distance * 3
+            const shiftX = hovered ? (active ? -8 : -20) : 0
+            const surfaceColor = tabColor(t.id)
+
+            return (
+              <motion.div
+                key={t.id}
+                animate={{ x: shiftX }}
+                transition={FOLDER_SPRING}
+                style={{ zIndex: stackZ, willChange: "transform" }}
+                className="pointer-events-none col-start-1 row-start-1 flex min-w-0 flex-row items-stretch"
+              >
+                <div className="pointer-events-none sticky top-20 z-10 flex h-fit w-11 shrink-0 flex-col -space-y-2 self-start overflow-visible sm:top-24 sm:w-12 md:top-24 md:w-16 md:-space-y-3">
+                  {TABS.map((slot, slotIdx) => {
+                    if (slotIdx !== i) {
+                      return (
+                        <span
+                          key={slot.id}
+                          aria-hidden="true"
+                          className="pointer-events-none invisible flex w-full shrink-0 flex-col items-center justify-center gap-1 px-1 py-4 text-sm whitespace-nowrap md:gap-1.5 md:px-0 md:py-8 md:whitespace-normal"
+                        >
+                          <span className="rotate-180 font-heading text-base font-medium [writing-mode:vertical-rl] sm:text-lg md:text-3xl">
+                            {slot.label}
+                          </span>
+                        </span>
+                      )
+                    }
+
+                    return (
+                      <button
+                        key={t.id}
+                        ref={(el) => {
+                          tabRefs.current[i] = el
+                        }}
+                        role="tab"
+                        aria-selected={active}
+                        aria-controls={`vbt-panel-${t.id}`}
+                        id={`vbt-tab-${t.id}`}
+                        onClick={() => go(t.id)}
+                        onPointerEnter={() => setHoveredTab(t.id)}
+                        onPointerLeave={() =>
+                          setHoveredTab((curr) => (curr === t.id ? null : curr))
+                        }
+                        onFocus={() => setHoveredTab(t.id)}
+                        onBlur={() =>
+                          setHoveredTab((curr) => (curr === t.id ? null : curr))
+                        }
+                        className="paper-grain pointer-events-auto relative -mr-1.5 flex w-[calc(100%+6px)] shrink-0 cursor-pointer touch-manipulation flex-col items-center justify-center gap-1 rounded-none border-0 py-4 pr-2.5 pl-1 text-sm whitespace-nowrap md:gap-1.5 md:py-8 md:pr-1.5 md:pl-0 md:whitespace-normal"
+                        style={{
+                          backgroundColor: surfaceColor,
+                          color: readableInkOn(surfaceColor),
+                          border: "none",
+                          boxShadow: "none",
+                          clipPath: `url(#${tabClipId})`,
+                        }}
+                      >
+                        <span className="rotate-180 font-heading text-base font-medium [writing-mode:vertical-rl] sm:text-lg md:text-3xl">
+                          {t.label}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* Extra -mr-8 + right padding keeps the right edge sealed past 100vw
+                    even when the folder translates leftward (-x) on hover. */}
+                {active ? (
+                  <div
+                    className="paper-grain pointer-events-auto -mr-8 min-w-0 flex-1 rounded-none py-8 pr-16 pl-8 shadow-[-6px_0_20px_rgba(0,0,0,0.14)] md:py-14 md:pr-[5.5rem] md:pl-14"
+                    style={panelVars(tab, surfaceColor)}
+                    onMouseLeave={() => setPreview(null)}
+                  >
+                    <div ref={sentinelRef} aria-hidden className="h-px w-px" />
                     <div
-                      key={e.school}
-                      onPointerEnter={(event) => showPreview(event, { tab: "education", index: ei })}
-                      onPointerMove={previewPoint}
-                      className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${ei === 0 ? "pt-0" : ""} ${ei === education.length - 1 ? "pb-0" : ""}`}
+                      className="paper-grain sticky top-0 z-10 -mr-16 mb-8 -ml-8 flex flex-wrap items-end justify-between gap-2 pt-4 pr-16 pb-7 pl-8 md:-mr-[5.5rem] md:-ml-14 md:pr-[5.5rem] md:pl-14"
+                      style={{ backgroundColor: surfaceColor }}
                     >
-                      {/* Line 1: logo + institute name. Line 2: degree + period. */}
-                      <div className="flex items-center gap-3">
-                        <EducationLogo logo={e.logo} school={e.school} />
-                        <div>
-                          <Text.Body className="leading-snug font-medium">
-                            {e.school}
-                          </Text.Body>
-                          <Text.Body size="sm" className="mt-0.5">
-                            {e.degree} · {e.period} · {e.location}
-                          </Text.Body>
+                      <div>
+                        <div className="flex items-baseline gap-2">
+                          <div className="font-heading text-3xl leading-none md:text-4xl">
+                            {TAB_META[tab].title}
+                          </div>
+                          <span className="font-heading text-lg tabular-nums md:text-xl">
+                            ({TAB_COUNT[tab]})
+                          </span>
                         </div>
+                        <Text.Body size="sm" className="mt-1.5">
+                          {TAB_META[tab].blurb}
+                        </Text.Body>
                       </div>
-                      <ul className="mt-2 list-inside list-disc space-y-1">
-                        {e.details.map((d) => (
-                          <li key={d}>
-                            <Text.Body
-                              as="span"
-                              size="sm"
-                              className="opacity-80"
+                      <div
+                        aria-hidden
+                        className={`pointer-events-none absolute inset-x-0 top-full [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] transition-opacity duration-200 ${
+                          stuck ? "opacity-100" : "opacity-0"
+                        }`}
+                      >
+                        <div className="h-px w-full bg-black/15" />
+                        <div className="h-1.5 w-full bg-gradient-to-b from-black/15 to-transparent blur-[3px]" />
+                        <div className="h-2 w-full bg-gradient-to-b from-black/10 to-transparent blur-[7px]" />
+                        <div className="h-3 w-full bg-gradient-to-b from-black/[0.06] to-transparent blur-[12px]" />
+                      </div>
+                    </div>
+
+                    {tab === "work" && (
+                      <Panel
+                        key="work"
+                        id="vbt-panel-work"
+                        labelledBy="vbt-tab-work"
+                        label="Work experience"
+                      >
+                        <div className="grid divide-y divide-black/10">
+                          {workExperience.map((w, wi) => (
+                            <div
+                              key={w.company}
+                              onPointerEnter={(event) =>
+                                showPreview(event, { tab: "work", index: wi })
+                              }
+                              onPointerMove={previewPoint}
+                              className={`rounded-md py-6 transition-colors hover:bg-black/[0.04] ${wi === 0 ? "pt-0" : ""} ${wi === workExperience.length - 1 ? "pb-0" : ""}`}
                             >
-                              {d}
-                            </Text.Body>
-                          </li>
-                        ))}
-                      </ul>
-                      {/* Relevant coursework pills — NITK only. */}
-                      {e.coursework && e.coursework.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {e.coursework.map((c) => (
-                            <span
-                              key={c}
-                              className="rounded-full border border-black/15 px-3 py-1"
-                            >
-                              <Text.Caption>{c}</Text.Caption>
-                            </span>
+                              <WorkCompany w={w} />
+                            </div>
                           ))}
                         </div>
-                      )}
-                      {/* Course projects — NITK only. */}
-                      {e.courseProjects && e.courseProjects.length > 0 && (
-                        <div className="mt-4">
-                          <Text.Body size="sm" className="font-medium">
-                            Course projects
-                          </Text.Body>
-                          <div className="mt-1.5 grid gap-1.5">
-                            {e.courseProjects.map((p) => (
+                      </Panel>
+                    )}
+
+                    {tab === "education" && (
+                      <Panel
+                        key="education"
+                        id="vbt-panel-education"
+                        labelledBy="vbt-tab-education"
+                        label="Education"
+                      >
+                        <div className="grid divide-y divide-black/10">
+                          {education.map((e, ei) => (
+                            <div
+                              key={e.school}
+                              onPointerEnter={(event) =>
+                                showPreview(event, {
+                                  tab: "education",
+                                  index: ei,
+                                })
+                              }
+                              onPointerMove={previewPoint}
+                              className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${ei === 0 ? "pt-0" : ""} ${ei === education.length - 1 ? "pb-0" : ""}`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <EducationLogo
+                                  logo={e.logo}
+                                  school={e.school}
+                                />
+                                <div>
+                                  <Text.Body className="leading-snug font-medium">
+                                    {e.school}
+                                  </Text.Body>
+                                  <Text.Body size="sm" className="mt-0.5">
+                                    {e.degree} · {e.period} · {e.location}
+                                  </Text.Body>
+                                </div>
+                              </div>
+                              <ul className="mt-2 list-inside list-disc space-y-1">
+                                {e.details.map((d) => (
+                                  <li key={d}>
+                                    <Text.Body
+                                      as="span"
+                                      size="sm"
+                                      className="opacity-80"
+                                    >
+                                      {d}
+                                    </Text.Body>
+                                  </li>
+                                ))}
+                              </ul>
+                              {e.coursework && e.coursework.length > 0 && (
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                  {e.coursework.map((c) => (
+                                    <span
+                                      key={c}
+                                      className="rounded-full border border-black/15 px-3 py-1"
+                                    >
+                                      <Text.Caption>{c}</Text.Caption>
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
+                              {e.courseProjects &&
+                                e.courseProjects.length > 0 && (
+                                  <div className="mt-4">
+                                    <Text.Body
+                                      size="sm"
+                                      className="font-medium"
+                                    >
+                                      Course projects
+                                    </Text.Body>
+                                    <div className="mt-1.5 grid gap-1.5">
+                                      {e.courseProjects.map((p) => (
+                                        <div
+                                          key={p.title}
+                                          className="flex flex-wrap items-baseline justify-between gap-2"
+                                        >
+                                          <Text.Body size="sm">
+                                            {p.title}
+                                          </Text.Body>
+                                          <Text.Caption>{p.desc}</Text.Caption>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-10">
+                          <Text.Subheading
+                            as="h4"
+                            size="sm"
+                            className="!text-3xl"
+                          >
+                            Certifications
+                          </Text.Subheading>
+                          <div className="mt-2 grid divide-y divide-black/10">
+                            {certifications.map((c) => (
                               <div
-                                key={p.title}
-                                className="flex flex-wrap items-baseline justify-between gap-2"
+                                key={c.title}
+                                className="flex flex-wrap items-baseline justify-between gap-2 py-2"
                               >
-                                <Text.Body size="sm">{p.title}</Text.Body>
-                                <Text.Caption>{p.desc}</Text.Caption>
+                                <a
+                                  href={c.href}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                                >
+                                  <Text.Body as="span" size="sm">
+                                    {c.title}
+                                  </Text.Body>
+                                  <ExternalLink size={12} aria-hidden />
+                                </a>
+                                <Text.Caption>
+                                  {c.org}
+                                  {c.year ? ` · ${c.year}` : ""}
+                                </Text.Caption>
                               </div>
                             ))}
                           </div>
                         </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                {/* Certifications subsection */}
-                <div className="mt-10">
-                  <Text.Subheading as="h4" size="sm" className="!text-3xl">
-                    Certifications
-                  </Text.Subheading>
-                  <div className="mt-2 grid divide-y divide-black/10">
-                    {certifications.map((c) => (
-                      <div
-                        key={c.title}
-                        className="flex flex-wrap items-baseline justify-between gap-2 py-2"
+                      </Panel>
+                    )}
+
+                    {tab === "achievements" && (
+                      <Panel
+                        key="achievements"
+                        id="vbt-panel-achievements"
+                        labelledBy="vbt-tab-achievements"
+                        label="Achievements"
                       >
-                        <a
-                          href={c.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 underline underline-offset-4"
-                        >
-                          <Text.Body as="span" size="sm">
-                            {c.title}
-                          </Text.Body>
-                          <ExternalLink size={12} aria-hidden />
-                        </a>
-                        <Text.Caption>
-                          {c.org}
-                          {c.year ? ` · ${c.year}` : ""}
-                        </Text.Caption>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Panel>
-            )}
-
-            {tab === "achievements" && (
-              <Panel key="achievements" label="Achievements">
-                <div className="grid divide-y divide-black/10">
-                  {achievements.map((a, ai) => (
-                    <div
-                      key={a.title}
-                      onPointerEnter={(event) => showPreview(event, { tab: "achievements", index: ai })}
-                      onPointerMove={previewPoint}
-                      className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${ai === 0 ? "pt-0" : ""} ${ai === achievements.length - 1 ? "pb-0" : ""}`}
-                    >
-                      <div className="flex flex-wrap justify-between gap-2">
-                        <Text.Body className="font-medium">{a.title}</Text.Body>
-                        <Text.Caption>
-                          {a.org} · {a.year}
-                        </Text.Caption>
-                      </div>
-                      <Text.Body size="sm" className="mt-1">
-                        {a.description}
-                      </Text.Body>
-                      {/* Project links */}
-                      {a.links && a.links.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-                          {a.links.map((l) => (
-                            <a
-                              key={l.label}
-                              href={l.href}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                        <div className="grid divide-y divide-black/10">
+                          {achievements.map((a, ai) => (
+                            <div
+                              key={a.title}
+                              onPointerEnter={(event) =>
+                                showPreview(event, {
+                                  tab: "achievements",
+                                  index: ai,
+                                })
+                              }
+                              onPointerMove={previewPoint}
+                              className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${ai === 0 ? "pt-0" : ""} ${ai === achievements.length - 1 ? "pb-0" : ""}`}
                             >
-                              <Text.Body as="span" size="sm">
-                                {l.label}
+                              <div className="flex flex-wrap justify-between gap-2">
+                                <Text.Body className="font-medium">
+                                  {a.title}
+                                </Text.Body>
+                                <Text.Caption>
+                                  {a.org} · {a.year}
+                                </Text.Caption>
+                              </div>
+                              <Text.Body size="sm" className="mt-1">
+                                {a.description}
                               </Text.Body>
-                              <ExternalLink size={12} aria-hidden />
-                            </a>
+                              {a.links && a.links.length > 0 && (
+                                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
+                                  {a.links.map((l) => (
+                                    <a
+                                      key={l.label}
+                                      href={l.href}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                                    >
+                                      <Text.Body as="span" size="sm">
+                                        {l.label}
+                                      </Text.Body>
+                                      <ExternalLink size={12} aria-hidden />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                              {a.photos && a.photos.length > 0 && (
+                                <div className="mt-3 grid grid-cols-3 gap-2">
+                                  {a.photos.map((src) => (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      key={src}
+                                      src={src}
+                                      alt={`${a.title} photo`}
+                                      loading="lazy"
+                                      className="aspect-[4/3] w-full rounded-md object-cover shadow-xl"
+                                    />
+                                  ))}
+                                </div>
+                              )}
+                            </div>
                           ))}
                         </div>
-                      )}
-                      {/* Project images */}
-                      {a.photos && a.photos.length > 0 && (
-                        <div className="mt-3 grid grid-cols-3 gap-2">
-                          {a.photos.map((src) => (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              key={src}
-                              src={src}
-                              alt={`${a.title} photo`}
-                              loading="lazy"
-                              className="aspect-[4/3] w-full rounded-md object-cover shadow-xl"
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </Panel>
-            )}
+                      </Panel>
+                    )}
 
-            {tab === "skills" && (
-              <Panel key="skills" label="Skills">
-                <div className="grid divide-y divide-black/10">
-                  {skillGroups.map((g, gi) => (
-                    <div
-                      key={g.title}
-                      onPointerEnter={(event) => showPreview(event, { tab: "skills", index: gi })}
-                      onPointerMove={previewPoint}
-                      className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${gi === 0 ? "pt-0" : ""} ${gi === skillGroups.length - 1 ? "pb-0" : ""}`}
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <Text.Body className="font-medium">{g.title}</Text.Body>
-                        <Text.Caption>{g.blurb}</Text.Caption>
-                      </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {g.skills.map((s) => (
-                          <span
-                            key={s}
-                            className="group/skill inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3 py-1"
-                          >
-                            {SKILL_ICONS[s] ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={`https://cdn.simpleicons.org/${SKILL_ICONS[s]}`}
-                                alt=""
-                                aria-hidden
-                                loading="lazy"
-                                draggable={false}
-                                className="size-4 shrink-0 transition-transform duration-500 ease-out select-none group-hover/skill:scale-125 group-hover/skill:-rotate-6"
-                              />
-                            ) : (
-                              <SkillMonogram skill={s} />
-                            )}
-                            <Text.Caption>{s}</Text.Caption>
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Panel>
-            )}
-          </div>
+                    {tab === "skills" && (
+                      <Panel
+                        key="skills"
+                        id="vbt-panel-skills"
+                        labelledBy="vbt-tab-skills"
+                        label="Skills"
+                      >
+                        <div className="grid divide-y divide-black/10">
+                          {skillGroups.map((g, gi) => (
+                            <div
+                              key={g.title}
+                              onPointerEnter={(event) =>
+                                showPreview(event, { tab: "skills", index: gi })
+                              }
+                              onPointerMove={previewPoint}
+                              className={`rounded-md py-4 transition-colors hover:bg-black/[0.04] ${gi === 0 ? "pt-0" : ""} ${gi === skillGroups.length - 1 ? "pb-0" : ""}`}
+                            >
+                              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <Text.Body className="font-medium">
+                                  {g.title}
+                                </Text.Body>
+                                <Text.Caption>{g.blurb}</Text.Caption>
+                              </div>
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {g.skills.map((s) => (
+                                  <span
+                                    key={s}
+                                    className="group/skill inline-flex items-center gap-1.5 rounded-full border border-black/15 px-3 py-1"
+                                  >
+                                    {SKILL_ICONS[s] ? (
+                                      // eslint-disable-next-line @next/next/no-img-element
+                                      <img
+                                        src={`https://cdn.simpleicons.org/${SKILL_ICONS[s]}`}
+                                        alt=""
+                                        aria-hidden
+                                        loading="lazy"
+                                        draggable={false}
+                                        className="size-4 shrink-0 transition-transform duration-500 ease-out select-none group-hover/skill:scale-125 group-hover/skill:-rotate-6"
+                                      />
+                                    ) : (
+                                      <SkillMonogram skill={s} />
+                                    )}
+                                    <Text.Caption>{s}</Text.Caption>
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </Panel>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="paper-grain -mr-8 min-w-0 flex-1 rounded-none shadow-[-4px_0_16px_rgba(0,0,0,0.14)]"
+                    style={{ backgroundColor: surfaceColor }}
+                  />
+                )}
+              </motion.div>
+            )
+          })}
         </div>
       </div>
+
       <PreviewPane
         preview={preview}
         position={previewPosition}

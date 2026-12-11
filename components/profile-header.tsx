@@ -4,9 +4,8 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Volume2 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { defaultPalette, detailStroke } from "@/lib/color-utils"
 import { TextureButton } from "@/components/ui/texture-button"
-import { DiaText, SweepText } from "@/components/ui/dia-text"
+import { ScrambleReveal } from "@/components/ui/scramble-reveal"
 import { HeroWordPreview } from "@/components/hero-word-preview"
 
 // Theme-aware drafting-guideline rule (grid ink at low alpha — flips with
@@ -19,26 +18,6 @@ const LINE =
 // in the header. Low opacity for subtlety.
 const HATCH_BG =
   "repeating-linear-gradient(45deg, color-mix(in srgb, var(--grid-ink,#767165) 14%, transparent) 0, color-mix(in srgb, var(--grid-ink,#767165) 22%, transparent) 1px, transparent 0, transparent 50%)"
-
-const FLIP_SENTENCES = [
-  "Product Designer",
-  "Fullstack Developer",
-  "Software Engineer",
-  "App Developer",
-  "Harness Engineer",
-  "Editorial, grid-driven",
-]
-
-// Hero text sweep uses the drafting blue from the default palette (the same
-// ink the scroll ruler is drawn with), not the green interface accent.
-const HERO_SWEEP = [
-  "var(--foreground)",
-  detailStroke("--secondary-soft", defaultPalette.secondary, 70),
-  defaultPalette.primary,
-  detailStroke("--secondary-soft", defaultPalette.secondary, 45),
-  defaultPalette.primary,
-]
-const HERO_TEXT = "var(--foreground)"
 
 function PronounceMyName() {
   const speak = () => {
@@ -204,17 +183,16 @@ export function ProfileHeader() {
               <div className="relative flex items-stretch gap-2 pl-4">
                 <h1 className="relative z-10 -translate-y-px font-heading text-5xl font-semibold tracking-tight md:text-7xl lg:text-8xl">
                   <HeroWordPreview kind="identity" name>
-                    <DiaText
+                    <ScrambleReveal
                       as="span"
-                      variant="sweep"
-                      colors={HERO_SWEEP}
-                      textColor={HERO_TEXT}
-                      duration={1.3}
-                      delay={0}
+                      trigger="mount"
+                      delay={80}
+                      stagger={6}
+                      hueStep={7}
                       className="inline-block"
                     >
                       Sahil Mengji
-                    </DiaText>
+                    </ScrambleReveal>
                   </HeroWordPreview>
                 </h1>
                 {/* <BadgeCheck
@@ -226,7 +204,10 @@ export function ProfileHeader() {
                 <PronounceMyName />
                 <div
                   aria-hidden
-                  className={cn("hero-draft-reveal ml-2 flex-1 self-stretch border-l", LINE)}
+                  className={cn(
+                    "hero-draft-reveal ml-2 flex-1 self-stretch border-l",
+                    LINE
+                  )}
                   style={{
                     backgroundImage: HATCH_BG,
                     backgroundSize: "10px 10px",
@@ -237,22 +218,21 @@ export function ProfileHeader() {
               <div
                 className={cn("flex items-stretch gap-3 border-t pl-4", LINE)}
               >
-                <DiaText
-                  variant="sweep"
-                  colors={HERO_SWEEP}
-                  textColor={HERO_TEXT}
-                  repeat
-                  once={false}
-                  duration={1.1}
-                  repeatDelay={1.2}
+                <ScrambleReveal
+                  trigger="mount"
+                  delay={320}
+                  stagger={5}
                   className="shrink-0 font-mono text-xl text-foreground"
                 >
-                  {FLIP_SENTENCES}
-                </DiaText>
+                  Product Designer
+                </ScrambleReveal>
                 {/* Hatched section filling rightwards beside the flip line */}
                 <div
                   aria-hidden
-                  className={cn("hero-draft-reveal flex-1 border-x border-b border-l", LINE)}
+                  className={cn(
+                    "hero-draft-reveal flex-1 border-x border-b border-l",
+                    LINE
+                  )}
                   style={{
                     backgroundImage: HATCH_BG,
                     backgroundSize: "10px 10px",
@@ -274,7 +254,10 @@ export function ProfileHeader() {
               >
                 <div
                   aria-hidden
-                  className={cn("hero-draft-reveal row-span-2 flex-1 border-t border-r", LINE)}
+                  className={cn(
+                    "hero-draft-reveal row-span-2 flex-1 border-t border-r",
+                    LINE
+                  )}
                   style={{
                     backgroundImage: HATCH_BG,
                     backgroundSize: "10px 10px",
@@ -289,10 +272,11 @@ export function ProfileHeader() {
                     )}
                   >
                     <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
-                      <SweepText
-                        colors={HERO_SWEEP}
-                        textColor={HERO_TEXT}
-                        duration={1.1}
+                      <ScrambleReveal
+                        as="span"
+                        trigger="mount"
+                        delay={520}
+                        stagger={3.5}
                       >
                         Designer–engineer building{" "}
                         <HeroWordPreview kind="work">
@@ -303,13 +287,14 @@ export function ProfileHeader() {
                           one color
                         </HeroWordPreview>{" "}
                         drives everything.
-                      </SweepText>
+                      </ScrambleReveal>
                     </p>
                     <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
-                      <SweepText
-                        colors={HERO_SWEEP}
-                        textColor={HERO_TEXT}
-                        duration={1.1}
+                      <ScrambleReveal
+                        as="span"
+                        trigger="mount"
+                        delay={960}
+                        stagger={3.5}
                       >
                         I care about{" "}
                         <HeroWordPreview kind="grid">
@@ -324,7 +309,7 @@ export function ProfileHeader() {
                           drafted, not decorated
                         </strong>
                         .
-                      </SweepText>
+                      </ScrambleReveal>
                     </p>
                   </div>
                   <div

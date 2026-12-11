@@ -5,8 +5,12 @@
 @plugin "@tailwindcss/typography";
 
 @keyframes hero-draft-write {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .hero-draft-reveal {
@@ -36,6 +40,10 @@ body::-webkit-scrollbar {
 }
 
 html[data-footer-preview="true"] .group\/ruler {
+  display: none !important;
+}
+
+html[data-footer-preview="true"] [data-floating-nav] {
   display: none !important;
 }
 

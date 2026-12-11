@@ -4,17 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { playTap } from "@/lib/sound"
 import AdaptiveDraftingGridBackground from "@/components/AdaptiveDraftingGridBackground"
-import { FloatingNavbar } from "@/components/floating-navbar"
 import { SiteFooter } from "@/components/site-footer"
 import { ColorPicker } from "@/components/ui/color-picker"
-
-const NAV_ITEMS = [
-  { href: "/", title: "Home" },
-  { href: "/blogs", title: "Blogs" },
-  { href: "/projects", title: "Projects" },
-  { href: "/showcase", title: "Showcase" },
-  { href: "/design-system", title: "Design System" },
-]
 
 export function SiteShell({
   children,
@@ -163,7 +154,6 @@ export function SiteShell({
             }}
           />
         ))}
-      {!footerPreview && <FloatingNavbar items={NAV_ITEMS} />}
       {!footerPreview && (
         <div
           onMouseEnter={() => {

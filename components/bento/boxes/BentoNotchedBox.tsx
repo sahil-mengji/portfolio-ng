@@ -41,6 +41,12 @@ export function BentoNotchedBox() {
 
       <FolderStickers />
 
+      <Link
+        href="/vault"
+        aria-label="Open the vault"
+        className="absolute inset-0 z-30 rounded-[24px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+      />
+
       {/* Content – positioned over shape, allowed to overflow */}
       <div
         className="relative z-10 flex h-full flex-col justify-between p-6"
@@ -50,12 +56,9 @@ export function BentoNotchedBox() {
           <span className="rounded-full bg-white/20 px-3 py-1 font-mono text-xs tracking-widest">
             THE VAULT
           </span>
-          <Link
-            href="/stickers"
-            className="relative z-30 rounded-full bg-black/10 px-2 py-1 text-xs underline-offset-2 hover:underline"
-          >
-            sticker drawer ↗
-          </Link>
+          <span className="rounded-full bg-black/10 px-2 py-1 text-xs underline-offset-2 group-hover:underline">
+            open vault ↗
+          </span>
         </div>
         <div>
           <h3 className="text-2xl leading-tight font-semibold">

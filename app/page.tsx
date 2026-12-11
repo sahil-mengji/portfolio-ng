@@ -130,68 +130,74 @@ export default function Page() {
               "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
           }}
         />
-        <div className="pointer-events-none sticky top-[calc(100svh_-_740px)] z-[160] -mb-[740px] -ml-8 h-[740px] w-screen max-w-[100vw] md:top-[calc(100svh_-_980px)] md:-mb-[980px] md:-ml-16 md:h-[980px]">
-          <LanyardCircuitBadge />
-        </div>
-        {/* Statement: big Instrument Serif lead-in, starting exactly at the
-            intersection of the horizontal band and the vertical hatch
-            strips (the max-w-7xl measure edge) — with a 2-row grid of
-            circular fine-line cells filling the block height on the right,
-            outer edge pinned to the right vertical measure rule. */}
-        <div className="relative flex flex-wrap items-center gap-0 pl-[calc((100vw_-_92rem)/2)]">
-          {/* md:pl-[max(2rem,)] */}
-          <Subheading className="relative z-[121] min-w-56 flex-1 !text-5xl md:!text-8xl">
-            Proof <br /> of work.
-          </Subheading>
-          {/* Circles grid: shifted left so its outer right edge aligns
-              exactly with the fine running vertical measure rule (never
-              crossing past it); shrink-0 keeps the circles clear of the
-              heading. Cells are fixed squares — deterministic, no
-              stretch/aspect math, so overlap is impossible. */}
+        {/* Dedicated sticky containing block: ends at the exact bottom edge
+            of VerticalBannerTabs so the lanyard stops flush and never
+            overlaps the Blogs section. */}
+        <div className="relative">
+          <div className="pointer-events-none sticky top-[calc(100svh_-_740px)] z-[160] -ml-8 h-[740px] w-screen max-w-[100vw] md:top-[calc(100svh_-_980px)] md:-ml-16 md:h-[980px]">
+            <LanyardCircuitBadge />
+          </div>
+          {/* Statement: big Instrument Serif lead-in, starting exactly at the
+              intersection of the horizontal band and the vertical hatch
+              strips (the max-w-7xl measure edge) — with a 2-row grid of
+              circular fine-line cells filling the block height on the right,
+              outer edge pinned to the right vertical measure rule. The
+              negative top margin cancels the lanyard's flow height so the
+              sticky track still ends at VerticalBannerTabs' bottom edge. */}
+          <div className="relative -mt-[740px] flex flex-wrap items-center gap-0 pl-[calc((100vw_-_92rem)/2)] md:-mt-[980px]">
+            {/* md:pl-[max(2rem,)] */}
+            <Subheading className="relative z-[121] min-w-56 flex-1 !text-5xl md:!text-8xl">
+              Proof <br /> of work.
+            </Subheading>
+            {/* Circles grid: shifted left so its outer right edge aligns
+                exactly with the fine running vertical measure rule (never
+                crossing past it); shrink-0 keeps the circles clear of the
+                heading. Cells are fixed squares — deterministic, no
+                stretch/aspect math, so overlap is impossible. */}
+            <div
+              aria-hidden
+              className="mr-[max(0px,calc((100vw_-_92rem)/2))] grid shrink-0 grid-flow-col grid-rows-2 gap-0"
+            >
+              {PROOF_ICONS.map((Icon, i) => (
+                <div
+                  key={i}
+                  className="flex size-20 items-center justify-center rounded-full border md:size-24"
+                  style={{
+                    borderColor:
+                      "color-mix(in srgb, var(--grid-ink,#767165) 32%, transparent)",
+                  }}
+                >
+                  <Icon
+                    size={28}
+                    strokeWidth={1.25}
+                    className="opacity-60"
+                    aria-hidden
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
           <div
             aria-hidden
-            className="mr-[max(0px,calc((100vw_-_92rem)/2))] grid shrink-0 grid-flow-col grid-rows-2 gap-0"
-          >
-            {PROOF_ICONS.map((Icon, i) => (
-              <div
-                key={i}
-                className="flex size-20 items-center justify-center rounded-full border md:size-24"
-                style={{
-                  borderColor:
-                    "color-mix(in srgb, var(--grid-ink,#767165) 32%, transparent)",
-                }}
-              >
-                <Icon
-                  size={28}
-                  strokeWidth={1.25}
-                  className="opacity-60"
-                  aria-hidden
-                />
-              </div>
-            ))}
-          </div>
+            className="relative left-1/2 h-px w-screen max-w-[100vw] -translate-x-1/2"
+            style={{
+              background:
+                "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
+            }}
+          />
+          {/* Second hairline below the first, separated by a little gap —
+              double-rule close for the statement block. */}
+          <div
+            aria-hidden
+            className="relative left-1/2 mt-2 h-px w-screen max-w-[100vw] -translate-x-1/2"
+            style={{
+              background:
+                "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
+            }}
+          />
+          {/* INDEX – tabbed highlights with banner art. */}
+          <VerticalBannerTabs />
         </div>
-        <div
-          aria-hidden
-          className="relative left-1/2 h-px w-screen max-w-[100vw] -translate-x-1/2"
-          style={{
-            background:
-              "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
-          }}
-        />
-        {/* Second hairline below the first, separated by a little gap —
-            double-rule close for the statement block. */}
-        <div
-          aria-hidden
-          className="relative left-1/2 mt-2 h-px w-screen max-w-[100vw] -translate-x-1/2"
-          style={{
-            background:
-              "color-mix(in srgb, var(--grid-ink,#767165) 16%, transparent)",
-          }}
-        />
-        {/* INDEX – tabbed highlights with banner art. Kept in the same
-            containing block so the lanyard remains sticky through this section. */}
-        <VerticalBannerTabs />
       </div>
 
       {/* ORBIT — full-bleed scatter, now below the Work/Education tabs */}
