@@ -1,4 +1,5 @@
 import * as React from "react"
+import Image from "next/image"
 import type { MDXComponents } from "mdx/types"
 // NOTE: direct named imports only — this map is consumed by an RSC, where
 // `Text.X` member access on the client-module namespace is undefined.
@@ -164,15 +165,41 @@ export const mdxComponents: MDXComponents = {
   ),
   em: ({ children }) => <em className="italic">{children}</em>,
   del: ({ children }) => <del className="opacity-60">{children}</del>,
-  img: ({ src, alt }) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src ?? ""}
-      alt={alt ?? ""}
-      className="rounded-xl"
-      loading="lazy"
-    />
-  ),
+  img: ({ src, alt }) => {
+    const source = typeof src === "string" ? src : ""
+    // Route the known image hosts through the optimizer so phones never
+    // pull desktop-width originals; anything else (SVG badges, arbitrary
+    // embeds) keeps the plain element it had before.
+    const optimizable =
+      source.startsWith("/") ||
+      /^https:\/\/(assets\.chanhdai\.com|images\.unsplash\.com|picsum\.photos)\//.test(
+        source
+      )
+    if (optimizable && source) {
+      return (
+        <Image
+          src={source}
+          alt={alt ?? ""}
+          width={0}
+          height={0}
+          sizes="(max-width: 768px) 100vw, 768px"
+          className="h-auto max-w-full rounded-xl"
+          style={{ width: "auto" }}
+          loading="lazy"
+        />
+      )
+    }
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={source}
+        alt={alt ?? ""}
+        className="rounded-xl"
+        loading="lazy"
+        decoding="async"
+      />
+    )
+  },
   input: (props) => (
     <input {...props} readOnly className="mr-1.5 accent-current" />
   ),

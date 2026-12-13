@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useId } from "react"
 import { createPortal } from "react-dom"
+import Image from "next/image"
 import { motion, AnimatePresence } from "motion/react"
 import { ExternalLink } from "lucide-react"
 import { useThemeColorContext } from "@/components/theme-provider"
@@ -191,6 +192,7 @@ function PhotoBoard({
           src={src}
           alt={i === 0 ? alt : ""}
           loading="lazy"
+          decoding="async"
           className={`${layout[i]} h-auto w-full rounded-md object-cover shadow-xl`}
         />
       ))}
@@ -362,6 +364,9 @@ function EducationLogo({ logo, school }: { logo?: string; school: string }) {
           src={logo}
           alt={`${school} logo`}
           onError={() => setFailed(true)}
+          width={32}
+          height={32}
+          decoding="async"
           className="block h-8 w-8 bg-white object-contain"
           style={
             { borderRadius: 10, cornerShape: "squircle" } as React.CSSProperties
@@ -440,6 +445,9 @@ export function VerticalBannerTabs() {
   }
 
   const previewPoint = (event: React.PointerEvent<HTMLElement>) => {
+    // Hover previews are a fine-pointer affordance: on touch they would
+    // pop over the content mid-scroll and chase the finger for nothing.
+    if (event.pointerType === "touch") return
     const width = Math.min(300, window.innerWidth - 24)
     const left = Math.max(
       12,
@@ -652,13 +660,13 @@ export function VerticalBannerTabs() {
                     even when the folder translates leftward (-x) on hover. */}
                 {active ? (
                   <div
-                    className="paper-grain pointer-events-auto -mr-8 min-w-0 flex-1 rounded-none py-8 pr-16 pl-8 shadow-[-6px_0_20px_rgba(0,0,0,0.14)] md:py-14 md:pr-[5.5rem] md:pl-14"
+                    className="paper-grain pointer-events-auto -mr-8 min-w-0 flex-1 rounded-none py-8 pr-12 pl-4 shadow-[-6px_0_20px_rgba(0,0,0,0.14)] sm:pr-16 sm:pl-8 md:py-14 md:pr-[5.5rem] md:pl-14"
                     style={panelVars(tab, surfaceColor)}
                     onMouseLeave={() => setPreview(null)}
                   >
                     <div ref={sentinelRef} aria-hidden className="h-px w-px" />
                     <div
-                      className="paper-grain sticky top-0 z-10 -mr-16 mb-8 -ml-8 flex flex-wrap items-end justify-between gap-2 pt-4 pr-16 pb-7 pl-8 md:-mr-[5.5rem] md:-ml-14 md:pr-[5.5rem] md:pl-14"
+                      className="paper-grain sticky top-0 z-10 -mr-12 mb-8 -ml-4 flex flex-wrap items-end justify-between gap-2 pt-4 pr-12 pb-7 pl-4 sm:-mr-16 sm:-ml-8 sm:pr-16 sm:pl-8 md:-mr-[5.5rem] md:-ml-14 md:pr-[5.5rem] md:pl-14"
                       style={{ backgroundColor: surfaceColor }}
                     >
                       <div>
@@ -885,11 +893,13 @@ export function VerticalBannerTabs() {
                               {a.photos && a.photos.length > 0 && (
                                 <div className="mt-3 grid grid-cols-3 gap-2">
                                   {a.photos.map((src) => (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
+                                    <Image
                                       key={src}
                                       src={src}
                                       alt={`${a.title} photo`}
+                                      width={640}
+                                      height={480}
+                                      sizes="(max-width: 767px) 30vw, 240px"
                                       loading="lazy"
                                       className="aspect-[4/3] w-full rounded-md object-cover shadow-xl"
                                     />
@@ -938,6 +948,7 @@ export function VerticalBannerTabs() {
                                         alt=""
                                         aria-hidden
                                         loading="lazy"
+                                        decoding="async"
                                         draggable={false}
                                         className="size-4 shrink-0 transition-transform duration-500 ease-out select-none group-hover/skill:scale-125 group-hover/skill:-rotate-6"
                                       />

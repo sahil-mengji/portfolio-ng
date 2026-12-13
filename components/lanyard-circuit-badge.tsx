@@ -708,7 +708,7 @@ export function LanyardCircuitBadge() {
 
   return (
     <div
-      className={`${styles.overlay} pointer-events-none absolute inset-x-0 top-0 h-[740px] w-full md:h-[980px]`}
+      className={`${styles.overlay} pointer-events-none absolute inset-x-0 top-0 h-[980px] w-full`}
     >
       <div
         className={`${styles.interactiveLayer} pointer-events-none relative h-full w-full`}

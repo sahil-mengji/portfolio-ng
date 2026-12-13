@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import React, { useState, useEffect, useRef } from "react"
-import { motion } from "framer-motion"
+import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 import { defaultPalette } from "@/lib/color-utils"
 import { useSoundOn, setSoundOn, playTap } from "@/lib/sound"
@@ -129,6 +129,11 @@ export function FloatingNavbar({
   // the new route to commit (which can land after the page's intro animation).
   const [pendingHref, setPendingHref] = useState<string | null>(null)
   const [pendingFrom, setPendingFrom] = useState<string | null>(null)
+  // Open state is keyed to the route it was opened on, so navigation
+  // closes the menu by derivation instead of an effect.
+  const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null)
+  const menuOpen = menuOpenFor !== null && menuOpenFor === pathname
+  const closeMenu = () => setMenuOpenFor(null)
   const activeHref =
     pendingHref && pendingFrom === pathname ? pendingHref : pathname
 
@@ -190,6 +195,7 @@ export function FloatingNavbar({
       // scrolls (small deltas) still accumulate and toggle the bar.
       if (delta > 8 && cur > 80) {
         setVisible(false)
+        closeMenu()
         lastY.current = cur
       } else if (delta < -8 || cur < 50) {
         setVisible(true)
@@ -199,6 +205,15 @@ export function FloatingNavbar({
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menuOpen])
 
   // Route changes can land at the top without firing scroll; reveal the bar
   // there. Deferred to a frame so the update happens in a callback.
@@ -216,10 +231,47 @@ export function FloatingNavbar({
     <div
       data-floating-nav=""
       className={cn(
-        "pointer-events-none fixed bottom-7 left-1/2 z-[10000] flex w-full max-w-[880px] -translate-x-1/2 justify-center px-4 transition-all duration-300 ease-out",
+        "pointer-events-none fixed bottom-[calc(1.75rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[10000] flex w-full max-w-[880px] -translate-x-1/2 flex-col items-stretch justify-center gap-2 px-4 transition-all duration-300 ease-out",
         visible ? "translate-y-0 opacity-100" : "translate-y-[120%] opacity-0"
       )}
     >
+      {menuOpen && (
+        <nav
+          id="mobile-nav-menu"
+          aria-label="Menu"
+          className="pointer-events-auto w-full rounded-3xl p-2 shadow-2xl backdrop-blur-xl md:hidden"
+          style={{
+            background: navBg,
+            border: `1px solid ${navBorder}`,
+            boxShadow: `0 12px 40px ${mix(gridBg, 22)}, 0 0 0 1px ${navRing}`,
+          }}
+        >
+          {items.map((item) => {
+            const active =
+              (activeHref?.startsWith(item.href) && item.href !== "/") ||
+              activeHref === item.href
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                onClick={(event) => {
+                  markPending(item.href)(event)
+                  closeMenu()
+                }}
+                className="flex min-h-11 items-center justify-between rounded-full px-4 text-[15px] font-medium"
+                style={{
+                  color: active ? "#ffffff" : muted,
+                  background: active ? accentBg : "transparent",
+                }}
+              >
+                {item.title}
+                {active && <span aria-hidden className="font-mono text-[8px] tracking-wide">ACTIVE</span>}
+              </Link>
+            )
+          })}
+        </nav>
+      )}
       <div
         className="pointer-events-auto flex w-full cursor-pointer items-center gap-3 rounded-full p-3 pl-3 shadow-2xl backdrop-blur-xl transition-transform hover:-translate-y-0.5 hover:scale-[1.015]"
         style={{
@@ -234,7 +286,7 @@ export function FloatingNavbar({
             href="/"
             aria-label="Home"
             onClick={markPending("/")}
-            className="flex items-center transition-[scale] ease-out active:scale-[0.98]"
+            className="flex min-h-11 items-center transition-[scale] ease-out active:scale-[0.98] md:min-h-0"
           >
             <LogoMark />
           </Link>
@@ -344,21 +396,31 @@ export function FloatingNavbar({
             }}
             aria-label={soundOn ? "Mute sound effects" : "Unmute sound effects"}
             title={soundOn ? "Mute sounds" : "Unmute sounds"}
-            className="grid h-8 w-8 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95"
+            className="grid h-11 w-11 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 md:h-8 md:w-8"
             style={{ color: muted }}
           >
             {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
           </button>
-          {/* Mobile nav fallback */}
+          {/* Mobile nav toggle */}
           <div className="flex items-center gap-1 md:hidden">
             <Separator
               orientation="vertical"
               className="mx-1 h-6"
               style={{ background: faintFg }}
             />
-            <span className="px-2 text-xs" style={{ color: muted }}>
-              Menu
-            </span>
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() =>
+                setMenuOpenFor(menuOpen ? null : pathname)
+              }
+              className="inline-flex min-h-11 items-center px-2 text-xs"
+              style={{ color: muted }}
+            >
+              {menuOpen ? "Close" : "Menu"}
+            </button>
           </div>
         </div>
       </div>

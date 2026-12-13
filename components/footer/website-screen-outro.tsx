@@ -445,6 +445,17 @@ export function WebsiteScreenOutro() {
   const [active, setActive] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const [ready, setReady] = useState(false)
+  // The live iframe is a second full copy of the site; on phones the monitor
+  // aperture is too small to read it. Keep it for `md` and up only.
+  const [wideEnough, setWideEnough] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)")
+    const sync = () => setWideEnough(media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [])
 
   useEffect(() => {
     const node = stage.current
@@ -518,7 +529,7 @@ export function WebsiteScreenOutro() {
             draggable={false}
           />
         )}
-        {showPreview && (
+        {showPreview && wideEnough && (
           <iframe
             className={styles.siteScreen}
             src="/?footer-preview=1"

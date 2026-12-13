@@ -32,8 +32,21 @@ export function ScrollRuler() {
   const markersRef = useRef<Marker[]>([])
   const [sections, setSections] = useState<Marker[]>([])
   const [activeIndex, setActiveIndex] = useState(0)
+  // The rail only renders at `xl` (see the wrapper class below); below that
+  // width its 129 tick spans, body ResizeObserver, and scroll painting are
+  // pure cost on phones and tablets.
+  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
+    const media = window.matchMedia("(min-width: 1280px)")
+    const sync = () => setEnabled(media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) return
     const rail = railRef.current,
       badge = badgeRef.current,
       value = valueRef.current
@@ -209,7 +222,7 @@ export function ScrollRuler() {
       rail.removeEventListener("click", click)
       rail.removeEventListener("keydown", keyboard)
     }
-  }, [])
+  }, [enabled])
 
   const jumpTo = (marker: Marker) => {
     playSfx(SFX.tap, 0.5, true)
@@ -233,6 +246,8 @@ export function ScrollRuler() {
       ))}
     </div>
   )
+
+  if (!enabled) return null
 
   return (
     <div className="group/ruler fixed inset-y-0 right-0 z-40 hidden w-32 select-none focus-within:w-56 hover:w-56 xl:block">

@@ -933,17 +933,26 @@ const solvePin = (body: Body, grab: Grab, target: THREE.Vector3) => {
   pushBody(body, r, normal.multiplyScalar(lambda))
 }
 
+// Intro settle: start just off equilibrium (strap and card tilted a few
+// degrees from hanging) so the first frames in view sway gently into place
+// instead of dropping in from horizontal. The sim is frozen at this pose
+// while offscreen (the RAF loop is visibility-gated), so this is the pose
+// the user first sees.
+const INTRO_TILT = 0.18
+
 const placeHanging = (sim: Simulation, layout: CardLayout, intro: boolean) => {
   const { nodes, previous, velocities, body, anchor } = sim
   nodes[0].copy(anchor)
   for (let i = 1; i <= JOINTS; i++) {
     nodes[i].copy(nodes[i - 1])
-    if (intro) nodes[i].x += sim.rest
-    else nodes[i].y -= sim.rest
+    if (intro) {
+      nodes[i].x += Math.sin(INTRO_TILT) * sim.rest
+      nodes[i].y -= Math.cos(INTRO_TILT) * sim.rest
+    } else nodes[i].y -= sim.rest
   }
   body.quaternion.identity()
   if (intro)
-    body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2)
+    body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), INTRO_TILT)
   body.hang.set(0, layout.hangY, 0)
   const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion)
   body.position.copy(nodes[JOINTS]).sub(offset)

@@ -1,6 +1,5 @@
 "use client"
 
-import { motion, useReducedMotion } from "motion/react"
 import dynamic from "next/dynamic"
 import { Deferred } from "@/components/runtime/deferred"
 
@@ -50,26 +49,20 @@ const ITEMS = [
 ] as const
 
 export function P2BentoGrid({ bleed = false }: { bleed?: boolean }) {
-  const reducedMotion = useReducedMotion()
-
   return (
     <div className="w-full max-w-none min-w-0 space-y-3">
       <div
         className={`mt-6 grid w-full min-w-0 ${bleed ? "bento-grid bento-grid--bleed" : "bento-grid"}`}
       >
         {ITEMS.map(({ key, Comp, area }) => (
-          <motion.div
+          <div
             key={key}
             className={`bento-${area} h-full w-full min-w-0 ${area === "notch" ? "relative z-10 overflow-visible" : ""}`}
-            initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: reducedMotion ? 0 : 0.3 }}
           >
             <Deferred>
               <Comp />
             </Deferred>
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>

@@ -5,7 +5,15 @@ import { usePathname } from "next/navigation"
 import { playTap } from "@/lib/sound"
 import AdaptiveDraftingGridBackground from "@/components/AdaptiveDraftingGridBackground"
 import { SiteFooter } from "@/components/site-footer"
-import { ColorPicker } from "@/components/ui/color-picker"
+import dynamic from "next/dynamic"
+
+// Gauntlet code (canvas sprite player) loads async so it never blocks the
+// first paint of any page; it is hidden until hovered on fine pointers.
+const ColorPicker = dynamic(
+  () =>
+    import("@/components/ui/color-picker").then((m) => m.ColorPicker),
+  { ssr: false }
+)
 
 export function SiteShell({
   children,
@@ -188,15 +196,17 @@ export function SiteShell({
               pointerEvents: "none",
             }}
           />
-          <div
-            style={{
-              transform: shown ? "translateY(0)" : "translateY(120%)",
-              opacity: shown ? 1 : 0,
-              transition:
-                "transform 450ms cubic-bezier(0.22,1,0.36,1), opacity 300ms",
-            }}
-          >
-            <ColorPicker onActiveChange={setGauntActive} />
+          <div className="origin-bottom-left scale-[0.62] sm:scale-100">
+            <div
+              style={{
+                transform: shown ? "translateY(0)" : "translateY(120%)",
+                opacity: shown ? 1 : 0,
+                transition:
+                  "transform 450ms cubic-bezier(0.22,1,0.36,1), opacity 300ms",
+              }}
+            >
+              <ColorPicker onActiveChange={setGauntActive} />
+            </div>
           </div>
         </div>
       )}
@@ -208,11 +218,10 @@ export function SiteShell({
         style={{
           position: "relative",
           zIndex: 1,
-          padding: "2rem",
           paddingBottom: "0",
           display: "flex",
           flexDirection: "column",
-          minHeight: "calc(100vh - 2rem)",
+          minHeight: "100vh",
           // Clips the viewport-wide hairlines (w-screen breakouts and
           // ±100vw screen-line pseudos) at the viewport edge so they
           // paint edge-to-edge without causing x-overscroll. `clip`
@@ -222,6 +231,12 @@ export function SiteShell({
         }}
       >
         <div style={{ flex: "1 0 auto", minWidth: 0 }}>{children}</div>
+        {/* Clearance for the fixed bottom bar on pages without the home
+            footer (whose outro already owns the bottom rhythm). Mobile
+            only — desktop page containers pad themselves. */}
+        {!showFooterResolved && !footerPreview && (
+          <div aria-hidden className="h-24 md:hidden" />
+        )}
         {showFooterResolved && !footerPreview && <SiteFooter />}
       </div>
     </div>

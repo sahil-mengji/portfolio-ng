@@ -49,7 +49,7 @@ export function NavItem({
     <Link
       data-active={active}
       className={cn(
-        "text-sm font-medium text-muted-foreground transition-[color] hover:text-foreground data-active:text-foreground",
+        "inline-flex min-h-11 items-center px-2 text-sm font-medium text-muted-foreground transition-[color] hover:text-foreground data-active:text-foreground md:min-h-0 md:px-0",
         className
       )}
       {...props}

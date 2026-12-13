@@ -31,7 +31,7 @@ function PronounceMyName() {
       onClick={speak}
       aria-label="Pronounce my name"
       title="Pronounce my name"
-      className="grid size-6 place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100"
+      className="grid size-11 shrink-0 place-items-center rounded-full opacity-60 transition-opacity hover:opacity-100 sm:size-6"
     >
       <Volume2 size={14} />
     </button>
@@ -181,7 +181,7 @@ export function ProfileHeader() {
 
             <div className={cn("flex flex-1 flex-col border-t", LINE)}>
               <div className="relative flex items-stretch gap-2 pl-4">
-                <h1 className="relative z-10 -translate-y-px font-heading text-5xl font-semibold tracking-tight md:text-7xl lg:text-8xl">
+                <h1 className="relative z-10 min-w-0 -translate-y-px font-heading text-[clamp(2rem,11vw,3rem)] font-semibold tracking-tight sm:text-5xl md:text-7xl lg:text-8xl">
                   <HeroWordPreview kind="identity" name>
                     <ScrambleReveal
                       as="span"
@@ -222,7 +222,7 @@ export function ProfileHeader() {
                   trigger="mount"
                   delay={320}
                   stagger={5}
-                  className="shrink-0 font-mono text-xl text-foreground"
+                  className="shrink-0 font-mono text-lg text-foreground sm:text-xl"
                 >
                   Product Designer
                 </ScrambleReveal>
@@ -271,7 +271,7 @@ export function ProfileHeader() {
                       LINE
                     )}
                   >
-                    <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
+                    <p className="max-w-2xl font-mono text-base text-balance text-foreground sm:text-xl">
                       <ScrambleReveal
                         as="span"
                         trigger="mount"
@@ -289,7 +289,7 @@ export function ProfileHeader() {
                         drives everything.
                       </ScrambleReveal>
                     </p>
-                    <p className="max-w-2xl font-mono text-xl text-balance text-foreground">
+                    <p className="max-w-2xl font-mono text-base text-balance text-foreground sm:text-xl">
                       <ScrambleReveal
                         as="span"
                         trigger="mount"
@@ -369,7 +369,7 @@ export function ProfileHeader() {
         {/* Avatar image: pinned absolute to the max-width section —
             bottom/right flush to its edges, top clears the smallest
             golden arc (21 of the 233-unit height). */}
-        <div className="absolute top-[calc(var(--figH)*21/233)] right-0 bottom-0 z-10 aspect-square w-auto overflow-visible max-md:top-auto max-md:right-4 max-md:bottom-4 max-md:h-28 max-md:w-28">
+        <div className="absolute top-[calc(var(--figH)*21/233)] right-0 bottom-0 z-10 aspect-square w-auto overflow-visible max-md:relative max-md:top-auto max-md:right-auto max-md:bottom-auto max-md:mx-auto max-md:my-5 max-md:h-28 max-md:w-28 max-md:shrink-0">
           <Image
             className="h-full w-full rounded-full object-cover ring-1 ring-border ring-offset-0 ring-offset-background select-none"
             alt="Sahil Mengji"
@@ -377,7 +377,7 @@ export function ProfileHeader() {
             width={600}
             height={600}
             priority
-            sizes="(max-width: 768px) 48vw, 520px"
+            sizes="(max-width: 767px) 112px, 520px"
           />
         </div>
       </div>

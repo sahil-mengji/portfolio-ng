@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import { ViewTransitions } from "next-view-transitions"
 import { NuqsAdapter } from "nuqs/adapters/next/app"
@@ -11,6 +11,12 @@ import { PersistentNavbar } from "@/components/persistent-navbar"
 import { fontVariables } from "@/lib/fonts"
 import { Agentation } from "agentation"
 import { cn } from "@/lib/utils"
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
 
 export const metadata: Metadata = {
   title: {

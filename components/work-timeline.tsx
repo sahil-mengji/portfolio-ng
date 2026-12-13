@@ -88,7 +88,7 @@ function ExpandableRole({
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open || preview}
             aria-label={open ? `Collapse ${r.title}` : `Expand ${r.title}`}
-            className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-current opacity-60 transition hover:opacity-100"
+            className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full border border-current opacity-60 transition hover:opacity-100 md:size-7"
           >
             <ChevronDown
               size={14}
@@ -163,6 +163,9 @@ export function WorkCompany({ w }: { w: WorkExp }) {
               <img
                 src={w.logo}
                 alt={`${w.company} logo`}
+                width={32}
+                height={32}
+                decoding="async"
                 className="block h-8 w-8 bg-white object-contain"
                 style={
                   {
@@ -191,7 +194,7 @@ export function WorkCompany({ w }: { w: WorkExp }) {
                   setHeadingHovered(false)
                 }}
                 aria-expanded={isExpanded}
-                className="inline-flex items-center gap-1 text-xs font-medium underline underline-offset-4"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-medium underline underline-offset-4 md:min-h-0"
               >
                 <ChevronDown
                   size={14}

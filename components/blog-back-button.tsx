@@ -36,7 +36,7 @@ export function BlogBackButton() {
       <button
         type="button"
         onClick={goBack}
-        className="cursor-pointer transition-opacity hover:opacity-60"
+        className="inline-flex min-h-11 cursor-pointer items-center transition-opacity hover:opacity-60 md:min-h-0"
       >
         ← Back
       </button>

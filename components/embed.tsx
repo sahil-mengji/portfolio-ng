@@ -48,7 +48,7 @@ export function FramedImage({
   canZoom?: boolean
 }) {
   // eslint-disable-next-line jsx-a11y/alt-text
-  const image = <img {...props} />
+  const image = <img loading="lazy" decoding="async" {...props} />
 
   return (
     <figure className="relative [&_img]:rounded-xl">

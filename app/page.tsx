@@ -15,7 +15,7 @@ import { PostCard } from "@/components/post-card"
 import { P2BentoGrid } from "@/components/bento/P2BentoGrid"
 import { VerticalBannerTabs } from "@/components/vertical-banner-tabs"
 
-import { LanyardCircuitBadge } from "@/components/lanyard-circuit-badge"
+import { LanyardViewportGate } from "@/components/lanyard-viewport-gate"
 // import { LaptopBack } from "@/components/laptop-back"
 // import { OrbitSpread } from "@/components/orbit-spread"
 import { ProfileHeader } from "@/components/profile-header"
@@ -80,7 +80,7 @@ export default function Page() {
 
       {/* BENTO — grid with breathing room, closed below by a hatch band
           (the hero's own closing band above doubles as its top rule) */}
-      <div className="px-8 pt-12 pb-10 md:px-16 md:pb-12">
+      <div className="pt-12 pb-10 md:pb-12">
         {/* BENTO GRID – edge-to-edge tracks, pinned left + right by the
             same 1px fine measure rules as the rest of the sheet */}
         <div
@@ -134,8 +134,8 @@ export default function Page() {
             of VerticalBannerTabs so the lanyard stops flush and never
             overlaps the Blogs section. */}
         <div className="relative">
-          <div className="pointer-events-none sticky top-[calc(100svh_-_740px)] z-[160] -ml-8 h-[740px] w-screen max-w-[100vw] md:top-[calc(100svh_-_980px)] md:-ml-16 md:h-[980px]">
-            <LanyardCircuitBadge />
+          <div className="pointer-events-none sticky top-[calc(100svh_-_980px)] z-[160] h-0 w-screen max-w-[100vw] lg:top-[calc(100svh_-_980px)] lg:ml-8 lg:h-[980px]">
+            <LanyardViewportGate />
           </div>
           {/* Statement: big Instrument Serif lead-in, starting exactly at the
               intersection of the horizontal band and the vertical hatch
@@ -144,7 +144,7 @@ export default function Page() {
               outer edge pinned to the right vertical measure rule. The
               negative top margin cancels the lanyard's flow height so the
               sticky track still ends at VerticalBannerTabs' bottom edge. */}
-          <div className="relative -mt-[740px] flex flex-wrap items-center gap-0 pl-[calc((100vw_-_92rem)/2)] md:-mt-[980px]">
+          <div className="relative mx-16 flex flex-wrap items-center gap-0 pl-[calc((100vw_-_92rem)/2)] md:mx-24 lg:-mt-[980px]">
             {/* md:pl-[max(2rem,)] */}
             <Subheading className="relative z-[121] min-w-56 flex-1 !text-5xl md:!text-8xl">
               Proof <br /> of work.

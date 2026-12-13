@@ -124,7 +124,7 @@ export default function VaultPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:min-h-0"
                 >
                   {section.title}
                 </a>
@@ -176,25 +176,25 @@ export default function VaultPage() {
               <div className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
                 <Link
                   href="/stickers"
-                  className="underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current"
+                  className="inline-flex min-h-11 items-center underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current md:min-h-0"
                 >
                   Sticker drawer ↗
                 </Link>
                 <Link
                   href="/showcase"
-                  className="underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current"
+                  className="inline-flex min-h-11 items-center underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current md:min-h-0"
                 >
                   Showcase ↗
                 </Link>
                 <Link
                   href="/blogs"
-                  className="underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current"
+                  className="inline-flex min-h-11 items-center underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current md:min-h-0"
                 >
                   All writing ↗
                 </Link>
                 <Link
                   href="/design-system"
-                  className="underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current"
+                  className="inline-flex min-h-11 items-center underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current md:min-h-0"
                 >
                   Design system ↗
                 </Link>

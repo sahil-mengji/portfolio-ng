@@ -111,6 +111,14 @@
   }
 }
 
+/* Phones are portrait: a 100svh stage would strand the desk (width-bound)
+   in hundreds of pixels of empty background. Size to the art instead. */
+@media (max-width: 767px) {
+  .outro {
+    min-height: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .artboard,
   .artboard[data-preview-ready="true"] {

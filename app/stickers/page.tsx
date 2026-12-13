@@ -80,7 +80,10 @@ export default function StickersPage() {
     <SiteShell showHatch={false}>
       <main className="mx-auto max-w-7xl py-10 md:py-16">
         <header className="mb-14 max-w-3xl">
-          <Link href="/" className="text-sm underline underline-offset-4">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 md:min-h-0"
+          >
             ← Back to the portfolio
           </Link>
           <p className="mt-12 font-mono text-xs tracking-[.2em] uppercase">
@@ -105,7 +108,7 @@ export default function StickersPage() {
               <a
                 key={id}
                 href={`#${id}`}
-                className="underline underline-offset-4"
+                className="inline-flex min-h-11 items-center underline underline-offset-4 md:min-h-0"
               >
                 {number} / {title}
               </a>

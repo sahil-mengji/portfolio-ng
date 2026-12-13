@@ -88,6 +88,18 @@ export function BentoMapBox() {
   const darkMap = hexToOklch(ink).l > 0.65
   const [raw, setRaw] = useState<StyleSpecification | null>(null)
   const [failed, setFailed] = useState(false)
+  // On coarse pointers the map spans the full column width; an
+  // interactive drag/zoom layer there would trap the page's vertical
+  // scroll. Keep it a framed picture on touch, a map on fine pointers.
+  const [coarse, setCoarse] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia("(pointer: coarse) and (max-width: 1023px)")
+    const sync = () => setCoarse(media.matches)
+    sync()
+    media.addEventListener("change", sync)
+    return () => media.removeEventListener("change", sync)
+  }, [])
   const sceneRef = useRef<HTMLDivElement>(null)
   const { animated } = useElementActivity(sceneRef)
   const waterTone = isOverridden ? palette.secondary : "#aac8e5"
@@ -133,6 +145,8 @@ export function BentoMapBox() {
             bearing={0}
             maxPitch={0}
             scrollZoom={false}
+            dragPan={!coarse}
+            touchZoomRotate={!coarse}
             dragRotate={false}
             touchPitch={false}
             attributionControl={false}

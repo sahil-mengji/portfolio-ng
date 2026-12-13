@@ -85,6 +85,64 @@ After the layout and interaction follow-ups, `docs/performance/after-homepage.js
 
 An earlier whole-repository lint snapshot reported 69 errors and 36 warnings in active older components, chiefly explicit `any` types and React refs/effect rules. The scoped runtime checks and production build passing do not mean that the entire repository is lint-clean.
 
+## Mobile responsiveness + performance pass (2026-12-13)
+
+Desktop (`md`/`lg`) layouts, visuals, and features are unchanged; every fix below is
+gated below its breakpoint or is a pure load-order change. Verified at 320/390/768/1440px
+with production builds: no horizontal overflow on any route, no page errors, the mobile menu
+navigates, gauntlet hover/snap and the desktop footer preview still work.
+
+Homepage sections:
+
+- **Lanyard (Proof/Index):** the three.js badge now mounts only at `lg` and up via
+  `LanyardViewportGate` (`components/lanyard-viewport-gate.tsx`), which dynamic-imports the
+  badge module. Below `lg` the banner tabs are full-width, so the sticky 3D card previously
+  covered the Work/Education content it floats over; phones also no longer download three.js
+  at all. The reserved sticky track collapses (`h-0`, no negative margin) below `lg`.
+- **Floating navbar:** the mobile `Menu` label was a dead `<span>` — it is now a real toggle
+  opening an in-bar menu panel (44px rows, active state, Escape/scroll/route close). Sound and
+  logo targets are 44px on mobile only; the bar respects `safe-area-inset-bottom`. The bar also
+  switched from `framer-motion` to `motion/react`, so the layout no longer ships both
+  animation libraries.
+- **Hero:** the avatar is in-flow (centered under the CTAs) below `md` instead of absolutely
+  positioned over the bio text; bio/name type steps down below `sm`; the pronunciation button
+  is 44px on mobile; the avatar `sizes` now matches its 112px mobile render.
+- **Banner tabs:** hover photo previews are gated to non-touch pointers (they previously
+  tracked the finger mid-scroll); panel padding tightens below `sm`; achievement photos moved
+  to `next/image` (30vw mobile sizes).
+- **Bento:** shell and homepage-wrapper side padding removed entirely (sections span
+  edge-to-edge; only components' own internal padding remains);
+  Proof circles shrink below `sm` so the 4×2 grid fits one row; the map disables drag-pan and
+  touch-zoom on coarse pointers under `lg` so its full-width card no longer traps page scroll.
+- **Footer:** the outro stage is no longer `100svh` on phones (the width-bound desk art sat in
+  a full viewport of empty background), and the live-site iframe — a second full copy of the
+  app — only loads at `md` and up, where the monitor aperture is readable.
+- **Scroll ruler / gauntlet:** the ruler (129 tick spans + body `ResizeObserver`) unmounts
+  below `xl`, where CSS already hid it; the gauntlet `ColorPicker` is code-split via
+  `next/dynamic` and scaled to 62% below `sm` so the hand stops covering body text.
+
+Global / other routes: `viewportFit: "cover"`; AVIF/WebP formats and `lucide-react`
+package-import optimization in `next.config.ts`; `next/image` for allow-listed MDX images
+(rollout is inert today — article images use `FramedImage`, kept raw for zoom fidelity);
+44px targets for showcase filters, vault shelf links, sticker-sheet links, and the blog back
+button (all `md:`-reset); bottom clearance for the fixed bar on footer-less pages (mobile only).
+
+Measured (same machine, production build, resource timing, HEAD → this pass):
+
+| Observation (390px) | Before | After |
+| ------------------- | -----: | ----: |
+| Initial JS (encoded) | 626,548 B | 464,990 B (−26%) |
+| JS through scroll visit | 1,074,140 B | 911,178 B (−15%) |
+| Initial canvases | 3 (incl. 3D) | 1 (gauntlet) |
+
+Desktop 1440px initial/total JS is unchanged within noise (735,532 → 728,467 B initial),
+as intended. The scripted-scroll frame numbers from `scripts/audit-performance.mjs` were not
+comparable this run (machine load from other apps); they are not claimed here.
+
+Known pre-existing quirk (verified identical on HEAD): `FramedImage` photos paint offset
+inside a black frame in headless Chrome screenshots at both viewports, while DOM rects align;
+untouched by this pass.
+
 ## Conventions for future work
 
 Use `useElementActivity` for looping visual work and stop it when inactive. Prefer CSS/Motion transforms and opacity; reserve React state for meaningful UI state changes. Schedule low-frame-rate canvases at their actual drawing cadence and clean up observers, listeners, timers, and renderers on unmount. Expensive optional content should reserve layout and load near the viewport. Keep article bodies and source files on the server. Measure cold initialization separately from steady-state interactions before claiming animation improvements.

@@ -672,6 +672,7 @@ export function BentoGalleryBox() {
                 ref={setSrcRef(i)}
                 src={t.src}
                 alt={t.alt}
+                loading="lazy"
                 decoding="async"
                 draggable={false}
                 className="absolute inset-0 h-full w-full object-cover"
