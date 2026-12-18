@@ -859,27 +859,114 @@
   font-size: clamp(68px, min(44cqw, 60cqh), 408px);
   letter-spacing: 0.01em;
   line-height: 0.48;
+  /* Base .wordmark draws a text-shadow that otherwise paints above the
+     transparent clipped fill and muddies the foil. */
+  text-shadow: none;
+  /* Flatten 3D context on the wordmark wrapper so background-clip: text
+     never leaks or freezes inside the preserve-3d nameplate */
+  transform-style: flat;
+  isolation: isolate;
   transform: rotate(-25deg);
   transform-origin: center;
+  /* Keep drop-shadow on the parent, NEVER on the background-clipped span */
+  filter: drop-shadow(
+    2px 4px 0 color-mix(in srgb, var(--badge-shell, #1c292b) 72%, black)
+  );
 }
+
 .lanyardCell .wordmark span:nth-child(2) {
   transform: translateX(0.5em);
 }
+
 .lanyardCell .wordmark span {
+  /* Keep the original two-line flow/positioning completely untouched; the
+     foil is painted by an oversized, absolutely-positioned ::before layer. */
+  position: relative;
   display: table;
   margin-inline: auto;
   padding: 0;
-  -webkit-text-stroke: 10px
+  line-height: 0.44;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+.lanyardCell .wordmark span::before {
+  content: attr(data-text);
+  position: absolute;
+  top: -0.44em;
+  left: -0.16em;
+  padding: 0.44em 0.16em 0.54em;
+  line-height: 0.44;
+  white-space: pre;
+  pointer-events: none;
+
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  /* Prismatic pastel foil sampled from the back-face grating shader:
+     peach cream -> pale lime -> mint -> aqua -> cyan -> sky -> periwinkle ->
+     lavender -> orchid -> rose, cycling twice per line so several hues stay
+     visible simultaneously, plus a moving white glint and a soft sheen. */
+  background-image:
+    linear-gradient(
+      110deg,
+      transparent 42%,
+      rgba(255, 255, 255, 0.28) 46.5%,
+      rgba(255, 255, 255, 0.94) 49.3%,
+      #ffffff 50%,
+      rgba(255, 255, 255, 0.94) 50.7%,
+      rgba(255, 255, 255, 0.28) 53.5%,
+      transparent 58%
+    ),
+    linear-gradient(
+      68deg,
+      transparent 18%,
+      rgba(255, 255, 255, 0.26) 36%,
+      transparent 52%,
+      rgba(255, 255, 255, 0.18) 72%,
+      transparent 88%
+    ),
+    repeating-linear-gradient(
+      118deg,
+      rgba(245, 208, 196, 0.94) 0%,
+      rgba(236, 214, 191, 0.94) 3.3%,
+      rgba(219, 232, 193, 0.94) 7%,
+      rgba(194, 239, 195, 0.94) 10.7%,
+      rgba(162, 239, 201, 0.94) 14.4%,
+      rgba(147, 233, 217, 0.94) 18.1%,
+      rgba(139, 217, 233, 0.94) 21.8%,
+      rgba(146, 200, 236, 0.94) 25.5%,
+      rgba(169, 183, 240, 0.94) 29.2%,
+      rgba(194, 173, 232, 0.94) 32.9%,
+      rgba(217, 171, 221, 0.94) 36.6%,
+      rgba(233, 174, 202, 0.94) 40.3%,
+      rgba(241, 191, 195, 0.94) 44%
+    ),
+    linear-gradient(180deg, #ffffff 0%, #eef5f2 42%, #ffffff 55%, #dbe7e1 100%);
+
+  background-size:
+    230% 230%,
+    200% 200%,
+    118% 118%,
+    100% 100%;
+
+  background-position:
+    calc(var(--holo-x, 50%) * 1.7 - 35%) calc(var(--holo-y, 50%) * 1.7 - 35%),
+    calc(100% - var(--holo-x, 50%)) var(--holo-y, 50%),
+    calc(var(--holo-x, 50%) * 1.18 - 9%) calc(var(--holo-y, 50%) * 1.18 - 9%),
+    50% 50%;
+
+  /* Themed ink outline around the foil fill */
+  -webkit-text-stroke: 3px
     color-mix(
       in srgb,
       var(--badge-ink, #d1e3d4) 58%,
       var(--badge-shell, #1c292b)
     );
   paint-order: stroke fill;
-  text-shadow:
-    2px 3px 0 color-mix(in srgb, var(--badge-shell, #1c292b) 55%, black),
-    0 5px 10px #0008;
-  line-height: 0.44;
 }
 .lanyardCell .subtitle {
   font-size: 30px;

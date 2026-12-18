@@ -11,39 +11,14 @@ const subscribeOrigin = () => () => {}
 const clientOrigin = () => window.location.origin
 const serverOrigin = () => ""
 
-/** Inline the public QR SVG; only recolor modules so the theme controls ink. */
-function inlineQrMarkup(source: string) {
-  const start = source.indexOf("<svg")
-  const markup = start >= 0 ? source.slice(start) : source
-  return markup
-    .replace(/fill="black"/g, 'fill="currentColor"')
-    .replace(/fill="white"/g, 'fill="transparent"')
-}
-
 export function BentoExtraBox() {
   const { palette, isOverridden } = useThemeColorContext()
   const surface = isOverridden ? palette.surface : DEFAULT_SURFACE
   const ink = readableInkOn(surface)
   const url = useSyncExternalStore(subscribeOrigin, clientOrigin, serverOrigin)
-  const [markup, setMarkup] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [failed, setFailed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetch("/qrcode_c2.svg")
-      .then((response) => (response.ok ? response.text() : Promise.reject()))
-      .then((source) => {
-        if (!cancelled) setMarkup(inlineQrMarkup(source))
-      })
-      .catch(() => {
-        /* Leave the cell without a code if the SVG cannot be loaded. */
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   useEffect(() => {
     return () => {
@@ -77,12 +52,24 @@ export function BentoExtraBox() {
         className="group/qr absolute inset-0.5 grid place-items-center rounded-lg outline-offset-2 focus-visible:outline-2"
         style={{ color: ink }}
       >
-        {markup ? (
+        {/* The QR is a CSS alpha mask instead of ~2,900 inline SVG nodes:
+            the background colour paints the modules and follows the theme. */}
+        <span aria-hidden className="block h-full w-full scale-[1.1667]">
           <span
-            className="block h-full w-full scale-[1.1667] [&>svg]:block [&>svg]:h-full [&>svg]:w-full [&>svg]:bg-transparent"
-            dangerouslySetInnerHTML={{ __html: markup }}
+            className="block h-full w-full"
+            style={{
+              backgroundColor: ink,
+              WebkitMaskImage: "url(/qrcode_mask.svg)",
+              WebkitMaskPosition: "center",
+              WebkitMaskRepeat: "no-repeat",
+              WebkitMaskSize: "100% 100%",
+              maskImage: "url(/qrcode_mask.svg)",
+              maskPosition: "center",
+              maskRepeat: "no-repeat",
+              maskSize: "100% 100%",
+            }}
           />
-        ) : null}
+        </span>
         <span
           className={`pointer-events-none absolute grid size-[19%] place-items-center rounded-[25%] border-[3px] shadow-sm transition-opacity duration-200 ${
             copied

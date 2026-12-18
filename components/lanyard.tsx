@@ -32,6 +32,13 @@ export interface LanyardProps {
   cardColor?: string
   orientation?: Orientation
   finish?: Finish
+  /** Holographic foil strength (0..1) applied to the back face only,
+   *  independent of `finish` (which drives the front). 0 = off. */
+  backFoil?: number
+  /** Luminance mask gating `backFoil` (white = full foil, black = matte),
+   *  sampled in the back foil shader. Omitted = all white, preserving the
+   *  ink-driven foil across the whole back. */
+  backFoilMask?: string
   cornerRadius?: number
   size?: number
   anchor?: Anchor
@@ -58,6 +65,8 @@ interface Settings {
   cardColor: string
   orientation: Orientation
   finish: Finish
+  backFoil: number
+  backFoilMask?: string
   cornerRadius: number
   size: number
   anchor: Anchor
@@ -77,6 +86,7 @@ interface Settings {
 interface Images {
   front: HTMLImageElement | null
   back: HTMLImageElement | null
+  backMask: HTMLImageElement | null
   strap: HTMLImageElement | null
 }
 
@@ -243,8 +253,9 @@ vFoilX = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
 vFoilY = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 `
 
-const FOIL_FRAGMENT_HEAD = `
+const foilFragmentHead = (masked: boolean) => `
 uniform float foilStrength;
+${masked ? "uniform sampler2D uBackFoilMask;" : ""}
 uniform float foilAspect;
 uniform vec3 foilKey;
 uniform vec3 foilFill;
@@ -305,7 +316,7 @@ vec3 foilShard(vec2 p) {
 }
 `
 
-const FOIL_FRAGMENT_BODY = `
+const foilFragmentBody = (masked: boolean) => `
 if (foilStrength > 0.0) {
   vec3 foilView = normalize(vViewPosition);
   vec3 foilNormal = normalize(normal);
@@ -319,20 +330,11 @@ if (foilStrength > 0.0) {
   rainbow += 0.6 * foilGrating(dot(foilTop + foilView, grating), spacing);
   rainbow *= 0.8 + 0.2 * smoothstep(0.0, 0.04, shard.z);
   rainbow = max(rainbow - 0.35 * min(rainbow.r, min(rainbow.g, rainbow.b)), 0.0);
-  vec2 grid = foilP * 64.0;
-  vec2 cell = floor(grid);
-  vec2 jitter = vec2(foilHash(cell + 1.7), foilHash(cell + 9.2));
-  float flake = smoothstep(0.32, 0.06, length(fract(grid) - jitter * 0.6 - 0.2)) * step(0.45, foilHash(cell + 4.4));
-  vec3 facet = normalize(foilNormal + (vFoilX * (jitter.x - 0.5) + vFoilY * (jitter.y - 0.5)) * 0.8);
-  float glint = pow(max(dot(reflect(-foilKey, facet), foilView), 0.0), 28.0);
-  glint += 0.7 * pow(max(dot(reflect(-foilTop, facet), foilView), 0.0), 28.0);
-  float fine = 1.0 - smoothstep(0.35, 0.9, max(fwidth(grid.x), fwidth(grid.y)));
-  vec3 sparkle = flake * glint * fine * (vec3(0.7) + foilGrating(dot(foilKey + foilView, grating) + jitter.x * 0.4, spacing));
   float ink = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  float foil = foilStrength * (0.08 + 0.92 * smoothstep(0.04, 0.7, ink));
+  float foil = foilStrength * (0.08 + 0.92 * smoothstep(0.04, 0.7, ink))${masked ? " * texture2D(uBackFoilMask, vFoilUv).r" : ""};
   float facing = clamp(dot(foilNormal, foilView), 0.0, 1.0);
   float tint = clamp(dot(rainbow, vec3(0.4)), 0.0, 1.0);
-  outgoingLight = outgoingLight * (1.0 - foil * (0.3 + 0.32 * tint)) + (rainbow * 0.62 * (0.4 + 0.6 * facing) + sparkle * 1.6) * foil;
+  outgoingLight = outgoingLight * (1.0 - foil * (0.3 + 0.32 * tint)) + (rainbow * 0.62 * (0.4 + 0.6 * facing)) * foil;
 }
 `
 
@@ -773,6 +775,20 @@ const paintFace = (
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit)
 }
 
+// Back foil mask: black (matte) base with the mask image fitted exactly
+// like the back artwork, so mask texels line up with the back map.
+const paintMask = (
+  canvas: HTMLCanvasElement,
+  image: HTMLImageElement | null,
+  fit: ImageFit
+) => {
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return
+  ctx.fillStyle = "#000000"
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit)
+}
+
 const paintStrap = (
   canvas: HTMLCanvasElement,
   image: HTMLImageElement | null,
@@ -1115,7 +1131,9 @@ const stepSimulation = (
 
   let energy = body.velocity.lengthSq() + body.angular.lengthSq() * 0.3
   for (let i = 1; i < JOINTS; i++) energy += velocities[i].lengthSq() * 0.05
-  sim.calm = energy < 2e-4 ? sim.calm + dt : 0
+  // Stop the loop once the remaining sway is sub-pixel (the old 2e-4
+  // threshold kept rendering for nearly a minute after the intro swing).
+  sim.calm = energy < 4e-3 ? sim.calm + dt : 0
 }
 
 const Lanyard = ({
@@ -1125,6 +1143,8 @@ const Lanyard = ({
   cardColor = "#ffffff",
   orientation = "portrait",
   finish = "glossy",
+  backFoil = 0,
+  backFoilMask,
   cornerRadius = 0.3,
   size = 0.6,
   anchor = "center",
@@ -1136,7 +1156,7 @@ const Lanyard = ({
   gravity = 1,
   damping = 0.5,
   elasticity = 0.5,
-  breeze = 0.5,
+  breeze = 0,
   interactive = true,
   intro = true,
   faceOverlayRef,
@@ -1155,6 +1175,8 @@ const Lanyard = ({
       cardColor,
       orientation: orientation === "landscape" ? "landscape" : "portrait",
       finish,
+      backFoil,
+      backFoilMask,
       cornerRadius,
       size,
       anchor,
@@ -1209,12 +1231,21 @@ const Lanyard = ({
     scene.add(keyLight, fillLight)
 
     const imageCache = new Map<string, Promise<HTMLImageElement | null>>()
-    const images: Images = { front: null, back: null, strap: null }
+    const images: Images = {
+      front: null,
+      back: null,
+      backMask: null,
+      strap: null,
+    }
     const frontCanvas = document.createElement("canvas")
     const backCanvas = document.createElement("canvas")
+    const backMaskCanvas = document.createElement("canvas")
     const strapCanvas = document.createElement("canvas")
     const frontTexture = makeCanvasTexture(frontCanvas, anisotropy)
     const backTexture = makeCanvasTexture(backCanvas, anisotropy)
+    const backMaskTexture = makeCanvasTexture(backMaskCanvas, anisotropy)
+    // Grayscale mask stays linear (no sRGB decode) so #888 means 0.53.
+    backMaskTexture.colorSpace = THREE.NoColorSpace
     const strapTexture = makeCanvasTexture(strapCanvas, anisotropy)
     strapTexture.wrapS = THREE.ClampToEdgeWrapping
     strapTexture.wrapT = THREE.RepeatWrapping
@@ -1227,24 +1258,48 @@ const Lanyard = ({
       foilFill: { value: new THREE.Vector3() },
       foilTop: { value: new THREE.Vector3() },
     }
-    const injectFoil = (shader: THREE.WebGLProgramParametersWithUniforms) => {
-      Object.assign(shader.uniforms, foilUniforms)
-      shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", `#include <common>\n${FOIL_VERTEX_HEAD}`)
-        .replace(
-          "#include <project_vertex>",
-          `#include <project_vertex>\n${FOIL_VERTEX_BODY}`
-        )
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          "#include <common>",
-          `#include <common>\n${FOIL_FRAGMENT_HEAD}`
-        )
-        .replace(
-          "#include <opaque_fragment>",
-          `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`
-        )
+    // Back face gets its own uniforms so its foil strength can be set
+    // independently of (and cheaper than) the front finish foil. Its mask
+    // defaults to a 1x1 white texture (foil everywhere, ink-driven as
+    // before) and is swapped for the painted mask when one is supplied.
+    const whiteMaskTexture = new THREE.DataTexture(
+      new Uint8Array([255, 255, 255, 255]),
+      1,
+      1
+    )
+    whiteMaskTexture.colorSpace = THREE.NoColorSpace
+    whiteMaskTexture.needsUpdate = true
+    const backFoilUniforms = {
+      foilStrength: { value: 0 },
+      foilAspect: { value: 1.4 },
+      foilKey: { value: new THREE.Vector3() },
+      foilFill: { value: new THREE.Vector3() },
+      foilTop: { value: new THREE.Vector3() },
+      uBackFoilMask: { value: whiteMaskTexture as THREE.Texture },
     }
+    const makeFoilInjector =
+      (uniforms: typeof foilUniforms, masked = false) =>
+      (shader: THREE.WebGLProgramParametersWithUniforms) => {
+        Object.assign(shader.uniforms, uniforms)
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            "#include <common>",
+            `#include <common>\n${FOIL_VERTEX_HEAD}`
+          )
+          .replace(
+            "#include <project_vertex>",
+            `#include <project_vertex>\n${FOIL_VERTEX_BODY}`
+          )
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            "#include <common>",
+            `#include <common>\n${foilFragmentHead(masked)}`
+          )
+          .replace(
+            "#include <opaque_fragment>",
+            `${foilFragmentBody(masked)}\n#include <opaque_fragment>`
+          )
+      }
 
     const frontMaterial = new THREE.MeshPhysicalMaterial({
       map: frontTexture,
@@ -1256,8 +1311,10 @@ const Lanyard = ({
       normalMap: grain,
       normalScale: new THREE.Vector2(0.06, 0.06),
     })
-    frontMaterial.onBeforeCompile = injectFoil
-    backMaterial.onBeforeCompile = injectFoil
+    frontMaterial.onBeforeCompile = makeFoilInjector(foilUniforms)
+    backMaterial.onBeforeCompile = makeFoilInjector(backFoilUniforms, true)
+    frontMaterial.customProgramCacheKey = () => "foil-front"
+    backMaterial.customProgramCacheKey = () => "foil-back"
     const edgeMaterial = new THREE.MeshPhysicalMaterial()
     const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 })
     const bandMaterial = new THREE.MeshPhysicalMaterial({
@@ -1321,7 +1378,23 @@ const Lanyard = ({
     let placed = false
     let hovering = false
     let hoverPoint: Point | null = null
+    let hoverNdc: { x: number; y: number } | null = null
     let press: Press | null = null
+    // The overlay follows the card every animated frame; its screen-space box
+    // inside the container only changes when the container resizes.
+    const canvasBox = { left: 0, top: 0, width: 1, height: 1 }
+    let overlayVisible = false
+    let overlayTransform = ""
+    let overlayHoloX = ""
+    let overlayHoloY = ""
+    const measureCanvasBox = () => {
+      const cr = canvas.getBoundingClientRect()
+      const pr = container.getBoundingClientRect()
+      canvasBox.left = cr.left - pr.left
+      canvasBox.top = cr.top - pr.top
+      canvasBox.width = cr.width
+      canvasBox.height = cr.height
+    }
     let imageToken = 0
     const reducedMotion =
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
@@ -1336,11 +1409,18 @@ const Lanyard = ({
         frontCanvas.height = height
         backCanvas.width = width
         backCanvas.height = height
+        backMaskCanvas.width = width
+        backMaskCanvas.height = height
       }
       paintFace(frontCanvas, images.front, color, s.imageFit)
       paintFace(backCanvas, images.back || images.front, color, s.imageFit)
+      paintMask(backMaskCanvas, images.backMask, s.imageFit)
       frontTexture.needsUpdate = true
       backTexture.needsUpdate = true
+      backMaskTexture.needsUpdate = true
+      backFoilUniforms.uBackFoilMask.value = images.backMask
+        ? backMaskTexture
+        : whiteMaskTexture
       start()
     }
 
@@ -1381,6 +1461,18 @@ const Lanyard = ({
         .normalize()
         .transformDirection(camera.matrixWorldInverse)
       foilUniforms.foilTop.value
+        .set(0.5, 4.5, 8)
+        .normalize()
+        .transformDirection(camera.matrixWorldInverse)
+      backFoilUniforms.foilKey.value
+        .set(-2.5, 4, 6)
+        .normalize()
+        .transformDirection(camera.matrixWorldInverse)
+      backFoilUniforms.foilFill.value
+        .set(3, -1, 4)
+        .normalize()
+        .transformDirection(camera.matrixWorldInverse)
+      backFoilUniforms.foilTop.value
         .set(0.5, 4.5, 8)
         .normalize()
         .transformDirection(camera.matrixWorldInverse)
@@ -1425,17 +1517,19 @@ const Lanyard = ({
         }
       }
 
-      const imageKey = `${s.frontImage}|${s.backImage}|${s.strapImage}`
+      const imageKey = `${s.frontImage}|${s.backImage}|${s.backFoilMask}|${s.strapImage}`
       if (imageKey !== applied.imageKey) {
         const token = ++imageToken
         Promise.all([
           loadImage(imageCache, s.frontImage),
           loadImage(imageCache, s.backImage),
+          loadImage(imageCache, s.backFoilMask),
           loadImage(imageCache, s.strapImage),
-        ]).then(([front, back, strap]) => {
+        ]).then(([front, back, backMask, strap]) => {
           if (!alive || token !== imageToken) return
           images.front = front
           images.back = back
+          images.backMask = backMask
           images.strap = strap
           paintFaces()
           repaintStrap()
@@ -1456,6 +1550,8 @@ const Lanyard = ({
       })
       foilUniforms.foilStrength.value = finish.foil
       foilUniforms.foilAspect.value = layout.height / layout.width
+      backFoilUniforms.foilStrength.value = clamp(s.backFoil, 0, 1)
+      backFoilUniforms.foilAspect.value = layout.height / layout.width
       edgeMaterial.color.setRGB(
         card[0] * 0.92,
         card[1] * 0.92,
@@ -1600,8 +1696,6 @@ const Lanyard = ({
         overlayToCamera.subVectors(camera.position, cardGroup.position)
         if (overlayNormal.dot(overlayToCamera) > 0) {
           camera.updateMatrixWorld()
-          const canvasRect = canvas.getBoundingClientRect()
-          const parentRect = container.getBoundingClientRect()
           const scale = 1.025
           const faceZ = THICKNESS / 2 + BEVEL + 0.0008
           const transform = computeOverlayMatrix3d(
@@ -1612,14 +1706,45 @@ const Lanyard = ({
             faceZ,
             LANYARD_OVERLAY_WIDTH,
             LANYARD_OVERLAY_HEIGHT,
-            canvasRect.width,
-            canvasRect.height,
-            canvasRect.left - parentRect.left,
-            canvasRect.top - parentRect.top
+            canvasBox.width,
+            canvasBox.height,
+            canvasBox.left,
+            canvasBox.top
           )
-          overlay.style.visibility = "visible"
-          overlay.style.transform = transform
-        } else {
+          if (!overlayVisible) {
+            overlayVisible = true
+            overlay.style.visibility = "visible"
+          }
+          if (transform !== overlayTransform) {
+            overlayTransform = transform
+            overlay.style.transform = transform
+          }
+          // Tilt-reactive holographic pan for overlay text (see
+          // --holo-x/--holo-y consumers in the badge CSS): driven by the
+          // card normal (turn/pitch) plus pendulum swing offset from the
+          // anchor, so drags and sway visibly shift the spectrum.
+          const panX = Math.min(
+            96,
+            Math.max(
+              4,
+              50 +
+                overlayNormal.x * 110 +
+                (cardGroup.position.x - sim.anchor.x) * 55
+            )
+          )
+          const panY = Math.min(96, Math.max(4, 50 - overlayNormal.y * 110))
+          const holoX = `${panX.toFixed(1)}%`
+          const holoY = `${panY.toFixed(1)}%`
+          if (holoX !== overlayHoloX) {
+            overlayHoloX = holoX
+            overlay.style.setProperty("--holo-x", holoX)
+          }
+          if (holoY !== overlayHoloY) {
+            overlayHoloY = holoY
+            overlay.style.setProperty("--holo-y", holoY)
+          }
+        } else if (overlayVisible) {
+          overlayVisible = false
           overlay.style.visibility = "hidden"
         }
       }
@@ -1692,11 +1817,11 @@ const Lanyard = ({
 
     const toPointer = (event: Point) => {
       const rect = canvas.getBoundingClientRect()
-      pointer.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1
-      )
+      const x = ((event.clientX - rect.left) / rect.width) * 2 - 1
+      const y = -((event.clientY - rect.top) / rect.height) * 2 + 1
+      pointer.set(x, y)
       raycaster.setFromCamera(pointer, camera)
+      return { x, y }
     }
 
     const pickCard = () => {
@@ -1721,8 +1846,17 @@ const Lanyard = ({
     }
 
     const updateHover = () => {
-      if (!hoverPoint || sim.grab || !settingsRef.current!.interactive) return
-      toPointer(hoverPoint)
+      if (
+        !hoverPoint ||
+        !hoverNdc ||
+        sim.grab ||
+        !settingsRef.current!.interactive
+      )
+        return
+      // Reuse the pointer ray from the last pointer event instead of measuring
+      // the canvas again on every animation frame.
+      pointer.set(hoverNdc.x, hoverNdc.y)
+      raycaster.setFromCamera(pointer, camera)
       const hit = !!pickCard()
       if (hit === hovering) return
       hovering = hit
@@ -1818,11 +1952,14 @@ const Lanyard = ({
     const onPointerMove = (event: PointerEvent) => {
       if (!settingsRef.current!.interactive) return
       if (event.pointerType === "touch") {
-        if (!sim.grab) hoverPoint = null
+        if (!sim.grab) {
+          hoverPoint = null
+          hoverNdc = null
+        }
       } else {
         hoverPoint = { clientX: event.clientX, clientY: event.clientY }
       }
-      toPointer(event)
+      hoverNdc = toPointer(event)
       if (sim.grab) {
         if (
           press &&
@@ -1855,7 +1992,7 @@ const Lanyard = ({
         event.pointerType === "touch"
           ? null
           : { clientX: event.clientX, clientY: event.clientY }
-      toPointer(event)
+      hoverNdc = hoverPoint ? toPointer(event) : null
       hovering = event.pointerType !== "touch" && !!pickCard()
       setCanvasHit(hovering)
       setCursor(hovering ? "grab" : "")
@@ -1870,6 +2007,7 @@ const Lanyard = ({
       )
         return
       hoverPoint = null
+      hoverNdc = null
       toPointer(event.touches[0])
       if (pickCard()) event.preventDefault()
     }
@@ -1877,6 +2015,7 @@ const Lanyard = ({
     const onWindowBlur = () => {
       hovering = false
       hoverPoint = null
+      hoverNdc = null
       setCanvasHit(false)
       setCursor("")
       if (!sim.grab) return
@@ -1901,6 +2040,7 @@ const Lanyard = ({
       view.height = Math.max(1, container.clientHeight)
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
       renderer.setSize(view.width, view.height, false)
+      measureCanvasBox()
       apply()
       render()
     }
@@ -1946,9 +2086,15 @@ const Lanyard = ({
         metalMaterial,
         bandMaterial,
       ].forEach((material) => material.dispose())
-      ;[frontTexture, backTexture, strapTexture, grain, weave].forEach(
-        (texture) => texture.dispose()
-      )
+      ;[
+        frontTexture,
+        backTexture,
+        backMaskTexture,
+        whiteMaskTexture,
+        strapTexture,
+        grain,
+        weave,
+      ].forEach((texture) => texture.dispose())
       environment.dispose()
       renderer.dispose()
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas)

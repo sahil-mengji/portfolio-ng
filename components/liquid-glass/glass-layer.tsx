@@ -619,6 +619,8 @@ export function GlassLayer({
       /** A scroll asked for the frame being drawn: the page went by as one piece, nothing behind the glass changed. */
       scrolled: false,
       timer: 0,
+      /** Delayed frame after a page scroll settles (glass that rides with the page). */
+      scrollTimer: 0,
       /** The glass this one melted into when the picture was taken (COHESION): left out of it. */
       near: undefined as Element[] | undefined,
     }
@@ -745,6 +747,7 @@ export function GlassLayer({
       },
       lens: (refresh) => {
         if (refresh) {
+          measurePageRides()
           w = host.offsetWidth
           h = host.offsetHeight
           // The glass takes the host's corners (`rounded-lg`); round enough is a pill.
@@ -1174,6 +1177,26 @@ export function GlassLayer({
       },
     }
 
+    // Glass in normal document flow rides with the page on scroll: the backdrop
+    // keeps its place behind it, so no frame is needed until the scroll settles.
+    // Fixed or sticky glass (and glass inside a pinned ancestor) does not ride
+    // with the page and still responds to scroll immediately.
+    let pageRides = true
+    const measurePageRides = () => {
+      let node: Element | null = host
+      let rides = true
+      while (node && node !== document.body && node !== document.documentElement) {
+        const position = getComputedStyle(node).position
+        if (position === "fixed" || position === "sticky") {
+          rides = false
+          break
+        }
+        node = node.parentElement
+      }
+      pageRides = rides
+    }
+    measurePageRides()
+
     const isDisabled = () => host.matches(":disabled, [aria-disabled='true']")
     const dirty = () => {
       view.dirty = true
@@ -1258,8 +1281,18 @@ export function GlassLayer({
     // elsewhere on the page is nothing to the glass: it draws nothing.
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
-      if (!box) page.scrolled = true
-      else if (box.contains(host)) page.stale = true
+      if (!box) {
+        page.scrolled = true
+        if (!live && pageRides) {
+          clearTimeout(page.scrollTimer)
+          page.scrollTimer = window.setTimeout(() => {
+            page.scrollTimer = 0
+            view.repaint = true
+            engine.wake()
+          }, 140)
+          return
+        }
+      } else if (box.contains(host)) page.stale = true
       else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
@@ -1274,6 +1307,7 @@ export function GlassLayer({
     return () => {
       engine.remove(view)
       clearTimeout(page.timer)
+      clearTimeout(page.scrollTimer)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()

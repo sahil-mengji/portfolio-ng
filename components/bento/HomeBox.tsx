@@ -43,32 +43,34 @@ export function HomeBox({
   const surface =
     liveSurface ??
     (!isOverridden && surfaceOverride ? surfaceOverride : palette.surface)
-  const ink = ensureContrast(palette.cardText, surface)
-  const mutedInk = ensureContrast(palette.cardSecondaryText, surface)
-  const accent = ensureContrast(palette.brand, surface, 3)
-  const tokens = {
-    background: transparent ? "transparent" : surface,
-    backgroundImage: transparent ? undefined : "var(--paper-grain)",
-    backgroundSize: "144px 144px",
-    color: ink,
-    "--card": surface,
-    "--card-foreground": ink,
-    "--foreground": ink,
-    "--text": ink,
-    "--surface": surface,
-    "--surface-foreground": ink,
-    "--muted": surface,
-    "--accent": accent,
-    "--accent-foreground": ensureContrast(palette.brandForeground, accent),
-    "--card-text": ink,
-    "--card-muted": mutedInk,
-    "--muted-foreground": mutedInk,
-    "--card-heading": ensureContrast(palette.cardHeading, surface),
-    "--border": ensureContrast(palette.brand, surface, 3),
-    "--ring": ensureContrast(palette.cardText, surface, 3),
-    "--effect-surface": palette.effectSurface,
-    "--effect-text": palette.effectText,
-  } as CSSProperties
+  const tokens = useMemo(() => {
+    const ink = ensureContrast(palette.cardText, surface)
+    const mutedInk = ensureContrast(palette.cardSecondaryText, surface)
+    const accent = ensureContrast(palette.brand, surface, 3)
+    return {
+      backgroundColor: transparent ? "transparent" : surface,
+      backgroundImage: transparent ? undefined : "var(--paper-grain)",
+      backgroundSize: "144px 144px",
+      color: ink,
+      "--card": surface,
+      "--card-foreground": ink,
+      "--foreground": ink,
+      "--text": ink,
+      "--surface": surface,
+      "--surface-foreground": ink,
+      "--muted": surface,
+      "--accent": accent,
+      "--accent-foreground": ensureContrast(palette.brandForeground, accent),
+      "--card-text": ink,
+      "--card-muted": mutedInk,
+      "--muted-foreground": mutedInk,
+      "--card-heading": ensureContrast(palette.cardHeading, surface),
+      "--border": ensureContrast(palette.brand, surface, 3),
+      "--ring": ensureContrast(palette.cardText, surface, 3),
+      "--effect-surface": palette.effectSurface,
+      "--effect-text": palette.effectText,
+    } as CSSProperties
+  }, [palette, surface, transparent])
   return (
     <div
       className={cn(

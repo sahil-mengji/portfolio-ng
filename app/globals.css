@@ -39,14 +39,6 @@ body::-webkit-scrollbar {
   display: none;
 }
 
-html[data-footer-preview="true"] .group\/ruler {
-  display: none !important;
-}
-
-html[data-footer-preview="true"] [data-floating-nav] {
-  display: none !important;
-}
-
 @theme inline {
   --font-heading: var(--font-instrument-serif);
   --font-sans: var(--font-sans);

@@ -660,7 +660,7 @@ export function VerticalBannerTabs() {
                     even when the folder translates leftward (-x) on hover. */}
                 {active ? (
                   <div
-                    className="paper-grain pointer-events-auto -mr-8 min-w-0 flex-1 rounded-none py-8 pr-12 pl-4 shadow-[-6px_0_20px_rgba(0,0,0,0.14)] sm:pr-16 sm:pl-8 md:py-14 md:pr-[5.5rem] md:pl-14"
+                    className="paper-grain pointer-events-auto -mr-8 min-w-0 flex-1 rounded-none py-8 pr-12 pl-4 sm:pr-16 sm:pl-8 md:py-14 md:pr-[5.5rem] md:pl-14"
                     style={panelVars(tab, surfaceColor)}
                     onMouseLeave={() => setPreview(null)}
                   >
@@ -968,7 +968,7 @@ export function VerticalBannerTabs() {
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="paper-grain -mr-8 min-w-0 flex-1 rounded-none shadow-[-4px_0_16px_rgba(0,0,0,0.14)]"
+                    className="paper-grain -mr-8 min-w-0 flex-1 rounded-none"
                     style={{ backgroundColor: surfaceColor }}
                   />
                 )}

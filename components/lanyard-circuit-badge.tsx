@@ -370,8 +370,8 @@ export function LanyardCircuitFace() {
               ))}
             </div>
             <div className={styles.wordmark}>
-              <span>Sahil</span>
-              <span>Mengji</span>
+              <span data-text="Sahil">Sahil</span>
+              <span data-text="Mengji">Mengji</span>
             </div>
             <div className={styles.subtitle}>DESIGNER & DEVELOPER</div>
             <svg
@@ -583,6 +583,59 @@ function buildJackCard(
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
 }
 
+function buildJackFoilMask(fontSrc: string | null) {
+  // Luminance mask for the back foil shader, repainted from JACK_BASE so
+  // viewBox, coordinates and layer order match the back artwork 1:1
+  // (topmost layer wins, as in the artwork itself):
+  //   #fff = full foil, #888 = subtle shimmer, #000 = matte.
+  // Whitelisted layers are the actual symbol/body selectors in jack-art:
+  // suit pips (#SCJ clubs), corner ornaments (#VCJ "J" letterforms, #CJ4
+  // lightest-tone details), the CJ3 mid-tone motifs (shimmer only), and
+  // the border frames (outer rect + #XCJ inner rect). All other layers
+  // (CJ1/CJ2 fills, CJ5 figure linework, CJ6 facial details) stay black.
+  const wordmarkMask = fontSrc
+    ? `<style>@font-face{font-family:'Estrella';src:url('${fontSrc}') format('opentype');}</style>` +
+      `<g id="foil-wordmark" transform="rotate(-25)" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round">` +
+      `<text x="0" text-anchor="middle" font-family="Estrella, serif" font-size="65" letter-spacing="-0.8">` +
+      `<tspan x="0" y="-5">Jack of</tspan><tspan x="0" y="35 " word-spacing="10">All Trades</tspan>` +
+      `</text></g>`
+    : ""
+
+  // Start matte: force every fill/stroke black, but keep stroke-only
+  // artwork (`fill="none"`) transparent inside instead of letting it
+  // become a black fill that paints over the layers beneath it.
+  let maskMarkup = JACK_BASE.replace(
+    ">",
+    `><style>
+      * { fill: #000000 !important; stroke: #000000 !important; filter: none !important; }
+      [fill="none"] { fill: none !important; }
+      #SCJ path,
+      #CJ4 path,
+      #foil-wordmark text,
+      #foil-wordmark tspan {
+        fill: #ffffff !important;
+        stroke: #ffffff !important;
+      }
+      #VCJ path,
+      #XCJ,
+      svg > rect[width="239"] {
+        fill: none !important;
+        stroke: #ffffff !important;
+      }
+      #CJ3 path {
+        fill: #888888 !important;
+        stroke: #888888 !important;
+      }
+    </style><rect x="-1000" y="-1000" width="3000" height="3000" fill="#000000" />`
+  )
+
+  if (wordmarkMask) {
+    maskMarkup = maskMarkup.replace("</svg>", `${wordmarkMask}</svg>`)
+  }
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(maskMarkup)}`
+}
+
 const BAND_FONT_URL = "/instrument-serif-latin.woff2"
 
 async function fetchFontDataUri(url: string, format: string) {
@@ -701,6 +754,8 @@ export function LanyardCircuitBadge() {
     [fontSrc, theme]
   )
 
+  const backFoilMask = useMemo(() => buildJackFoilMask(fontSrc), [fontSrc])
+
   const strapImage = useMemo(
     () => buildBand(bandFontSrc, theme?.accent, theme?.secondary),
     [bandFontSrc, theme]
@@ -714,6 +769,8 @@ export function LanyardCircuitBadge() {
         className={`${styles.interactiveLayer} pointer-events-none relative h-full w-full`}
       >
         <Lanyard
+          backFoil={0.85}
+          backFoilMask={backFoilMask}
           backImage={backImage}
           cardColor="#1d282a"
           strapColor="#2a2a2a"

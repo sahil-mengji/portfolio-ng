@@ -10,8 +10,7 @@ import dynamic from "next/dynamic"
 // Gauntlet code (canvas sprite player) loads async so it never blocks the
 // first paint of any page; it is hidden until hovered on fine pointers.
 const ColorPicker = dynamic(
-  () =>
-    import("@/components/ui/color-picker").then((m) => m.ColorPicker),
+  () => import("@/components/ui/color-picker").then((m) => m.ColorPicker),
   { ssr: false }
 )
 
@@ -37,18 +36,12 @@ export function SiteShell({
   // Touch devices have no hover → always shown there.
   const [peek, setPeek] = useState(false)
   const [fineHover, setFineHover] = useState(true)
-  const [footerPreview, setFooterPreview] = useState(false)
   // Gauntlet stays up while its animation runs, wherever it was triggered.
   const [gauntActive, setGauntActive] = useState(false)
   const hideT = useRef(0)
   useEffect(() => {
     setFineHover(window.matchMedia("(hover: hover)").matches)
-    const isPreview =
-      new URLSearchParams(window.location.search).get("footer-preview") === "1"
-    setFooterPreview(isPreview)
-    if (isPreview) document.documentElement.dataset.footerPreview = "true"
     return () => {
-      if (isPreview) delete document.documentElement.dataset.footerPreview
       window.clearTimeout(hideT.current)
     }
   }, [])
@@ -71,7 +64,6 @@ export function SiteShell({
   return (
     <div
       className="paper-grain"
-      data-footer-preview={footerPreview ? "true" : undefined}
       style={
         {
           position: "relative",
@@ -162,54 +154,52 @@ export function SiteShell({
             }}
           />
         ))}
-      {!footerPreview && (
-        <div
-          onMouseEnter={() => {
-            window.clearTimeout(hideT.current)
-            setPeek(true)
-          }}
-          onMouseLeave={() => {
-            window.clearTimeout(hideT.current)
-            hideT.current = window.setTimeout(() => setPeek(false), 180)
-          }}
+      <div
+        onMouseEnter={() => {
+          window.clearTimeout(hideT.current)
+          setPeek(true)
+        }}
+        onMouseLeave={() => {
+          window.clearTimeout(hideT.current)
+          hideT.current = window.setTimeout(() => setPeek(false), 180)
+        }}
+        style={{
+          position: "fixed",
+          bottom: 0,
+          left: 0,
+          zIndex: 200,
+          width: 160,
+          height: 132,
+          display: "flex",
+          alignItems: "flex-end",
+          paddingLeft: 20,
+        }}
+      >
+        <span
+          data-theme-hand-origin
+          aria-hidden
           style={{
-            position: "fixed",
-            bottom: 0,
-            left: 0,
-            zIndex: 200,
-            width: 160,
-            height: 132,
-            display: "flex",
-            alignItems: "flex-end",
-            paddingLeft: 20,
+            position: "absolute",
+            left: 76,
+            bottom: 56,
+            width: 0,
+            height: 0,
+            pointerEvents: "none",
           }}
-        >
-          <span
-            data-theme-hand-origin
-            aria-hidden
+        />
+        <div className="origin-bottom-left scale-[0.62] sm:scale-100">
+          <div
             style={{
-              position: "absolute",
-              left: 76,
-              bottom: 56,
-              width: 0,
-              height: 0,
-              pointerEvents: "none",
+              transform: shown ? "translateY(0)" : "translateY(120%)",
+              opacity: shown ? 1 : 0,
+              transition:
+                "transform 450ms cubic-bezier(0.22,1,0.36,1), opacity 300ms",
             }}
-          />
-          <div className="origin-bottom-left scale-[0.62] sm:scale-100">
-            <div
-              style={{
-                transform: shown ? "translateY(0)" : "translateY(120%)",
-                opacity: shown ? 1 : 0,
-                transition:
-                  "transform 450ms cubic-bezier(0.22,1,0.36,1), opacity 300ms",
-              }}
-            >
-              <ColorPicker onActiveChange={setGauntActive} />
-            </div>
+          >
+            <ColorPicker onActiveChange={setGauntActive} />
           </div>
         </div>
-      )}
+      </div>
       {/* Content column: flex + viewport-filling min-height pins the
           footer flush to the bottom edge of the screen on short pages
           (and to the document end on long ones). Zero bottom padding —
@@ -234,10 +224,8 @@ export function SiteShell({
         {/* Clearance for the fixed bottom bar on pages without the home
             footer (whose outro already owns the bottom rhythm). Mobile
             only — desktop page containers pad themselves. */}
-        {!showFooterResolved && !footerPreview && (
-          <div aria-hidden className="h-24 md:hidden" />
-        )}
-        {showFooterResolved && !footerPreview && <SiteFooter />}
+        {!showFooterResolved && <div aria-hidden className="h-24 md:hidden" />}
+        {showFooterResolved && <SiteFooter />}
       </div>
     </div>
   )

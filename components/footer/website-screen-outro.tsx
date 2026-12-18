@@ -185,7 +185,7 @@ function clampToPolygon(poly: Vec[], x: number, y: number): Vec {
   return { x, y }
 }
 
-function enableDeskDragging(svg: SVGSVGElement) {
+function enableDeskDragging(svg: SVGSVGElement, win: Window = window) {
   const groups = Array.from(svg.querySelectorAll<SVGGElement>("g[data-part]"))
   const originals = new WeakMap<SVGGElement, string>()
 
@@ -331,9 +331,9 @@ function enableDeskDragging(svg: SVGSVGElement) {
   const toUser = (clientX: number, clientY: number): Vec => {
     const matrix = svg.getScreenCTM()
     if (!matrix) return { x: 0, y: 0 }
-    const point = new DOMPoint(clientX, clientY).matrixTransform(
-      matrix.inverse()
-    )
+    const Point =
+      (win as unknown as { DOMPoint?: typeof DOMPoint }).DOMPoint ?? DOMPoint
+    const point = new Point(clientX, clientY).matrixTransform(matrix.inverse())
     return { x: point.x, y: point.y }
   }
 
@@ -364,6 +364,11 @@ function enableDeskDragging(svg: SVGSVGElement) {
     for (const member of state.groups) {
       member.setAttribute("data-dragging", "true")
     }
+    try {
+      svg.setPointerCapture(event.pointerId)
+    } catch {
+      /* Older engines may not capture on the SVG root. */
+    }
     event.preventDefault()
   }
 
@@ -379,6 +384,12 @@ function enableDeskDragging(svg: SVGSVGElement) {
 
   const endDrag = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointerId) return
+    try {
+      if (svg.hasPointerCapture(event.pointerId))
+        svg.releasePointerCapture(event.pointerId)
+    } catch {
+      /* Pointer capture is best-effort. */
+    }
     for (const member of drag.state.groups) {
       member.removeAttribute("data-dragging")
     }
@@ -426,36 +437,25 @@ function enableDeskDragging(svg: SVGSVGElement) {
   }
 
   svg.addEventListener("pointerdown", onPointerDown)
-  window.addEventListener("pointermove", onPointerMove)
-  window.addEventListener("pointerup", endDrag)
-  window.addEventListener("pointercancel", endDrag)
+  win.addEventListener("pointermove", onPointerMove)
+  win.addEventListener("pointerup", endDrag)
+  win.addEventListener("pointercancel", endDrag)
 
   return () => {
     svg.removeEventListener("pointerdown", onPointerDown)
-    window.removeEventListener("pointermove", onPointerMove)
-    window.removeEventListener("pointerup", endDrag)
-    window.removeEventListener("pointercancel", endDrag)
+    win.removeEventListener("pointermove", onPointerMove)
+    win.removeEventListener("pointerup", endDrag)
+    win.removeEventListener("pointercancel", endDrag)
   }
 }
 
 /** A live, scaled view of the portfolio settling into the monitor at page end. */
 export function WebsiteScreenOutro() {
   const stage = useRef<HTMLElement>(null)
-  const desk = useRef<HTMLDivElement>(null)
+  const objectRef = useRef<HTMLObjectElement>(null)
   const [active, setActive] = useState(false)
-  const [showPreview, setShowPreview] = useState(false)
+  const [interactive, setInteractive] = useState(false)
   const [ready, setReady] = useState(false)
-  // The live iframe is a second full copy of the site; on phones the monitor
-  // aperture is too small to read it. Keep it for `md` and up only.
-  const [wideEnough, setWideEnough] = useState(false)
-
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)")
-    const sync = () => setWideEnough(media.matches)
-    sync()
-    media.addEventListener("change", sync)
-    return () => media.removeEventListener("change", sync)
-  }, [])
 
   useEffect(() => {
     const node = stage.current
@@ -465,7 +465,6 @@ export function WebsiteScreenOutro() {
       ([entry]) => {
         if (!entry.isIntersecting) return
         setActive(true)
-        setShowPreview(true)
         observer.disconnect()
       },
       { rootMargin: "180px 0px", threshold: 0.05 }
@@ -474,38 +473,86 @@ export function WebsiteScreenOutro() {
     return () => observer.disconnect()
   }, [])
 
+  // Wait for scrolling to settle before mounting the interactive SVG
+  // document: it is heavy, and the static image already shows the scene as
+  // the footer arrives.
   useEffect(() => {
     if (!active) return
-    const container = desk.current
-    if (!container) return
-    const controller = new AbortController()
-    let cleanup: (() => void) | undefined
-    let cancelled = false
-
-    fetch("/footer.svg", { signal: controller.signal })
-      .then((response) => (response.ok ? response.text() : Promise.reject()))
-      .then((markup) => {
-        if (cancelled) return
-        container.innerHTML = markup
-        const svg = container.querySelector("svg")
-        if (!svg) return
-        svg.setAttribute("width", "100%")
-        svg.setAttribute("height", "100%")
-        svg.setAttribute("role", "group")
-        cleanup = enableDeskDragging(svg as SVGSVGElement)
-        setReady(true)
-      })
-      .catch(() => {
-        /* Keep the static fallback image if the SVG cannot be inlined. */
-      })
-
+    let timer = 0
+    const show = () => {
+      timer = window.setTimeout(() => {
+        timer = 0
+        window.removeEventListener("scroll", schedule)
+        setInteractive(true)
+      }, 360)
+    }
+    const schedule = () => {
+      window.clearTimeout(timer)
+      show()
+    }
+    show()
+    window.addEventListener("scroll", schedule, { passive: true })
     return () => {
-      cancelled = true
-      controller.abort()
-      cleanup?.()
-      if (container) container.innerHTML = ""
+      window.clearTimeout(timer)
+      window.removeEventListener("scroll", schedule)
     }
   }, [active])
+
+  // Load the desk scene as an <object> document instead of inlining ~3,500
+  // SVG nodes (and 2.7 MB of markup) into the page. Same-origin scripting
+  // keeps the desk items draggable without putting the artwork in the main DOM.
+  useEffect(() => {
+    if (!interactive) return
+    const object = objectRef.current
+    if (!object) return
+    let cancelled = false
+    let bound = false
+    let cleanup: (() => void) | undefined
+
+    const setup = () => {
+      if (cancelled || bound) return
+      const doc = object.contentDocument
+      const win = doc?.defaultView
+      const root = doc?.documentElement
+      if (
+        !doc ||
+        !win ||
+        !root ||
+        root.namespaceURI !== "http://www.w3.org/2000/svg"
+      )
+        return
+      bound = true
+      cleanup?.()
+      const svg = root as unknown as SVGSVGElement
+      svg.setAttribute("width", "100%")
+      svg.setAttribute("height", "100%")
+      svg.setAttribute("role", "group")
+      svg.style.display = "block"
+      svg.style.width = "100%"
+      svg.style.height = "100%"
+      const accent = getComputedStyle(document.documentElement)
+        .getPropertyValue("--accent")
+        .trim()
+      if (accent) svg.style.setProperty("--accent", accent)
+      const style = doc.createElementNS("http://www.w3.org/2000/svg", "style")
+      style.textContent =
+        ".dk-draggable,.dk-draggable *{cursor:grab;touch-action:none}" +
+        '.dk-draggable[data-dragging="true"],.dk-draggable[data-dragging="true"] *{cursor:grabbing}' +
+        ".dk-handle:focus-visible{outline:none;filter:drop-shadow(0 0 4px var(--accent))}"
+      svg.appendChild(style)
+      cleanup = enableDeskDragging(svg, win)
+      setReady(true)
+    }
+
+    object.addEventListener("load", setup)
+    setup()
+    return () => {
+      cancelled = true
+      object.removeEventListener("load", setup)
+      cleanup?.()
+      cleanup = undefined
+    }
+  }, [interactive])
 
   return (
     <section
@@ -513,13 +560,30 @@ export function WebsiteScreenOutro() {
       className={styles.outro}
       aria-label="The portfolio settling into the studio monitor"
     >
-      <div className={styles.artboard} data-preview-ready={showPreview}>
+      <div className={styles.artboard} data-preview-ready={active}>
         <div
-          ref={desk}
           className={`${styles.deskArt} ${styles.deskStage}`}
           data-desk-ready={ready}
           aria-hidden={ready ? undefined : true}
-        />
+        >
+          {interactive && (
+            <object
+              ref={objectRef}
+              data="/footer.svg"
+              type="image/svg+xml"
+              aria-label="Interactive studio desk scene"
+              style={{
+                display: "block",
+                width: "100%",
+                height: "100%",
+                visibility: ready ? "visible" : "hidden",
+              }}
+            >
+              An isometric studio desk with a monitor, keyboard, mouse, and
+              chair
+            </object>
+          )}
+        </div>
         {!ready && (
           <img
             className={styles.deskArt}
@@ -527,15 +591,6 @@ export function WebsiteScreenOutro() {
             alt="An isometric studio desk with a monitor, keyboard, mouse, and chair"
             loading="lazy"
             draggable={false}
-          />
-        )}
-        {showPreview && wideEnough && (
-          <iframe
-            className={styles.siteScreen}
-            src="/?footer-preview=1"
-            title="Live portfolio preview on the studio monitor"
-            loading="lazy"
-            tabIndex={0}
           />
         )}
       </div>

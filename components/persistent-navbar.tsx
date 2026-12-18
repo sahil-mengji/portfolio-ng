@@ -14,9 +14,7 @@ const NAV_ITEMS: NavItem[] = [
 /**
  * Mounted in the root layout so the bar keeps its instance — and its shared
  * `layoutId` indicator — across route changes instead of remounting with each
- * page's SiteShell. The footer-preview route hides it via
- * `html[data-footer-preview="true"]` in globals.css.
- */
+ * page's SiteShell. */
 export function PersistentNavbar() {
   return <FloatingNavbar items={NAV_ITEMS} />
 }
